@@ -150,6 +150,7 @@ RC522 UID / 블록 R/W           02\CH11_SPI_NFC
 [막혔을 때]
 ---------------------------------------------------------------
 핀 / 충돌                      00_시험장_빠른참조\PIN_MAP.md
+배선 방법                    00_시험장_빠른참조\WIRING_GUIDE.md
 함수 문법                      00_시험장_빠른참조\FUNCTION_REFERENCE.md
 라이브러리                     00_시험장_빠른참조\LIBRARY_CHECKLIST.md
 오류 메시지                    08_오류해결\README.md

@@ -1,10 +1,10 @@
 # PROGRESS.md — 진행 상황
 
 > 재개 방법: 새 세션에서 `PROJECT_PROMPT.md` 부록 A의 재개 프롬프트를 입력하거나, "CLAUDE.md, WORK_PLAN.md, PROGRESS.md, COVERAGE_MATRIX.md 읽고 이어서 진행해"라고 입력.
-> 마지막 갱신: 2026-12-05
+> 마지막 갱신: 2026-12-06
 
 ## 현재 단계
-**Stage 10 진행 중 (독립 검수 → 최종 보고)** — Stage 0~9 완료. 세션 끊기면 아래 표의 🔶 항목만 다시 진행. 검수 후 수정이 있으면 `bash tools/compile_all.sh <폴더>`, `node tools/check_headers.js`, `node tools/gen_code_index.js`, `node tools/check_guide_paths.js` 재실행
+**전체 완료 (Stage 0~10)** — 결과 요약 `exam_usb/09_자료분석_검증보고서/FINAL_REPORT.md`. 남은 일: 실제 보드 하드웨어 테스트(VERIFICATION_REPORT §6 우선순위), USB 반입 범위 확인. 수정 시 `bash tools/compile_all.sh <폴더>` → `node tools/check_headers.js` → `node tools/gen_code_index.js` → `node tools/check_guide_paths.js` → git commit/push
 
 ## 단계별 완료 현황
 | 단계 | 상태 | 비고 |
@@ -22,7 +22,8 @@
 | Stage 8 폴더 색인 README | ✅ 완료 | 02·03·04·05 최상위 README.md (문제 문구→스케치 선택표 포함) |
 | Stage 8 빠른참조 나머지 | ✅ 완료 | START_HERE.txt, SEARCH_GUIDE.txt(경로 130개 존재 검사 `tools/check_guide_paths.js`), CODE_INDEX.md(자동 생성 `tools/gen_code_index.js` — Stage 6 끝나면 재생성) |
 | Stage 9 검증 | ✅ 완료 | 449 스케치(+변형 24) 독립 재컴파일 473/473 OK, 규격 검사 447+오탐2, 경로 검사 130/130 → `09_자료분석_검증보고서/VERIFICATION_REPORT.md` |
-| Stage 10 최종 보고·독립 검수 | 🔶 진행 중 | ✅ 검수(범위·과제) `09_.../REVIEW_COVERAGE.md`: 누락 0, 수정 22(코드 3: T12 BH1750 첫 측정 0lx) · 🔶 검수(LoRa)·검수(문서) 진행 중 → 이후 FINAL_REPORT.md |
+| Stage 10 최종 보고·독립 검수 | ✅ 완료 | 독립 검수 3개(REVIEW_LORA·REVIEW_COVERAGE·REVIEW_DOCS, 수정분 재컴파일 OK) · FINAL_REPORT.md · DHT22-D0 불가 정정 전파 · WIRING_GUIDE.md(물리 배선 412줄, 스케치 #define과 대조 불일치 0) |
+| Git 업로드 (사용자 요청) | ✅ 완료 | https://github.com/kang-junhyeong/Internet (main). pdf/·_toolchain/ 제외(.gitignore), task/ 포함. 강의 캡처 속 실제 WiFi 정보 가림 처리 후 업로드. 이후 변경은 `git add -A && git commit && git push` |
 
 ### Stage 2 세부 (`exam_usb/02_교재_강의_기본실습/`)
 | 장 | 상태 | 스케치 수 (수업+자체) | 컴파일 |
