@@ -1,0 +1,25 @@
+// [원본 코드 원문] 출처: 교재 7장 실험 7-4 p.204 (PDF p212), 스케치명 ESP8266_Servo_Ctrl_WithLibrary
+// 전사 상태: 완전 (스캔 판독. 굽은 따옴표 “ -> 직선 따옴표 ", 〈Servo.h〉 -> <Servo.h> 로 전사)
+// ※ 원본 오류: 교재 인쇄본에 loop() 의 닫는 중괄호 '}' 가 없음 (그대로 옮김)
+
+#include <Servo.h> //서보 라이브러리 삽입
+
+Servo myServo; // myServo 객체 생성
+const int servoPin=13; // D7 서보에 연결된 핀 번호 변수 정의
+const int varRPin =0; // 가변저항과 연결된 핀 번호 변수 정의
+
+void setup() {
+  pinMode(servoPin, OUTPUT); // servo 핀을 출력으로 설정
+  myServo.attach(servoPin,500,2400); // servoPin에 연결된 서보모터를 초기화
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+  int adcRValue=analogRead(varRPin); //아날로그 입력 0번 핀의 가변저항 값 읽음
+  adcRValue=constrain(adcRValue,0,1023); // 값을 0~1023으로 제한
+  Serial.println("ADC 값 : "+(String)adcRValue);
+
+  // 서보 라이브러리를 이용하여 서보 제어
+  int pos=map(adcRValue,0,1023,0,180); //읽어들인 값을 0~180 사이로 매핑
+  myServo.write(pos); // 지정된 위치로 서보 이동
+  delay(20); // 서보모터가 동작할 시간여유

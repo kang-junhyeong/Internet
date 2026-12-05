@@ -1,0 +1,59 @@
+// [원본 코드 원문] 출처: 교재 4장 실험 4-4 p.121~123 (PDF p129~131), 스케치명 ESP8266_RGBLED_Ctrl
+// 전사 상태: 완전 (교재 인쇄본의 굽은 따옴표 “ ”는 ASCII " 로, 인쇄체 〈 는 < 로 표기)
+// 참고: 교재는 RGBLED_Display()를 setup() 앞에 정의. 출력 문자열은 "빨간색","초록색","파란색"(강의와 다름).
+
+const int rLedPin = 5; // D1 3색 LED 중 빨간색 LED와 연결된 핀 번호 변수 정의
+const int gLedPin = 4; // D2 3색 LED 중 초록색 LED와 연결된 핀 번호 변수 정의
+const int bLedPin = 0; // D3 3색 LED 중 파란색 LED와 연결된 핀 번호 변수 정의
+
+void RGBLED_Display(int Num){
+  switch (Num) {
+    case 0 :
+      digitalWrite(rLedPin, LOW);  //rLED 끄기
+      digitalWrite(gLedPin, LOW);  //gLED 끄기
+      digitalWrite(bLedPin, LOW);  //bLED 끄기
+      Serial.println("LED 끄기");
+    break;
+    case 1 :
+      digitalWrite(rLedPin, HIGH);  //rLED 켜기
+      digitalWrite(gLedPin, LOW);  //gLED 끄기
+      digitalWrite(bLedPin, LOW);  //bLED 끄기
+      Serial.println("빨간색 LED ON");
+    break;
+    case 2 :
+      digitalWrite(rLedPin, LOW);  //rLED 끄기
+      digitalWrite(gLedPin, HIGH);  //gLED 켜기
+      digitalWrite(bLedPin, LOW);  //bLED 끄기
+      Serial.println("초록색 LED ON");
+    break;
+    case 3 :
+      digitalWrite(rLedPin, LOW);  //rLED 끄기
+      digitalWrite(gLedPin, LOW);  //gLED 끄기
+      digitalWrite(bLedPin, HIGH);  //bLED 켜기
+      Serial.println("파란색 LED ON");
+    break;
+    case 4 :
+      digitalWrite(rLedPin, HIGH);  //rLED 켜기
+      digitalWrite(gLedPin, HIGH);  //gLED 켜기
+      digitalWrite(bLedPin, HIGH);  //bLED 켜기
+      Serial.println("백색 LED ON");
+    break;
+  }
+}
+
+void setup() {
+  pinMode(rLedPin, OUTPUT); // rLED를 출력 설정
+  pinMode(gLedPin, OUTPUT); // gLED를 출력 설정
+  pinMode(bLedPin, OUTPUT); // bLED를 출력 설정
+  digitalWrite(rLedPin, LOW);  //rLED에 LOW 출력(rLED 끄기)
+  digitalWrite(gLedPin, LOW);  //gLED에 LOW 출력(gLED 끄기)
+  digitalWrite(bLedPin, LOW);  //bLED에 LOW 출력(bLED 끄기)
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+  for(int i=0;i<5;i++) { //for 문을 이용하여 3색 LED 순차 제어
+    RGBLED_Display(i); //RGB LED색 출력(0: 꺼짐, 1:빨간색, 2:초록색, 3:파란색, 4:백색)
+    delay(1000); //1000ms=1초 지연
+  }
+}

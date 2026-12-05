@@ -1,0 +1,70 @@
+// [원본 코드 원문] 출처: 교재 2장 실험 2-1 "NodeMCU 디바이스 프로그램 ESP8266_NTP_Server" p.57~59 (PDF p065~p067)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 텍스트 추출본은 비어 있어 대조 불가)
+// 전사 규칙: 교재 조판상 “ ” 로 인쇄된 따옴표는 " 로, 〈 〉 로 인쇄된 꺾쇠는 < > 로, 〈 (비교연산자 자리)는 < 로 옮김 (그 외 원문 그대로).
+// 강의 PDF에는 이 전체 코드가 없음 (p.48~50에 개념과 configTime/time/localtime/struct tm 조각만 있음 -> CH02-05_NTP_snippet_lec.txt)
+// 라이브러리: ESP8266WiFi.h + time.h (ESP8266 보드 패키지 내장, 별도 설치 없음). NTPClient 라이브러리 사용 안 함.
+#include <ESP8266WiFi.h> // ESP8266WiFi 라이브러리 삽입
+#include <time.h> // 시간과 관련된 함수를 위한 라이브러리
+
+const char* ssid= "**********"; //WiFi 네트워크 이름
+const char* password = "**********"; // WiFi 네트워크 비번
+const char* NTP_server = "pool.ntp.org"; //NTP 서버
+
+int GMTOffset = 60 * 60 * 9; // 시간 오프셋 설정, 한국은 UTC/GMT +9
+int daylightOffset = 0; // 국가에서 서머타임을 사용하는 경우 오프셋 값 설정
+const String weekDays[]={"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+
+void setup_wifi() {
+  delay(10); // 10ms 대기
+  WiFi.mode(WIFI_STA); // WiFi를 STA 모드로 설정
+  WiFi.begin(ssid, password); // WiFi 연결 시도
+  Serial.println("");
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi 네트워크 이름 출력
+  while (WiFi.status() != WL_CONNECTED) { // 접속될 때까지 대기
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("");
+  Serial.print("WiFi connected to ");
+  Serial.println(ssid); // WiFi 네트워크 이름 출력
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP에 의해 ESP 모듈에 할당된 IP 출력
+}
+
+void setup() {
+  Serial.begin(115200); // 통신속도 설정
+  setup_wifi(); // wifi 설정 함수 호출
+  configTime(GMTOffset, daylightOffset, NTP_server); // NTP 서버를 통한 시간 동기화
+}
+
+void loop() {
+
+  // 현재 시간 가져오기
+  time_t rawtime=time(nullptr);
+  struct tm *timeinfor = localtime(&rawtime);
+
+  //날짜 출력
+  Serial.print(timeinfor->tm_year+1900);
+  Serial.print("/");
+  Serial.print(timeinfor->tm_mon+1);
+  Serial.print("/");
+  Serial.print(timeinfor->tm_mday);
+  Serial.print(" ");
+
+  // 요일 출력
+  Serial.print("(");
+  Serial.print(weekDays[timeinfor->tm_wday]);
+  Serial.print(") ");
+
+  // 시간 출력
+  Serial.print(timeinfor->tm_hour);
+  Serial.print(":");
+  if (timeinfor->tm_min < 10) Serial.print("0");
+  Serial.print(timeinfor->tm_min);
+  Serial.print(":");
+  if (timeinfor->tm_sec < 10) Serial.print("0");
+  Serial.println(timeinfor->tm_sec);
+
+  delay(1000);
+}

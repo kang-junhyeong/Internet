@@ -1,0 +1,28 @@
+// [원본 코드 원문] 출처: [10주] 사물인터넷및실습_타이머인터럽트.pdf p.7 (Ticker 라이브러리 설치 화면 캡처) / 교재 9장 그림 9.3 p.236 (PDF p244, 같은 캡처)
+// 전사 상태: 일부 (IDE 캡처에 보이는 114~127행만. 127행은 화면 하단에 반쯤 잘림)
+// 성격: 9장 실습 코드가 아님. 스케치 탭 이름 "nodeMCU_mqtt_PIR_Interrupt.ino" — 8장(하드웨어 인터럽트) MQTT PIR 실습 코드로 보임
+//       (pirDurationEnd 플래그, "PIR 하이 기간이 종료되었습니다." 메시지). 참고용으로만 보관.
+
+  if(motionDetection) { // 움직임이 감지된 경우
+    Serial.println("MOTION DETECTED!!!"); // 문자열 출력
+    digitalWrite(ledPin, HIGH); // LED 켜기
+    publishMessage("pirState","움직임이 감지되었읍니다.");
+    publishMessage("ledState","1");
+    motionDetection=false;
+  }
+  if(pirDurationEnd) { // pir duration 끝이 감지된 경우
+    Serial.println("End Duration!!!"); // 문자열 출력
+    digitalWrite(ledPin, LOW); // LED 끄기
+    publishMessage("pirState","PIR 하이 기간이 종료되었습니다.");
+    publishMessage("ledState","0");
+    pirDurationEnd=false;   /* 127행: 하단 잘림, 판독 가능한 부분까지 */
+
+/* 캡처 속 시리얼 모니터(115200 baud, Both NL & CR):
+End Duration!!!   (윗부분 잘림)
+Publish message: PIR 하이 기간이 종료되었습니다.
+Publish message: 0
+MOTION DETECTED!!!
+Publish message: 움직임이 감지되었읍니다.
+Publish message: 1
+*/
+// 캡처 속 라이브러리 매니저: "Ticker by Stefan Staub", 4.4.0 설치됨, Arduino IDE 2.3.2, 보드 NodeMCU 1.0 (ESP-12E Module), COM10

@@ -1,0 +1,19 @@
+// [원본 코드 원문] 출처: [2주] 사물인터넷및실습_ESP8266 NodeMCU.pdf p.38 ("[추가] String을 문자배열로 변환하는 유용한 함수 - 1. 스트링.toCharArray() 메소드", 설명 p.37)
+// 전사 상태: 완전 (코드 기호·대시 개수는 _text/[2주]...txt 와 대조, 한글은 이미지에서 판독)
+// 교재 2장에는 없음 (강의 PDF 전용 내용)
+char buffer[80]; // 충분히 큰 버퍼를 선언
+void setup() {
+  Serial.begin(115200);
+  delay(2000); //2초 지연
+  Serial.println("--------[ toCharArray() 메소드 ]----------------");
+  String str = "Hello";
+  Serial.println(str+" 길이 :"+String(str.length())); // 길이 5 출력
+  str.toCharArray(buffer, str.length()); // String을 char 배열로 변환
+  Serial.println(buffer); // Hell 시리얼 모니터에 출력
+  str.toCharArray(buffer, str.length()+1); // String을 char 배열로 변환
+  Serial.println(buffer); // Hello 시리얼 모니터에 출력
+  Serial.println("------------------------");
+}
+void loop() {
+// 루프 안에서는 아무것도 하지 않음
+}

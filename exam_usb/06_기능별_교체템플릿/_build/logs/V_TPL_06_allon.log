@@ -1,0 +1,12 @@
+. Variables and constants in RAM (global, static), used 30216 / 80192 bytes (37%)
+║   SEGMENT  BYTES    DESCRIPTION
+╠══ DATA     1508     initialized variables
+╠══ RODATA   1748     constants       
+╚══ BSS      26960    zeroed variables
+. Instruction RAM (IRAM_ATTR, ICACHE_RAM_ATTR), used 61515 / 65536 bytes (93%)
+║   SEGMENT  BYTES    DESCRIPTION
+╠══ ICACHE   32768    reserved space for flash instruction cache
+╚══ IRAM     28747    code in IRAM    
+. Code in flash (default, ICACHE_FLASH_ATTR), used 252216 / 1048576 bytes (24%)
+║   SEGMENT  BYTES    DESCRIPTION
+╚══ IROM     252216   code in flash   

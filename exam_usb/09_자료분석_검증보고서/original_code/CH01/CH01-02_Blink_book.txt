@@ -1,0 +1,27 @@
+// [원본 코드 원문] 출처: 교재 1장 실험 1-1 "ESP8266 NodeMCU 개발환경 테스트" 그림 1.13 p.15 (PDF p023), 그림 1.16 p.17 (PDF p025) - 아두이노 IDE 기본 예제 파일/예제/01.Basics/Blink
+// 전사 상태: 일부 (스크린샷에 16~38행만 보임. 1~15행(주석 헤더)은 화면 밖, 16행은 상단이 잘려 "by Arturo Guadalupi"로 추정 판독)
+// 강의 PDF에는 없음 (교재 전용)
+
+/* 1~15행: 화면 밖 - 원문에서 확인 불가 */
+  by Arturo Guadalupi   /* 16행: 상단 잘림, 일부 판독불가 */
+  modified 8 Sep 2016
+  by Colby Newman
+
+  This example code is in the public domain.
+
+  https://www.arduino.cc/en/Tutorial/BuiltInExamples/Blink
+*/
+
+// the setup function runs once when you press reset or power the board
+void setup() {
+  // initialize digital pin LED_BUILTIN as an output.
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+// the loop function runs over and over again forever
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);  // turn the LED on (HIGH is the voltage level)
+  delay(1000);                      // wait for a second
+  digitalWrite(LED_BUILTIN, LOW);   // turn the LED off by making the voltage LOW
+  delay(1000);                      // wait for a second
+}

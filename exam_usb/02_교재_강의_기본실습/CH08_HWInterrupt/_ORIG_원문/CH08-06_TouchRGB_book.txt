@@ -1,0 +1,62 @@
+// [원본 코드 원문] 출처: 교재 8장 8.3 [실험 8-4] NodeMCU 디바이스 프로그램 p.224~225 (PDF p232~p233), 회로 [그림 8.10] p.223 (PDF p231)
+// 전사 상태: 완전 (강의 PDF에는 없는 교재 전용 실험, 스케치 파일명 라벨 없음)
+// 회로: 터치스위치(IM120710023) S → D4(GPIO2), V → 3V, R(그림 표기 그대로, GND 라인에 연결) → GND
+//       캐소드 공통형 3색 RGB LED: R ← 220Ω ← D1(GPIO5), G ← 220Ω ← D2(GPIO4), B ← 220Ω ← D3(GPIO0), COM → GND
+// 터치 없으면 HIGH, 터치 있으면 LOW → FALLING 모드
+
+const int touchSensorPin=2; // D4 터치센서에 연결된 핀 번호 변수 정의
+const int rLedPin= 5; // D1 3색 LED 중 빨간색 LED와 연결된 핀 번호 변수 정의
+const int gLedPin= 4; // D2 3색 LED 중 초록색 LED와 연결된 핀 번호 변수 정의
+const int bLedPin= 0; // D3 3색 LED 중 파란색 LED와 연결된 핀 번호 변수 정의
+
+volatile int touchInputNum=0; //터치센서 입력 횟수를 저장하는 변수 선언
+
+void setup() {
+  pinMode(rLedPin, OUTPUT); // rLED를 출력으로 설정
+  pinMode(gLedPin, OUTPUT); // gLED를 출력으로 설정
+  pinMode(bLedPin, OUTPUT); // bLED를 출력으로 설정
+
+  digitalWrite(rLedPin, LOW);  //rLED에 LOW 출력 (rLED 끄기)
+  digitalWrite(gLedPin, LOW);  //gLED에 LOW 출력 (gLED 끄기)
+  digitalWrite(bLedPin, LOW);  //bLED에 LOW 출력 (bLED 끄기)
+
+  pinMode(touchSensorPin, INPUT); // 터치센서를 입력으로 설정
+  // D4 핀 사용, ISR 지정, 하강에지에서 인터럽트 발생
+  attachInterrupt(digitalPinToInterrupt(touchSensorPin), touchOccur, FALLING);
+}
+
+void IRAM_ATTR touchOccur(void) { // 인터럽트 서비스 루틴
+  touchInputNum++; // 회수 증가
+  if(touchInputNum == 4) touchInputNum=0; // 터치 입력이 4의 배수이면 초기화
+}
+
+void RGBLED_Display(int Num) {
+  switch (Num) {
+    case 0 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 1 :
+       digitalWrite(rLedPin, HIGH);  //rLED 켜기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 2 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, HIGH);  //gLED 켜기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 3 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, HIGH);  //bLED 켜기
+      break;
+  }
+}
+
+void loop() {
+
+  RGBLED_Display(touchInputNum); //RGB LED 색 출력
+                                                   //(0:끄기, 1:빨간색, 2:초록색, 3:파란색)
+}

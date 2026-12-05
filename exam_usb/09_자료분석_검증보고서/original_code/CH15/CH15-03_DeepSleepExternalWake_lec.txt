@@ -1,0 +1,40 @@
+// [원본 코드 원문] 출처: [14주] 사물인터넷및실습_수면모드.pdf p.38 ([실습 2] 수면모드 외부깨우기, 회로 p.37)
+// 전사 상태: 완전 (_text 대조 완료. 구분선 "-" 20개)
+// 배선: 터치스위치 S -> RST, V -> 3V, R -> GND (D0-RST 연결 없음)
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=12; // D6 DHT 센서에 연결된 핀 번호 변수 정의
+
+// DHT 타입 결정
+//#define DHTType DHT11   // DHT 11
+#define DHTType DHT22   // DHT 22  (AM2302)
+
+DHT dht(DHTPin, DHTType); // DHT 인스턴스 생성
+
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+  dht.begin(); //DHT 센서 초기화
+}
+
+void loop() {
+
+  // 온습도 값 읽기
+  float h = dht.readHumidity(); // 습도 읽기
+  float t = dht.readTemperature(); // 온도 읽기
+
+  // 온도 값이나 습도 값을 읽을 수 있는지 체크
+  if (isnan(h) || isnan(t)) {
+    Serial.println("DHT 센서 값을 읽는데 실패 !");
+    return;
+  }
+
+  Serial.println("--------------------");
+  Serial.println("Humidity: "+(String)h+" %");
+  Serial.println("Temperature: "+(String)t+" *C ");
+  Serial.println();
+
+  Serial.println("RST 핀이 LOW일때 까지 무기한 수면모드로 들어 갑니다.");
+  ESP.deepSleep(0);  // 무기한 수면모드 진입
+}

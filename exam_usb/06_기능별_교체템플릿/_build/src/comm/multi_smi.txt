@@ -1,0 +1,17 @@
+
+// 시리얼 모니터 입력: '>'로 시작하면 두 번째 채널로 전달, 아니면 이 보드에서 처리하고 답은 시리얼로
+void serialMonitorInput() {
+  if (!Serial.available()) return;
+  String cmd = Serial.readStringUntil('\n');
+  cmd.trim();
+  if (cmd.length() == 0) return;
+  Serial.println("> " + cmd);
+  if (cmd.charAt(0) == SEND_PREFIX) {
+    String out = cmd.substring(1);
+    out.trim();
+    commSend(out);                          // 두 번째 채널(상대)로
+    return;
+  }
+  replyTo = TO_SERIAL;                      // 시리얼에서 온 명령 → 답도 시리얼로
+  if (parseFrame(cmd)) processFrame(sensorName, sensorValue);
+}

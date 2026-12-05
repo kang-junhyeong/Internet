@@ -1,0 +1,14 @@
+// [원본 코드 원문] 출처: [6주] 사물인터넷및실습_아날로그입력.pdf p.30 ([추가 내용] 6. DHT11 및 DHT22 온습도 센서 - 2) DHT 센서 라이브러리를 이용하여 온습도 값 읽기)
+// 전사 상태: 완전 (_text/[6주]...txt 와 기호 대조 완료). 완전한 스케치가 아닌 사용법 조각(부분 코드)임.
+// 주의: 강의 PDF는 DHTPin=21 (ESP8266 NodeMCU에는 GPIO21 없음 → ESP32 자료 잔재로 의심). 교재 실험 6-2는 13(D7), 14주 강의는 12(D6).
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=21; // DHT 센서에 연결된 핀 번호 변수 정의
+#define DHTType DHT22   // DHT 타입 결정 (DHT 22)
+DHT dht(DHTPin, DHTType); // DHT 인스턴스 생성
+
+- dht.begin(); //DHT 센서 초기화
+
+- dht.readHumidity(); // 습도 읽기
+- dht.readTemperature(); // 온도 읽기

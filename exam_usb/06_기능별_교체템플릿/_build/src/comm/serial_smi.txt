@@ -1,0 +1,4 @@
+
+// 시리얼 모니터 입력: Serial 자체가 통신 채널(commReceive)이므로 할 일 없음
+void serialMonitorInput() {
+}

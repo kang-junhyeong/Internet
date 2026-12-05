@@ -1,0 +1,62 @@
+// [원본 코드 원문] 출처: 교재 9장 실험 9-4 p.245~247 (PDF p253~p255), 스케치명 ESP8266_Ticker_RGBLEDCtrl_1secTimer
+//   (인쇄 글꼴상 "1"이 "I"처럼 보여 "IsecTimer"로도 읽힘 — 1sec로 판단)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 텍스트 대조본 없음). 강의 PDF에는 없음(교재 전용)
+// 표기 메모: 인쇄본의 굽은 따옴표(“Ticker.h”)는 직선 따옴표로 옮김.
+// p.246→p.247 경계: pinMode 3줄과 digitalWrite 3줄 사이 빈 줄 여부 판독 불가(페이지 넘김)
+// 회로(그림 9.7): 캐소드 공통형 RGB LED, R → 220Ω → D1(GPIO5), G → 220Ω → D2(GPIO4), B → 220Ω → D3(GPIO0), COM → GND
+
+#include "Ticker.h" // Ticker 라이브러리 삽입
+
+const int rLedPin = 5; // D1 3색 LED 중 빨간색 LED와 연결된 핀 번호 변수 정의
+const int gLedPin = 4; // D2 3색 LED 중 초록색 LED와 연결된 핀 번호 변수 정의
+const int bLedPin = 0; // D3 3색 LED 중 파란색 LED와 연결된 핀 번호 변수 정의
+
+Ticker timer2; // Ticker 객체 생성
+volatile int colorSelect=0; //색 선택을 저장하는 변수 선언
+
+void IRAM_ATTR colorChange() { // 인터럽트 서비스 루틴
+  colorSelect++;
+  if(colorSelect == 4) colorSelect=0; // 4의 배수이면 초기화
+}
+
+void RGBLED_Display(int Num) {
+  switch (Num) {
+    case 0 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 1 :
+       digitalWrite(rLedPin, HIGH);  //rLED 켜기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 2 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, HIGH);  //gLED 켜기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 3 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, HIGH);  //bLED 켜기
+      break;
+  }
+}
+
+void setup() {
+  pinMode(rLedPin, OUTPUT); // rLED를 출력으로 설정
+  pinMode(gLedPin, OUTPUT); // gLED를 출력으로 설정
+  pinMode(bLedPin, OUTPUT); // bLED를 출력으로 설정
+  digitalWrite(rLedPin, LOW);  //rLED에 LOW 출력(rLED 끄기)
+  digitalWrite(gLedPin, LOW);  //gLED에 LOW 출력(gLED 끄기)
+  digitalWrite(bLedPin, LOW);  //bLED에 LOW 출력(bLED 끄기)
+
+  // 1초 타이머 시작
+  timer2.attach_ms(1000, colorChange); // 1초 타이머 시작
+}
+
+void loop() {
+   RGBLED_Display(colorSelect); // RGB LED  색 표시
+                                // (0:끄기, 1:빨간색, 2:초록색, 3:파란색)
+}

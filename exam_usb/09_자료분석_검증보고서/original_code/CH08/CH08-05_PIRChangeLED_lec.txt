@@ -1,0 +1,36 @@
+// [원본 코드 원문] 출처: [9주] 사물인터넷및실습_하드웨어인터럽트.pdf p.20 ([실습 3] 인터럽트, 회로 p.18, 설명 p.19)
+// 전사 상태: 완전
+// 회로: PIR(SEN0171) 출력 → D4(GPIO2), Vcc → 3V, GND → GND / D5(GPIO14) → 220Ω → LED(+) → LED(-) → GND
+// 교재 실험 8-3(p.222)과 차이: ISR 속성(IRAM_ATTR), 문자열 공백, setup 주석(교재 "(CHANGE 모드)") → CH08-05_PIRChangeLED_book.txt
+// 원문 오류: setup의 주석은 "(RISING 모드)"인데 실제 모드는 CHANGE (원문 그대로 둠)
+// 원문 시리얼 모니터 캡처(p.20, Both NL & CR, 115200): "MOTION DETECTED!!!" / "End Duration!!!" 반복 — 코드 문자열(" 움직임 감지!!!"/"출력시간종료!!!")과 불일치
+
+const int ledPin = 14; // D5 LED에 연결된 핀 번호 정의
+const int motionSensorPin = 2; // D4 PIR 센서가 연결된 핀 번호 정의
+
+// 하드웨어 ISR (움직임 감지)
+ICACHE_RAM_ATTR void detectsMovement() {
+  if (digitalRead(motionSensorPin) == HIGH) { // RISING에서 인터럽트 발생
+    Serial.println( " 움직임 감지!!!");
+    digitalWrite(ledPin, HIGH);
+  }
+  else { // FALLING에서 인터럽트 발생
+    Serial.println("출력시간종료!!!");
+    digitalWrite(ledPin, LOW);
+  }
+}
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+
+  // 하드웨어 ISR (RISING 모드)
+  attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, CHANGE);
+
+  pinMode(ledPin, OUTPUT); // LED 핀 출력 설정
+  digitalWrite(ledPin, LOW); // LED off
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+}

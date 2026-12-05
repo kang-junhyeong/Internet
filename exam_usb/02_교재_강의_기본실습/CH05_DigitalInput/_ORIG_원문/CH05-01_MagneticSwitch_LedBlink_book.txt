@@ -1,0 +1,39 @@
+// [원본 코드 원문] 출처: 교재 5장 [실험 5-1] 자석스위치를 이용하여 LED 점멸하기 (millis() 함수 사용) p.150~151 (PDF p158~p159)
+// 교재 프로그램명: ESP8266_MagneticSensor_LedOnOff
+// 전사 상태: 완전
+// 주의: 교재 인쇄본의 따옴표는 곡선 따옴표(“ ”)로 인쇄되어 있음 → 여기서는 ASCII " 로 표기함(그 외 기호·공백은 인쇄 그대로)
+// 강의 PDF에는 이 실습 코드 없음(강의 p.28 준비물 표에만 '자석스위치'가 있음)
+
+const int doorPin=2; // 자석스위치에 연결된 핀 번호 변수 정의
+const int ledPin=14; // LED에 연결된 핀 번호 변수 정의
+
+boolean ledBlinking; //LED 점멸 여부를 결정하는 변수
+boolean ledValue=LOW; //LED 점멸 시 값을 저장하는 변수, 초기값 LOW
+unsigned long time; //millis() 함수가 리턴한 이전 시간을 저장하는 변수
+
+void setup() {
+  pinMode(doorPin,INPUT); // 자석스위치를 입력으로 설정
+  pinMode(ledPin,OUTPUT); // LED를 출력으로 설정
+  Serial.begin(115200); // 시리얼 개방, 통신속도 설정
+}
+
+void loop() {
+  boolean doorStatus=digitalRead(doorPin); //자석스위치 상태를 읽음
+  if(doorStatus) { // 자석스위치가 떨어져 있으면
+    Serial.println("Door is open !!!");
+    ledBlinking = true; //LED 점멸 허용
+  }
+  else { // 자석스위치가 붙어 있으면
+    digitalWrite(ledPin,LOW); // LED 핀에 LOW 출력(LED 끄기)
+    Serial.println("Door is closed !!!");
+    ledBlinking = false; //LED 점멸 불허
+  }
+
+  if(ledBlinking) { //LED 점멸이 허용되었다면
+   if(millis()-time>=500) { // 0.5초가 지났는지 확인
+      time=millis(); // 현재시간을 이전시간에 저장
+      ledValue=!ledValue; // LED 값을 반전
+      digitalWrite(ledPin,ledValue); // LED(14번)에 값을 출력
+   }
+  }
+}

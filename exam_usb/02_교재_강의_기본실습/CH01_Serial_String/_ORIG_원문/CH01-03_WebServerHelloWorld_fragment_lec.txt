@@ -1,0 +1,28 @@
+// [원본 코드 원문] 출처: [1주] 사물인터넷및실습_개발환경구축및시리얼통신.pdf p.8 ("업로드" 버튼 설명용 IDE 스크린샷, 스케치명 ESP8266NodeMCU_WebServer_HelloWorld_Modified.ino)
+// 전사 상태: 일부 (스크린샷에 67~81행만 보임. 업로드 절차 설명용 화면이며 전체 코드는 이 PDF/1장에 없음 - 2장(WiFi/HTTP) 자료 참조)
+// 교재 1장에는 없음
+
+}   /* 67행 */
+
+
+void loop() {
+  client = server.available();   // 클라이언트가 접속하였는지 확인
+
+  if(client) {  // 새로운 클라이언트가 연결되었다면,
+    Serial.println("New Client.");          // 시리얼모니터에 문자 출력
+
+    boolean currentLineIsBlank = true; // http 요청은 공백라인으로 끝남
+    while(client.connected()) { // 클라이언트가 연결되어 있다면
+
+      if(client.available()) { // 클라이언트로 부터 수신된 읽을 바이트가 있다면,
+        char c = client.read(); // 한 문자를 읽음
+        request += c; // 요청 변수에 추가
+/* 82행 이후 화면 밖 - 원문에서 확인 불가 */
+
+// [같은 화면 출력창 내용]
+// Writing at 0x00030000... (100 %)
+// Wrote 282240 bytes (206965 compressed) at 0x00000000 in 18.3 seconds (effective 123.6 kbit/s)...
+// Hash of data verified.
+//
+// Leaving...
+// Hard resetting via RTS pin...

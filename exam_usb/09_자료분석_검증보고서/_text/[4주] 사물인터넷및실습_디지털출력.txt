@@ -1,0 +1,771 @@
+[MQTT   
+    NodeMCU   ]
+        - NodeMCU LED 
+LED 
+
+                                                                                                                                2
+1.   
+
+ NodeMCU GPIO  D0~D8    
+  1) pinMode()     
+  2) digitalWrite()     
+
+       void pinMode(pinNum, mode)
+
+               
+
+         pinNum    
+
+                             (INPUT), (OUTPUT)    
+                     mode        (INPUT_PULLUP) 
+
+         void                
+
+       void digitalWrite(pinNum, value)
+
+             
+
+                     pinNum    
+                               0(LOW)  3.3V(HIGH)
+
+                     value
+
+         void                
+
+                                                    3
+2. LED (Light Emitted Diode)
+
+  Light Emitted Diode      
+   2   + -  
+   LED   
+
+      -   (Anode)
+      -    (cathode)
+
+   LED  
+
+                                                                                                                                                                                                        4
+3. LED 
+
+1)   LED 
+
+             3.3V
+
+pinMode()                   LED
+      
+                   LOW(0V)  
+  (OUTPUT) 
+
+             R HIGH(3.3V) 
+
+  NodeMCU  digitalWrite()   GPIO  LOW( 0) 
+    0V      
+  LED 
+
+  digitalWrite()   GPIO  High( 1)   
+ 3.3V     LED 
+
+                                                                                                                                                                                                        5
+2)   LED 
+
+                         LED
+
+             LOW(0V)     
+
+pinMode()    HIGH(3.3V)  
+      
+
+  (OUTPUT) 
+
+      NodeMCU  digitalWrite()  GPIO  LOW( 0) 
+    0V     LED .
+
+      digitalWrite()  GPIO  HIGH( 1)   
+  3.3V     LED .
+
+                                                                                                                                                                                                         6
+4. LED 
+     LED    LED  ( 0.7V) 
+
+LED    .
+
+     ,      LED  .
+      R=220     11mA. NodeMCU 
+  I/O  /  12mA LED   .
+
+                                                                                                                                                                                                   7
+NodeMCU  LED 
+
+                                                                                                                                                                8
+   (HW/SW)
+
+ 1. 
+
+      ESP8266 NodeMCU   2 LED    
+       LED D4 (GPIO2)    LED   (LED_BUILTIN
+   )
+        LED   LED D5 (GPIO14)   
+  LED 
+
+  2. 
+
+NodeMCU  Micro 5pin USB  LED  220 
+                                  1
+1  1                     1
+
+                                             9
+   (HW/SW)
+
+     3. H/W 
+
+                                                                                                                                                                                                               10
+   (HW/SW)
+
+    4. [ 1] delay()   LED  
+       2000  (2)  LED (On-Off).
+       delay()  
+
+ delay () 
+� delay ()              
+ .
+�        .
+
+                      delay (time in milliseconds);
+
+� () delay (2000)    2    .
+
+                                                                                                                                                                                                                 11
+   (HW/SW)
+
+        NodeMCU  
+
+ const int ledPin=14; //D5 LED    
+
+ void setup() {
+   pinMode(LED_BUILTIN, OUTPUT); //  LED 
+   pinMode(ledPin, OUTPUT); //  LED  
+   Serial.begin(115200); //  
+
+ }
+
+ void loop() {
+
+       digitalWrite(LED_BUILTIN, LOW); //  LED 
+       digitalWrite(ledPin, HIGH); //  LED 
+       Serial.println(" LED ON,  LED ON");
+       delay(2000);
+
+       digitalWrite(LED_BUILTIN, HIGH); //   LED 
+       digitalWrite(ledPin, LOW); //  LED 
+       Serial.println(" LED OFF,  LED OFF");
+       delay(2000);
+ }
+
+                                                                                                                                                                                                                    12
+    (HW/SW)
+
+5. [ 2] millis()   LED  
+         2000  (2)  LED  (On-Off)..
+          millis()  
+
+ millis() 
+�      delay ()     millis()  
+  .
+�  millis ()   millis ()       
+       .
+
+                              millis();
+
+() millis() - lastTime > 2000 // 2   (     
+(lastTime)    )
+
+                                                                                                                                                                                                                    13
+   (HW/SW)                                                         millis()    
+                                                                            
+         NodeMCU  
+                                                                   (lastTime)    
+                                                    2 
+                                                    lastTime 
+                                                   (millis()  
+
+                                                               ) 
+
+const int ledPin=14; //D5 LED                                      void loop() {
+
+const long timeInterval = 2000; //    (milliseconds)                 if (millis() - lastTime > timeInterval) { // 2  
+unsigned long lastTime = 0; // millis()                                lastTime = millis(); //   
+ 
+boolean ledState = HIGH; //  LED                                       ledState=!ledState;
+                                                                       digitalWrite(LED_BUILTIN, ledState); //  LED 
+void setup() {                                                         digitalWrite(ledPin, !ledState); //  LED 
+  pinMode(LED_BUILTIN, OUTPUT); //  LED 
+  pinMode(ledPin, OUTPUT); //  LED                                     if (ledState == LOW) {
+  digitalWrite(LED_BUILTIN, ledState); //   LED                         Serial.println(" LED ON,  LED ON");
+  digitalWrite(ledPin, !ledState); //   LED 
+  Serial.begin(115200); //                                             } else {
+                                                                        Serial.println(" LED OFF,  LED OFF");
+}
+                                                                       }
+                                                                     }
+                                                                   }
+
+                                                                                                                                                                            14
+MQTT  
+NodeMCU LED 
+
+                                                                                                                                                       15
+   (HW/SW)
+
+            1. 
+               MQTT   ESP8266 NodeMCU   2 LED
+
+                
+                 H/W   ,  LED D4 (GPIO2)   
+
+             LED   (LED_BUILTIN    ).  
+            LED D5 (GPIO14)    LED  
+
+            2. MQTT 
+             MQTT 
+
+                MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+             MQTT 
+
+               NodeMCU     
+
+                                                                                                                                                                                                                    16
+   (HW/SW)
+
+ 3. MQTT 
+
+  MQTT    
+ �     :     NodeMCU  
+ LED      "nodeMCU/LED"  "1"  "0" 
+ � NodeMCU   : NodeMCU     "nodeMCU/LED" 
+   "1"     LED   "0"    
+  LED   
+
+                                                                                                                                                                                                                    17
+   (HW/SW)
+
+     NodeMCU  
+
+#include <ESP8266WiFi.h> // ESP8266WiFi                  void setup() {
+#include <PubSubClient.h> // MQTT Pub/Sub                  pinMode(BUILTIN_LED, OUTPUT); //  LED 
+                                                           pinMode(ledPin, OUTPUT); //  LED  
+const int ledPin=14; //D5 LED                              digitalWrite(LED_BUILTIN, HIGH); //   LED 
+                                                           digitalWrite(ledPin, LOW); //   LED 
+const char* ssid = "************"; //WiFi   
+const char* password = "************"; // WiFi             Serial.begin(115200); //  
+                                                           setup_wifi(); // wifi  
+const char* mqtt_server = "test.mosquitto.org"; //mqtt     client.setServer(mqtt_server, 1883); // MQTT    
+                                                           client.setCallback(callback); // (subscribe)  
+// ------------------------                                  
+const char* inTopic = "nodeMCU/LED"; //                  }
+
+WiFiClient espClient;                                    void loop() {
+PubSubClient client(espClient); // client                  if (!client.connected()) { //     
+                                                             reconnect(); //     
+                                                           }
+                                                           client.loop(); //      
+
+                                                         }
+
+                                                                                                             18
+     (HW/SW)                                     void callback(char* topic, byte* payload, unsigned int length) {
+                                                   Serial.print("Message arrived [");
+            NodeMCU                                Serial.print(topic);
+                                                   Serial.print("] ");
+void setup_wifi() {
+  delay(10); // 10ms                               for (int i = 0; i < length; i++) { //   
+  WiFi.mode(WIFI_STA); // WiFi STA                    Serial.print((char)payload[i]);
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");                              }
+  Serial.print("Connecting to ");                  Serial.println();
+  Serial.println(ssid); // WiFi   
+  while (WiFi.status() != WL_CONNECTED) { //       if((String)topic == inTopic) { //  
+     delay(500);                                      if ((char)payload[0] == '1') { //  1
+     Serial.print(".");                                 Serial.println(" LED ON,  LED ON");
+  }                                                     digitalWrite(BUILTIN_LED, LOW); //  LED 
+  Serial.println("");                                   digitalWrite(ledPin, HIGH); //  LED 
+  Serial.print("WiFi connected to ");
+  Serial.println(ssid); // WiFi                       } else { //  0
+  Serial.print("IP address: ");                         Serial.println(" LED OFF,  LED OFF");
+  Serial.println(WiFi.localIP()); //DHCP  ESP           digitalWrite(BUILTIN_LED, HIGH); //  LED 
+                                                        digitalWrite(ledPin, LOW); //  LED 
+IP 
+}                                                    }
+                                                   }
+                                                 }
+
+                                                                                                                   19
+   (HW/SW)
+
+         NodeMCU  
+
+                                                void reconnect() {
+
+                                                   while (!client.connected()) { //     
+                                                       Serial.print("Attempting MQTT connection...");
+                                                       Serial.println(mqtt_server);
+                                                       String clientId = "ESP8266Client-"; //  Id
+                                                       clientId += String(random(0xffff), HEX); //  Id   
+
+                                                      if (client.connect(clientId.c_str())) { //   
+                                                         Serial.print("connected to");
+                                                         Serial.println(mqtt_server);
+                                                         client.subscribe(inTopic); //   
+
+                                                      }
+                                                      else {
+
+                                                         Serial.print("failed, rc=");
+                                                         Serial.print(client.state()); //       
+                                                         Serial.println(" try again in 5 seconds");
+                                                         delay(5000); //   5 
+                                                     }
+                                                   }
+                                                }
+
+                                                                                                                                                                                                                          20
+   (HW/SW)
+
+         MQTT Dashboard  
+            �  Toggle Widget   "nodeMCU/LED"  "1"  "0" 
+
+ Toggle widget
+�     
+
+Name                      option                       
+MQTT                                     LED 
+      MQTT enable                        enable
+      MQTT connection              Text  mosquitto.org
+      Topic for publish            Text  nodeMCU/LED
+                                         1
+                          Payload        enable
+      State(ON) Text                     ON
+                                         < >
+Design                   Icon            0
+             State(OFF)  Payload         enable
+                         Text            OFF
+                                         <>
+                         Icon
+
+                                                         21
+   (HW/SW)
+
+         MQTT Dashboard   (Toggle widget)
+
+                                                                                                                                                                                                                          22
+[MQTT   
+    NodeMCU   ]
+      - NodeMCU 3 LED 
+3 LED 
+
+                                                                                                                                              24
+1.   
+
+ NodeMCU GPIO  D0~D8    
+  1) pinMode()     
+  2) digitalWrite()     
+
+       void pinMode(pinNum, mode)
+
+               
+
+         pinNum    
+
+                             (INPUT), (OUTPUT)   
+                       mode      (INPUT_PULLUP) 
+
+                             
+
+         void                
+
+       void digitalWrite(pinNum, value)
+
+             
+
+         pinNum                
+         value                 0(LOW)  3.3V(HIGH)
+
+         void                
+
+                                                   25
+2. 3 RGB LED (Light Emitted Diode)
+
+ RGB LED     LED    (Red), (Green), (Blue)
+    
+ RGB LED  4 3  RGB     
+
+                                                                                                                                                                                                              26
+3.   (common cathode) 3 RGB LED
+
+  GND    (Common Cathode)  
+
+ R  HIGH(3.3V), G  HIGH(3.3V), B  LOW(0V)    
+
+                                                                                                                                                                                                         27
+4.   (common anode) 3 RGB LED
+
+    Vcc(3.3V)    (Common Anode)  
+
+     R  LOW(0V), G  LOW(0V), B  HIGH(3.3V)    
+
+                                                                                                                                                                                                            28
+NodeMCU  3
+LED 
+
+                                                                                                                                              29
+   (HW/SW)
+
+         1. 
+
+                  ESP8266 NodeMCU   3 RGB LED    
+                    3 RGB LED  (  )
+
+2. 
+
+     NodeMCU  Micro 5pin USB    3           220 
+                                   RGB LED      3
+     1  1                              1
+
+                                                   30
+   (HW/SW)                                                                            3 RGB LED
+                                                                                  B
+       3. H/W                                                                     G
+                                                                                  COM
+                                    ESP8266 NodeMCU                               R
+
+                                                            GND
+                                                                             220
+
+                                                     D3(GPIO0)
+                                                     D2(GPIO4)
+
+                                                                            220
+                                                      D1(GPIO5)
+
+                                                                             220
+
+                                                                                                 31
+   (HW/SW)
+
+          4. [ 1] ESP8266 NodeMCU  3 RGB LED 
+
+                     3 RGB LED 
+                   1  3 RGB LED            
+                      ..   
+
+                                                                                                                                                                                                                32
+   (HW/SW)
+
+         NodeMCU  
+
+            const int rLedPin = 5; // D1 3 LED   LED     
+            const int gLedPin = 4; // D2 3 LED   LED     
+            const int bLedPin = 0; // D3 3 LED   LED     
+
+            void setup() {
+               pinMode(rLedPin, OUTPUT); // rLED  
+               pinMode(gLedPin, OUTPUT); // gLED  
+               pinMode(bLedPin, OUTPUT); // bLED  
+
+               digitalWrite(rLedPin, LOW); //rLED LOW (rLED )
+               digitalWrite(gLedPin, LOW); //gLED LOW (gLED )
+               digitalWrite(bLedPin, LOW); //bLED LOW (bLED )
+               Serial.begin(115200);
+            }
+
+            void loop() {
+               for(int i=0;i<5;i++) { //for   3 LED  HIGH, LOW 
+                  RGBLED_Display(i); //RGB LED  HIGH (0: , 1:, 2:, 3:, 4:)
+                 delay(1000); //1000ms 
+               }
+
+            }
+
+                                                                                                                                                                                                              33
+   (HW/SW)
+
+void RGBLED_Display(int Num){
+
+   switch (Num) {
+
+      case 0 :
+
+      digitalWrite(rLedPin, LOW); //rLED 
+
+      digitalWrite(gLedPin, LOW); //gLED 
+
+      digitalWrite(bLedPin, LOW); //bLED 
+
+      Serial.println("LED ");
+
+      break;
+
+      case 1 :
+
+      digitalWrite(rLedPin, HIGH); //rLED 
+
+      digitalWrite(gLedPin, LOW); //gLED 
+
+      digitalWrite(bLedPin, LOW); //bLED 
+
+      Serial.println(" LED ON");
+
+      break;
+
+      case 2 :
+
+      digitalWrite(rLedPin, LOW); //rLED 
+
+      digitalWrite(gLedPin, HIGH); //gLED 
+
+      digitalWrite(bLedPin, LOW); //bLED 
+
+      Serial.println(" LED ON");
+
+      break;
+
+      case 3 :
+
+      digitalWrite(rLedPin, LOW); //rLED 
+
+      digitalWrite(gLedPin, LOW); //gLED 
+
+      digitalWrite(bLedPin, HIGH); //bLED 
+
+      Serial.println(" LED ON");
+
+      break;
+
+      case 4 :
+
+      digitalWrite(rLedPin, HIGH); //rLED 
+
+      digitalWrite(gLedPin, HIGH); //gLED 
+
+      digitalWrite(bLedPin, HIGH); //bLED 
+
+      Serial.println(" LED ON");
+
+      break;
+
+   }
+
+}                                           34
+MQTT   NodeMCU
+3 LED 
+
+                                                                                                                                                       35
+   (HW/SW)
+
+          1. 
+
+                Slide   , ,   ON/OFF
+            MQTT   , NodeMCU   3 RGB LED
+               
+
+           2. MQTT 
+
+              MQTT 
+                 MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+              MQTT 
+                NodeMCU     
+
+                                                                                                                                                                                                                    36
+   (HW/SW)
+
+     3. MQTT 
+
+       MQTT    
+      �     :     NodeMCU  
+      3 RGB LED    Slide  3   "nodeMCU/Red",
+      "nodeMCU/Green", "nodeMCU/Blue"   ON/OFF  "1", "0" 
+      � NodeMCU   : NodeMCU     "nodeMCU/Red",
+      "nodeMCU/Green", "nodeMCU/Blue"       , ,
+       LED ON/OFF 3 RGB LED 
+
+                                                                                                                                                                                                                            37
+         (HW/SW)                                              void setup() {                                   (D4  
+                                                                pinMode(BUILTIN_LED, OUTPUT); // BUILTIN_LED
+             NodeMCU  
+                                                               
+#include <ESP8266WiFi.h> // ESP8266WiFi                         digitalWrite(BUILTIN_LED, HIGH); //  LED 
+#include <PubSubClient.h> // MQTT Pub/Sub   
+                                                              pinMode(rLedPin, OUTPUT); // rLED  
+const char* ssid = **********"; //WiFi                        pinMode(gLedPin, OUTPUT); // gLED  
+const char* password = "**********"; // WiFi                  pinMode(bLedPin, OUTPUT); // bLED  
+
+const char* mqtt_server = "test.mosquitto.org"; //mqtt        digitalWrite(rLedPin, LOW); //rLED LOW (rLED )
+                                                              digitalWrite(gLedPin, LOW); //gLED LOW (gLED )
+// ------------------------                                   digitalWrite(bLedPin, LOW); //bLED LOW (bLED )
+const char* inTopic = "nodeMCU/LED"; //   
+const char* colorRedTopic = "nodeMCU/Red"; // Red Led           Serial.begin(115200); //  
+const char* colorGreenTopic = "nodeMCU/Green"; // Green Led     setup_wifi(); //wifi  
+                                                                client.setServer(mqtt_server, 1883); // MQTT    
+const char* colorBlueTopic = "nodeMCU/Blue"; // Red Led         client.setCallback(callback); // (subscribe)  
+                                                                  
+WiFiClient espClient;                                         }
+PubSubClient client(espClient); // client  
+                                                              void loop() {
+const int rLedPin = 5; // D1 3 LED   LED    
+                                                                if (!client.connected()) { //     
+const int gLedPin = 4; // D2 3 LED   LED                         reconnect(); //     
+
+const int bLedPin = 0; // D3 3 LED   LED                        }
+                                                                client.loop(); //      
+                                                              }
+
+                                                                                                                    38
+void setup_wifi() {                                 void reconnect() {
+                                                      while (!client.connected()) { //     
+  delay(10); // 10ms                                   Serial.print("Attempting MQTT connection...");
+  WiFi.mode(WIFI_STA); // WiFi STA                     Serial.println(mqtt_server);
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");                                  //   ID 
+  Serial.print("Connecting to ");                      String clientId = "ESP8266Client-"; //  Id
+  Serial.println(ssid); // WiFi                        clientId += String(random(0xffff), HEX); //  Id   
+  while (WiFi.status() != WL_CONNECTED) { //   
+                                                       if (client.connect(clientId.c_str())) { //   
+   delay(500);                                           Serial.print("connected to");
+   Serial.print(".");                                    Serial.println(mqtt_server);
+  }
+  Serial.println("");                                    client.subscribe(inTopic); //   
+  Serial.print("WiFi connected to ");                    client.subscribe(colorRedTopic); //   
+  Serial.println(ssid); // WiFi                          client.subscribe(colorGreenTopic); //   
+  Serial.print("IP address: ");                          client.subscribe(colorBlueTopic); //   
+  Serial.println(WiFi.localIP()); //DHCP  ESP   IP
+                                                       } else {
+}                                                        Serial.print("failed, rc=");
+                                                         Serial.print(client.state()); //       
+                                                         Serial.println(" try again in 5 seconds");
+                                                         delay(5000); //   5 
+
+                                                       }
+                                                      }
+                                                    }
+
+                                                    39
+   (HW/SW)
+
+ NodeMCU                                                             else if((String)topic == colorRedTopic) {
+
+void callback(char* topic, byte* payload, unsigned int length) {      if ((char)payload[0] == '1') { //  1
+  Serial.print("Message arrived [");                                    digitalWrite(rLedPin, HIGH); // Red LED 
+  Serial.print(topic);
+  Serial.print("] ");                                                 } else { //  0
+  for (int i = 0; i < length; i++) { //                                 digitalWrite(rLedPin, LOW); // Red LED 
+   Serial.print((char)payload[i]);
+  }                                                                   }
+  Serial.println();                                                  }
+
+if((String)topic == inTopic) { //                                    else if((String)topic == colorGreenTopic) {
+     if ((char)payload[0] == '1') { //  1
+       Serial.println(" LED ON,  LED ON");                            if ((char)payload[0] == '1') { //  1
+       digitalWrite(BUILTIN_LED, LOW); //  LED                          digitalWrite(gLedPin, HIGH); // Green LED 
+       digitalWrite(ledPin, HIGH); //  LED 
+                                                                      } else { //  0
+     } else { //  0                                                     digitalWrite(gLedPin, LOW); // Green LED 
+       Serial.println(" LED OFF,  LED OFF");
+       digitalWrite(BUILTIN_LED, HIGH); //  LED                       }
+       digitalWrite(ledPin, LOW); //  LED                            }
+
+    }                                                                else if((String)topic == colorBlueTopic) {
+  }
+                                                                      if ((char)payload[0] == '1') { //  1
+                                                                        digitalWrite(bLedPin, HIGH); // Blue LED 
+
+                                                                      } else { //  0
+                                                                        digitalWrite(bLedPin, LOW); // Blue LED 
+
+                                                                      }
+                                                                     }
+
+                                                                  }
+
+                                                                                                                    40
+   (HW/SW)
+
+         MQTT Dashboard  
+                  �  Slide Widget 3 
+                   -  nodeMCU/Red"  LED ON/OFF   "0","1" 
+                   -  nodeMCU/Green"  LED ON/OFF   "0","1" 
+                   -  nodeMCU/Blue"  LED ON/OFF   "0","1" 
+
+                                                                                                                                                                                                                          41
+   (HW/SW)
+
+         MQTT Dashboard  
+                   Slide widget ()
+                  �     
+
+Name                    option                 
+Min Value                           Red Led
+Max Value      MQTT enable          0
+Min Step       MQTT connection      1
+Default value  Publish to topic     1
+                                    0
+MQTT                                Enable
+                                    mosquitto.org
+Design                              nodeMCU/Red
+
+               Orientation          Horozontally
+
+               Show icons           enable
+               Show scale           enable
+
+                                    Number of major divisions 0
+
+                                                                 42
+   (HW/SW)
+
+         MQTT Dashboard  
+                   Slide widget ()
+                  �     
+
+Name                    option                 
+Min Value                           Green Led
+Max Value      MQTT enable          0
+Min Step       MQTT connection      1
+Default value  Publish to topic     1
+                                    0
+MQTT                                Enable
+                                    mosquitto.org
+Design                              nodeMCU/Green
+
+               Orientation          Horozontally
+
+               Show icons           enable
+               Show scale           enable
+
+                                    Number of major divisions 0
+
+                                                                 43
+   (HW/SW)
+
+         MQTT Dashboard  
+                   Slide widget ()
+                  �     
+
+Name                    option                 
+Min Value                           Blue Led
+Max Value      MQTT enable          0
+Min Step       MQTT connection      1
+Default value  Publish to topic     1
+                                    0
+MQTT                                Enable
+                                    mosquitto.org
+Design                              nodeMCU/Blue
+
+               Orientation          Horozontally
+
+               Show icons           enable
+               Show scale           enable
+
+                                    Number of major divisions 0
+
+                                                                 44
+

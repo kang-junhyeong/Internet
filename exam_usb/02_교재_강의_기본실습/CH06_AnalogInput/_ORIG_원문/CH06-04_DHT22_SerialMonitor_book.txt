@@ -1,0 +1,56 @@
+// [원본 코드 원문] 출처: 교재 6장 실험 6-3 "시리얼 모니터로부터 값을 입력을 받아 DHT22 온습도 센서의 온습도 값을 시리얼 모니터에 출력",
+//                 스케치명 ESP8266_DHT22_SerialMonitor, 교재 p.178~179 (PDF p186~187)
+// 전사 상태: 완전 (스캔 이미지 판독. 둥근 따옴표 “ ” ‘ ’ 는 ASCII " ' 로, 인쇄체 〉 는 > 로 정규화함.
+//            "=====" 및 "-----" 구분선의 문자 개수는 인쇄본에서 정확히 셀 수 없어 대략 맞춤)
+// 조건: 시리얼 모니터 줄바꿈 "No line ending (line ending 없음)", 115200 bps. 회로는 [그림 6.12] (DHT22 출력 → D7(GPIO13))
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=13; // D7 DHT 센서에 연결된 핀 번호 변수 정의
+#define DHTType DHT22   // // DHT 타입 결정 DHT22
+DHT dht(DHTPin, DHTType); // DHT 객체 생성
+char choice; // 수행하고자하는 기능 입력 값(1~3)
+boolean readDone=false; // 수신버퍼에서 읽고 한번만 출력
+
+void setup() {
+  pinMode(DHTPin, INPUT);
+  Serial.begin(115200);
+  Serial.println("DHT22 test!");
+
+  dht.begin(); //DHT 센서 초기화
+  Serial.println("================================================");
+  Serial.println("1. 현재 온도"); // 문자열 출력
+  Serial.println("2. 현재 습도"); // 문자열 출력
+  Serial.println("3. 현재 온도 및 습도"); // 문자열 출력
+  Serial.println(""); // 문자열 출력
+  Serial.println("==> 수행하고자 하는 기능을 시리얼 모니터에 입력(1~3)"); // 문자열 출력
+  Serial.println("================================================");
+}
+
+void loop() {
+  if(Serial.available()) { //수신 버퍼에 수신 데이터가 있는지 확인
+    choice = Serial.read(); //수신버퍼에서 1바이트 읽어오기
+    readDone=true;
+  }
+
+  if (readDone) {
+    float h = dht.readHumidity(); // 습도 읽기
+    float t = dht.readTemperature(); // 온도 읽기
+
+    // 읽은 값이 NaN(Not a Number)인지 확인
+    if (isnan(h) || isnan(t)) {
+      Serial.println("DHT 센서 읽기 실패 !");
+      return;
+    }
+    Serial.println("--------------------------------------");
+    switch(choice) {
+      case '1' : Serial.println("Temperature: "+(String)t+" *C "); break;
+      case '2' : Serial.println("Humidity: "+(String)h+" %"); break;
+      case '3' : Serial.println("Temperature: "+(String)t+" *C ");
+                 Serial.println("Humidity: "+(String)h+" %");
+                 break;
+    }
+    Serial.println("--------------------------------------");
+    readDone=false;
+  }
+}

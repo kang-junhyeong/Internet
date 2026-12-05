@@ -1,0 +1,15 @@
+
+// 시리얼 모니터 입력 → 상대에게 그대로 전송 (LOCAL_TEST 1이면 이 보드에서 직접 처리하고 답을 시리얼에 출력)
+void serialMonitorInput() {
+  if (!Serial.available()) return;
+  String cmd = Serial.readStringUntil('\n');
+  cmd.trim();
+  if (cmd.length() == 0) return;
+  Serial.println("> " + cmd);
+#if LOCAL_TEST
+  replyTo = TO_SERIAL;
+  if (parseFrame(cmd)) processFrame(sensorName, sensorValue);
+#else
+  commSend(cmd);
+#endif
+}

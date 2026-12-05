@@ -1,0 +1,75 @@
+// [원본 코드 원문] 출처: 교재 11장 실험 11-2 "ESP8266_RC522_MyUidReg" p.312~314 (PDF p320~p322)
+// 전사 상태: 완전 (단, Serial.println("-----...-- !!") 의 대시(-) 개수는 스캔에서 정확히 셀 수 없어 근사치 /* 대시 개수 근사 */)
+// 참고: 교재 인쇄본은 따옴표가 “ ” (스마트 따옴표)로 조판되어 있음 → 여기서는 " 로 적음
+// 참고: 교재 본문/요구사항은 "Access Granted !!!"(느낌표 3개)라고 쓰지만 코드와 출력 캡처는 "!!!!"(4개)
+
+#include <SPI.h>       // SPI 라이브러리 삽입
+#include <MFRC522.h> // RFID 리더 MFRC522 라이브러리 삽입
+
+#define RST_PIN  16  // MFRC522 RST에 연결된 핀 번호 변수 정의 (D0, GPIO16)
+#define SS_PIN   15  // MFRC522 SS에 연결된 핀 번호 변수 정의  (D8, GPIO15)
+
+MFRC522 mfrc522(SS_PIN, RST_PIN); // MFRC522 객체 생성
+String myTag=""; // 등록할 UID를 저장하는 변수
+boolean successReg = false; // 등록 성공 여부를 저장하는 변수
+
+void setup() {
+  Serial.begin(115200);  // 시리얼 모니터와 시리얼 개방, 통신속도 설정
+  SPI.begin();          // SPI 인터페이스 초기화
+  mfrc522.PCD_Init();  // MFRC522 RFID 리더기 초기화
+
+  Serial.println();
+  Serial.println("Tag Registration is necessary !!!"); //문자열 출력
+
+  while(!successReg) { // 등록 성공 여부 확인
+    successReg=myTagRegister(); // UID 등록 함수 호출
+  }
+  successReg = false; // 등록 성공 여부 초기화
+  Serial.println("registered Tag : "+myTag); //문자열 출력
+}
+
+boolean myTagRegister(void ) {
+  if ( ! mfrc522.PICC_IsNewCardPresent()) { // 새로운 태그가 감지되었는지 확인
+    return 0; // 새로운 카드가 아니면 loop 함수의 시작으로 감
+  }
+
+  // 태그(PICC)의 UID와 SAK을 읽을 수 있는지 확인
+  // 1을 리턴하면 (읽으면) RFID 카드의 UID와 SAK을 읽어 mfrc522.uid 구조체에 저장
+  if ( ! mfrc522.PICC_ReadCardSerial()) { // PICC의 UID와 SAK을 읽을 수 있는지 확인
+    return ; // 읽을 수 없으면 loop 함수의 시작으로 감
+  }
+
+  for(int i=0; i<4 ; i++) { // 4바이트의 UID를 등록
+    myTag.concat(String(mfrc522.uid.uidByte[i], HEX)); //16진수로 변환하여 문자열에 추가
+  }
+  myTag.toUpperCase(); // 대문자로 변환
+  mfrc522.PICC_HaltA(); // 읽기 중단
+  return 1;
+}
+
+void loop() {
+  if ( ! mfrc522.PICC_IsNewCardPresent()) { // 새로운 태그가 감지되었는지 확인
+    return ;
+  }
+
+  // 태그(PICC)의 UID와 SAK을 읽을 수 있는지 확인
+  // 1을 리턴하면 (읽으면) RFID 카드의 UID와 SAK을 읽어 mfrc522.uid 구조체에 저장
+  if ( ! mfrc522.PICC_ReadCardSerial()) { // PICC의 UID와 SAK을 읽을 수 있는지 확인
+    return ; // 읽을 수 없으면 loop 함수의 시작으로 돌아감
+  }
+
+  String tagID=""; // 새로 읽어 들일 UID를 저장하는 변수
+  for(int i=0; i<4 ; i++) { // 4바이트의 UID
+    tagID.concat(String(mfrc522.uid.uidByte[i], HEX)); //16진수로 변환하여 문자열에 추가
+  }
+  tagID.toUpperCase(); // 대문자로 변환
+  mfrc522.PICC_HaltA(); // 읽기를 중단
+
+  Serial.println("------------------------------------------------ !!"); /* 대시 개수 근사 */
+  if (tagID == myTag) { // 새로 읽어 들인 UID가 등록된 것인지 확인
+    Serial.println("Access Granted !!!!"); //문자열 출력
+  }
+  else {
+    Serial.println("Access Denied !!!!"); //문자열 출력
+  }
+}

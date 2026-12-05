@@ -1,0 +1,9 @@
+// [원본 코드 원문] 출처: [12주] 사물인터넷및실습_시리얼통신_BT.pdf p.45 (SoftwareSerial 사용법, 빨간 박스 코드 조각) — 완전한 스케치 아님
+// 전사 상태: 완전 (_text 대조 완료)
+// 같은 슬라이드 본문 예시: SoftwareSerial Serial3(12, 13);  Serial3.begin(115200);  Serial3.read(); // 버퍼에서 1바이트 읽어 오기(수신)  Serial3.print(cmd); // 블루투스 모듈로 쓰기(송신)
+#include <SoftwareSerial.h> //소프트웨어 시리얼 라이브러리 삽입
+
+#define RxPin 12 // D6(GPIO12) 소프트웨어 시리얼 수신 핀 설정
+#define TxPin 13 // D7(GPIO13) 소프트웨어 시리얼 송신 핀 설정
+
+SoftwareSerial Serial3(RxPin, TxPin); // SoftwareSerial 객체 생성

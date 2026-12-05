@@ -1,0 +1,299 @@
+{{HEADER}}
+
+// ===== [시험 수정 구간: 기능 스위치] =====  1=사용, 0=미사용 (안 꽂은 부품은 0)
+#define USE_TOUCH   0   // 터치·버튼 에지 (폴링 + 디바운스)
+#define USE_PIR     0   // PIR 움직임 시작/끝 에지 (폴링)
+#define USE_INT     0   // HW 인터럽트 플래그 (attachInterrupt, 교재 8장)
+#define USE_TICKER  1   // Ticker 플래그 (교재 9장, TICKER_MS마다)
+#define USE_TIMER1  0   // Timer1 플래그 (교재 9장, TIMER1_MS마다)
+#define USE_DHT     0   // DHT22 온습도
+#define USE_TMP36   0   // TMP36 온도 (A0)
+#define USE_POT     1   // 가변저항 (A0)
+#define USE_LIGHT   0   // BH1750 조도 (I2C raw Wire)
+#define USE_RFID    0   // RC522 태그 UID
+#define USE_SLEEP   0   // 시리얼에 SLEEP 입력 → DeepSleep SLEEP_SEC초 (D0↔RST 연결 시 타이머로 깨어남)
+// ===== [수정 구간 끝] =====
+
+// ===== [시험 수정 구간: 핀·상수] =====
+#define TOUCH_PIN        D4    // 교재 터치 D4
+#define TOUCH_MODE       INPUT // 터치센서 INPUT / 버튼(GND로 누름)은 INPUT_PULLUP
+#define TOUCH_ON_RELEASE 1     // 1: HIGH→LOW에서 1회(교재 5-2) / 0: LOW→HIGH
+#define PIR_PIN          D4    // 교재 PIR D4
+#define INT_PIN          D4    // 인터럽트 입력 핀 (D0=GPIO16은 인터럽트 불가)
+#define INT_MODE         RISING  // RISING / FALLING / CHANGE
+#define INT_DEBOUNCE_MS  200   // 버튼 떨림 무시 시간 (터치·PIR은 0~50도 됨)
+#define DHT_PIN          D7    // 교재 D7
+#define ANALOG_PIN       A0    // TMP36 또는 가변저항
+#define BH1750_ADDR      0x23  // 조도센서 주소
+#define RFID_SS_PIN      D8    // RC522 SDA(SS) — 교재 D8(GPIO15)
+#define RFID_RST_PIN     D0    // RC522 RST — 교재 D0(GPIO16). RST를 3V3에 직접 연결하면 255 (핀 절약)
+#define TICKER_MS        1000  // Ticker 주기(ms)
+#define TIMER1_MS        1000  // Timer1 주기(ms), TIM_DIV16에서 최대 1677ms
+#define REPORT_MS        2000  // 센서값 출력 주기(ms)
+#define SLEEP_SEC        10    // DeepSleep 시간(초)
+// ===== [수정 구간 끝] =====
+
+int touchCount = 0;           // 터치 횟수
+unsigned long lastReport = 0; // 센서 출력 이전 시간
+
+{{BLOCK:핀 점검}}
+
+#if USE_TOUCH
+{{BLOCK:입력-터치·버튼 에지}}
+#endif
+
+#if USE_PIR
+// ----- [블록 시작: 입력-PIR 에지] -----
+int lastPir = LOW;            // 이전 PIR 상태
+
+// PIR 핀 초기화 (교재 5-4: INPUT)
+void initPIR() {
+  pinMode(PIR_PIN, INPUT);
+  lastPir = digitalRead(PIR_PIN);
+  pinUse(PIR_PIN, "PIR");
+}
+
+// PIR 변화: 1 = 움직임 시작(LOW→HIGH, 상승 에지), -1 = 끝(HIGH→LOW), 0 = 변화 없음
+int pirEdge() {
+  int now = digitalRead(PIR_PIN);
+  int edge = 0;
+  if (lastPir == LOW && now == HIGH) edge = 1;
+  if (lastPir == HIGH && now == LOW) edge = -1;
+  lastPir = now;
+  return edge;
+}
+// ----- [블록 끝: 입력-PIR 에지] -----
+#endif
+
+#if USE_INT
+// ----- [블록 시작: 타이밍-HW 인터럽트 플래그] -----
+volatile bool intFlag = false;          // ISR이 세우고 loop가 내림
+volatile int intCount = 0;              // 인터럽트 횟수
+volatile unsigned long lastIntTime = 0; // 마지막 인정 시간 (떨림 제거)
+
+// ISR: IRAM_ATTR 필수, 짧게 — Serial·delay 금지 (교재 원본은 ISR 안에서 Serial을 쓰지만 권장 안 함)
+void IRAM_ATTR onPinISR() {
+  unsigned long now = millis();
+  if (now - lastIntTime > INT_DEBOUNCE_MS) {
+    lastIntTime = now;
+    intCount++;
+    intFlag = true;
+  }
+}
+
+// 인터럽트 설정 (교재 8-4: attachInterrupt(digitalPinToInterrupt(핀), ISR, RISING))
+void initInterrupt() {
+  pinMode(INT_PIN, INPUT);
+  attachInterrupt(digitalPinToInterrupt(INT_PIN), onPinISR, INT_MODE);
+  pinUse(INT_PIN, "INT");
+}
+// ----- [블록 끝: 타이밍-HW 인터럽트 플래그] -----
+#endif
+
+#if USE_TICKER
+// ----- [블록 시작: 타이밍-Ticker 플래그] -----
+#include <Ticker.h>           // Ticker (코어 내장)
+Ticker ticker;                // Ticker 객체
+volatile bool tickerFlag = false;
+int tickerCount = 0;
+
+// Ticker 콜백: 플래그만 세움 (센서 읽기·송신은 loop에서)
+void IRAM_ATTR onTicker() {
+  tickerFlag = true;
+}
+
+// Ticker 시작 (교재 9-1: blinker.attach(초, 함수) / 여기선 attach_ms(밀리초, 함수)). 정지: ticker.detach()
+void initTicker() {
+  ticker.attach_ms(TICKER_MS, onTicker);
+}
+// ----- [블록 끝: 타이밍-Ticker 플래그] -----
+#endif
+
+#if USE_TIMER1
+// ----- [블록 시작: 타이밍-Timer1 플래그] -----
+volatile bool timer1Flag = false;
+int timer1Count = 0;
+
+// Timer1 ISR: 플래그만 세움
+void IRAM_ATTR onTimer1() {
+  timer1Flag = true;
+}
+
+// Timer1 시작 (교재 9-3): 80MHz/16 = 5MHz → timer1_write(5000000) = 1초. 정지: timer1_disable()
+void initTimer1() {
+  timer1_attachInterrupt(onTimer1);
+  timer1_enable(TIM_DIV16, TIM_EDGE, TIM_LOOP);
+  timer1_write((uint32_t)TIMER1_MS * 5000);
+}
+// ----- [블록 끝: 타이밍-Timer1 플래그] -----
+#endif
+
+#if USE_DHT
+{{BLOCK:입력-DHT22}}
+#endif
+
+#if USE_TMP36
+{{BLOCK:입력-TMP36}}
+#endif
+
+#if USE_POT
+{{BLOCK:입력-가변저항}}
+#endif
+
+#if USE_LIGHT
+{{BLOCK:I2C 시작}}
+
+{{BLOCK:입력-BH1750}}
+#endif
+
+#if USE_RFID
+// ----- [블록 시작: 입력-RC522 UID] -----
+#include <SPI.h>              // SPI (코어 내장)
+#include <MFRC522.h>          // MFRC522 (GithubCommunity)
+MFRC522 mfrc522(RFID_SS_PIN, RFID_RST_PIN);  // 교재 변수명
+
+// RC522 시작: SPI 핀 고정 SCK=D5 MISO=D6 MOSI=D7 (LoRa D5/D6과 충돌 → LoRa를 D3/D4로)
+void initRFID() {
+  SPI.begin();
+  mfrc522.PCD_Init();
+  pinUse(D5, "SPI SCK");
+  pinUse(D6, "SPI MISO");
+  pinUse(D7, "SPI MOSI");
+  pinUse(RFID_SS_PIN, "RC522 SS");
+  if (RFID_RST_PIN != 255) pinUse(RFID_RST_PIN, "RC522 RST");
+}
+
+// 새 태그 UID를 "0A1B2C3D" 문자열로 반환, 태그 없으면 ""
+// (교재 11-2는 String(바이트, HEX)만 써서 0x0A → "a"처럼 앞 0이 빠짐. 교재 UID와 비교할 땐 '0' 보충 줄 삭제)
+String readUID() {
+  if (!mfrc522.PICC_IsNewCardPresent()) return "";
+  if (!mfrc522.PICC_ReadCardSerial()) return "";
+  String tagID = "";
+  for (byte i = 0; i < mfrc522.uid.size; i++) {
+    if (mfrc522.uid.uidByte[i] < 0x10) tagID += "0";
+    tagID += String(mfrc522.uid.uidByte[i], HEX);
+  }
+  tagID.toUpperCase();
+  mfrc522.PICC_HaltA();       // 같은 태그 반복 읽기 방지
+  return tagID;
+}
+// ----- [블록 끝: 입력-RC522 UID] -----
+#endif
+
+#if USE_SLEEP
+// ----- [블록 시작: 수면-DeepSleep] -----
+// 깊은 수면 sec초 → D0(GPIO16)↔RST 연결돼 있으면 깨어나 setup()부터 다시 시작 (업로드 때는 D0-RST 분리)
+void goDeepSleep(int sec) {
+  Serial.println("DeepSleep " + String(sec) + "초");
+  delay(100);                 // 시리얼 출력 마무리
+  ESP.deepSleep((uint64_t)sec * 1000000ULL);
+}
+// ----- [블록 끝: 수면-DeepSleep] -----
+#endif
+
+// 켠 센서 값을 한 줄로 출력
+void reportSensors() {
+  String s = "[점검]";
+#if USE_DHT
+  s += " TEMP=" + readTemp() + " HUMI=" + readHumi();
+#endif
+#if USE_TMP36
+  s += " TMP36=" + readTMP36();
+#endif
+#if USE_POT
+  s += " POT=" + String(readPot());
+#endif
+#if USE_LIGHT
+  s += " LIGHT=" + readLight();
+#endif
+  s += "  (" + String(millis() / 1000) + "s)";
+  Serial.println(s);
+}
+
+void setup() {
+  Serial.begin(115200);       // 시리얼 모니터 115200
+  delay(200);
+  Serial.println();
+  Serial.println("=== TPL_06_IO_Blocks_Check 시작 ===");
+#if USE_TOUCH
+  initTouch();
+#endif
+#if USE_PIR
+  initPIR();
+#endif
+#if USE_INT
+  initInterrupt();
+#endif
+#if USE_TICKER
+  initTicker();
+#endif
+#if USE_TIMER1
+  initTimer1();
+#endif
+#if USE_DHT
+  initDHT();
+#endif
+#if USE_TMP36
+  initTMP36();
+#endif
+#if USE_POT
+  initPot();
+#endif
+#if USE_LIGHT
+  initI2C();
+  initLight();
+#endif
+#if USE_RFID
+  initRFID();
+#endif
+}
+
+void loop() {
+#if USE_TOUCH
+  if (touchPressed()) {
+    touchCount++;
+    Serial.println("[터치] 횟수 " + String(touchCount));
+  }
+#endif
+#if USE_PIR
+  int edge = pirEdge();
+  if (edge == 1) Serial.println("[PIR] 움직임 시작");
+  if (edge == -1) Serial.println("[PIR] 움직임 끝");
+#endif
+#if USE_INT
+  if (intFlag) {
+    intFlag = false;
+    Serial.println("[인터럽트] 횟수 " + String(intCount));
+  }
+#endif
+#if USE_TICKER
+  if (tickerFlag) {
+    tickerFlag = false;
+    tickerCount++;
+    Serial.println("[Ticker] " + String(tickerCount));
+  }
+#endif
+#if USE_TIMER1
+  if (timer1Flag) {
+    timer1Flag = false;
+    timer1Count++;
+    Serial.println("[Timer1] " + String(timer1Count));
+  }
+#endif
+#if USE_RFID
+  String uid = readUID();
+  if (uid != "") Serial.println("[RFID] UID=" + uid);
+#endif
+  if (millis() - lastReport >= REPORT_MS) {
+    lastReport = millis();
+    reportSensors();
+  }
+#if USE_SLEEP
+  if (Serial.available()) {
+    String c = Serial.readStringUntil('\n');
+    c.trim();
+    c.toUpperCase();
+    if (c == "SLEEP") goDeepSleep(SLEEP_SEC);
+  }
+#endif
+}

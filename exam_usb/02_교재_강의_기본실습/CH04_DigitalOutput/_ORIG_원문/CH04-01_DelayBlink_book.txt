@@ -1,0 +1,22 @@
+// [원본 코드 원문] 출처: 교재 4장 실험 4-1 p.116 (PDF p124), 스케치명 ESP8266_Delay_LED_On
+// 전사 상태: 완전 (교재 인쇄본의 굽은 따옴표 “ ”는 ASCII " 로 표기)
+
+const int ledPin=14; //D5(GPIO14) LED에 연결된 핀 번호 정의
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT); // 온보드 LED 핀 출력설정
+  pinMode(ledPin, OUTPUT); // 오프보드 LED 핀 출력설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+    digitalWrite(LED_BUILTIN, LOW);   // 온보드 LED 켬
+    digitalWrite(ledPin, HIGH);   // 오프보드 LED 켬
+    Serial.println("온보드LED ON, 오프보드 LED ON");
+    delay(2000); // 2초 대기
+
+    digitalWrite(LED_BUILTIN, HIGH);  // 온 보드 LED 끔
+    digitalWrite(ledPin, LOW);  // 오프보드 LED 끔
+    Serial.println("온보드LED OFF, 오프보드 LED OFF");
+    delay(2000); // 2초 대기
+}

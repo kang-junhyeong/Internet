@@ -1,0 +1,28 @@
+// [원본 코드 원문] 출처: [11주] 사물인터넷및실습_I2C통신.pdf p.17 (LiquidCrystal_I2C 라이브러리 설치 화면 속 Arduino IDE 2.3.2 편집창, 파일명 ESP8266_I2C_LCD.ino)
+//                     / 교재 10장 그림 10.9 p.271 (PDF p279) — 동일 스크린샷(동일 코드)
+// 전사 상태: 일부 — 스크린샷에 1~23행만 보임. 24행 이후(loop 나머지·닫는 괄호)는 화면 밖이라 판독 불가.
+// 비고: 라이브러리 매니저 패널: "LiquidCrystal I2C by Frank de Brabander", 1.1.2 설치됨(제거 버튼 표시).
+#include <LiquidCrystal_I2C.h>
+
+// set the LCD number of columns and rows
+int lcdColumns = 16;
+int lcdRows = 2;
+
+// set LCD address, number of columns and rows
+// if you don't know your display address, run an I2C scanner sketch
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows);
+
+void setup(){
+  // initialize LCD
+  lcd.init();
+  // turn on LCD backlight
+  lcd.backlight();
+}
+
+void loop(){
+  // set cursor to first column, first row
+  lcd.setCursor(0, 0);
+  // print message
+  lcd.print("Hello, World!");
+  delay(1000);
+  /* 판독불가: 24행 이후 화면 밖 */

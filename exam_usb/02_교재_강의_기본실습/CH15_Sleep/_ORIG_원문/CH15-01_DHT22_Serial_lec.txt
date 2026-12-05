@@ -1,0 +1,39 @@
+// [원본 코드 원문] 출처: [14주] 사물인터넷및실습_수면모드.pdf p.19 ([실습 1] DHT22 온습도 값을 시리얼 모니터에 출력, 회로 p.18) / 교재에는 이 실습 없음
+// 전사 상태: 완전 (_text 대조 완료)
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=12; // D6 DHT 센서에 연결된 핀 번호 변수 정의
+
+// DHT 타입 결정
+#define DHTType DHT22   // DHT 22  (AM2302)
+
+DHT dht(DHTPin, DHTType); // DHT 인스턴스 생성
+
+unsigned long lastTime=0; // millis()함수가 리턴한 이전 시간을 저장하는 변수
+
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+  dht.begin(); //DHT 센서 초기화
+}
+
+void loop() {
+
+  if(millis()-lastTime >=2000) { // millis() 함수가 리턴한 시간과 이전시간의 차가 2초 이상이면
+    lastTime=millis(); // 현재시간을 이전시간에 저장
+
+    float h = dht.readHumidity(); // 습도 읽기
+    float t = dht.readTemperature(); // 온도 읽기
+
+    // 온도 값이나 습도 값을 읽을 수 있는지 체크
+    if (isnan(h) || isnan(t)) {
+      Serial.println("DHT 센서 값을 읽는데 실패 !");
+      return;
+    }
+
+    Serial.println("Humidity: "+(String)h+" %");
+    Serial.println("Temperature: "+(String)t+" *C ");
+
+  }
+}

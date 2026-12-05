@@ -1,0 +1,8 @@
+// [원본 코드 원문] 출처: 교재 1장 1.4절 "ⓒ 문자 배열과 String 간 변환 - 문자 배열을 String으로 변환 (String 생성자를 이용)" 코드 박스 p.25 (PDF p033)
+// 전사 상태: 완전 (코드 조각. setup()/loop() 없음 - 원문 그대로)
+
+char *p="korea";
+char q[]="tech";
+String a=(String)p;
+String b=(String)q;
+Serial.println(a+b+(String)100);

@@ -1,0 +1,30 @@
+// [원본 코드 원문] 출처: 교재 1장 실험 1-6 "delay() 시간 함수를 사용하여 5초마다 1~10까지 출력" p.37 (PDF p045)
+// 전사 상태: 완전 (교재 인쇄본의 굽은 따옴표 “ ”는 ASCII " 로 표기)
+// 강의 PDF에는 없음 (교재 전용)
+
+unsigned char num=0; // 전역변수
+boolean Status=true; // 전역변수
+
+void setup() {
+  Serial.begin(115200); //시리얼 통신개방, 통신속도 설정
+  Serial.println();
+  Serial.println("Delay 함수 사용");
+}
+
+void loop() {
+  if (Status) {
+    if(++num == 10) {
+      Status=false;
+    }
+    Serial.println(num);
+  }
+  delay(5000); //5초 동안 프로그램 멈춤
+}
+
+// [결과 - 시리얼 모니터 캡처, 115200 baud, 새 줄]
+// (부팅 깨진 문자 1줄)
+// Delay 함수 사용
+// 1
+// 2
+// ...
+// 10

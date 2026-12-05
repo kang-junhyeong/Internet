@@ -1,0 +1,420 @@
+[MQTT   
+   NodeMCU   ]
+  - NodeMCU   
+ 
+
+                                                                                                                              2
+1.   
+
+    NodeMCU GPIO      A0  analogRead()  
+   (     A0)
+
+                       int analogRead(pinNum)
+
+                              
+
+                        pinNum     (A0)
+
+                         value                 0~1023   : 10 ADC 
+
+ GPIO (Input)
+
+
+A0  ADC0 Analog input
+
+                                                                   3
+2. - (ADC : Analog-Digital Converter)
+
+  ,  ,                
+ NodeMCU  MCU    
+     MCU        - 
+(Analog-Digital Converter),    ADC 
+ NodeMCU       ADC 
+
+                          
+                               MCU 
+
+    -
+       (ADC)
+
+    analogRead(pinNum)
+
+                                       4
+1) 2   2 - (ADC : Analog-Digital Converter) 
+
+        ( )
+
+2 ADC   11 3
+        10 2
+        01 1                        ( )
+        00 0
+
+              0.825 1.65 2.475 3.3
+
+                4  =3.3/2 2
+
+                                              5
+2) ESP8266 NodeMCU ADC 
+ 1    A0
+ ADC  () 10, , 10   10 ADC ,  0 1023
+     
+ ESP8266 NodeMCU   
+
+  - ADC   : 0 ~ 3.3V
+
+                                                                                  ( )
+
+                                                                                                                                       ( )
+
+                                                                                                                                                                                  Vref=3.3
+
+                                                                                                                                                                                                                  6
+3.  TMP36
+
+         TMP36 
+  TMP36      
+
+· 1.      ·  2.7V~5.5V 
+· 2.      ·   
+· 3. GND  · +10mV/C 
+          · 25C ±1C 
+          · -40C~125C 
+          ·  
+          · 50uA   
+
+                         7
+1) TMP36    
+ anlogRead()   AD    getTempC 
+ getTempC 0~1023    .         
+
+   Voltage [V] = getTempC*3.3/1023
+ TMP36       1C 10mV      
+       .
+
+   TempC [°C] = voltage [V] * 100 - 50
+
+                                                                                                                                                                                                                8
+4.  (Potentiometer, variable resistor)
+
+    ()        
+.
+
+                  
+ 
+
+ 1 3     2       .
+ 10k   1 3  10k  1 2  4k 2 3
+ 6k. 3.3V         0.33mA 3.3V
+ 1.32V 1.98V .
+
+(1)  (3)
+
+     (2)
+                                                                                                                                 9
+1)      
+ Vcc 3.3V  Vin      , anlogRead()   AD 
+   getVarR 
+ getVarR 0~1023    .         
+
+       3.3 [V] : 1023 = Voltage [V] : getVarR
+       voltage [V] = getVarR*3.3/1023
+
+                                                                                                                                                                                                              10
+NodeMCU 
+ 
+
+                                                                                                                                   11
+   (HW/SW)
+
+       1. 
+
+              ESP8266 NodeMCU     ,   
+            
+
+       2. 
+
+NodeMCU       Micro 5pin USB   10k         TMP36
+           1            1              1          1
+
+                                                     12
+   (HW/SW)
+
+  3. [ 1] TMP36    
+
+         2       
+     H/W 
+
+                                                                                                                                                                                                                      13
+   (HW/SW)                                                    NodeMCU   
+
+     NodeMCU  
+
+const int tmp36TempPin = 0; //     
+
+void setup() {
+  Serial.begin(115200); // 
+
+}
+
+void loop() {
+  int getTempC = analogRead(tmp36TempPin); // 
+
+AD 
+
+  float voltage = getTempC*3.3/1023.0; // V   
+  float tempC = voltage *100 - 50; //  
+
+  Serial.println(" Temperature : "+String(tempC)+" C"); // 
+  delay(2000);
+}
+
+                                                                          14
+   (HW/SW)
+
+  4. [ 2]  10 ADC      
+
+         10k     
+         1  ADC   (mV)   
+     H/W 
+
+                                                                                                                                                                                                                      15
+   (HW/SW)                                                          NodeMCU   
+
+     NodeMCU  
+
+  const int varRPin = 0; //      
+
+  int getVarR = 0; // ADC 
+  int voltage_mV; //  
+
+  void setup() {
+    Serial.begin(115200); // 
+
+  }
+
+  void loop() {
+    getVarR = analogRead(varRPin); //  AD 
+    voltage_mV = getVarR*3300/1023; // mV   
+
+    Serial.print("ADC  : "+(String)getVarR+" ===> ");
+    Serial.println("input voltage : "+(String)voltage_mV +" mV");
+
+    delay(1000); // 1000ms 
+  }
+
+                                                                                16
+MQTT   NodeMCU
+ 
+
+                                                                                                                                                        17
+   (HW/SW)
+
+          1. 
+
+               [ 1]  ESP8266 NodeMCU    
+             2   
+
+               , MQTT        
+            
+
+           2. MQTT 
+
+              MQTT 
+                 MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+              MQTT 
+                NodeMCU     
+
+                                                                                                                                                                                                                    18
+   (HW/SW)
+
+ 3. MQTT 
+
+  MQTT    
+ · NodeMCU  ()  NodeMCU  ()
+ · NodeMCU   : NodeMCU  2 TMP36      
+  ,  "nodeMCU/tmp36/Temp"  " " .
+ ·    :    "nodeMCU/tmp36/Temp"    
+        .
+
+                                                                                                                                                                                                                    19
+   (HW/SW)
+
+     NodeMCU  
+
+                                                          #include <ESP8266WiFi.h> // ESP8266WiFi  
+                                                          #include <PubSubClient.h> // MQTT Pub/Sub   
+
+                                                          const int tmp36TempPin = 0; //     
+
+                                                          const char* ssid = "**********"; //WiFi  
+                                                          const char* password = "**********"; // WiFi  
+
+                                                          const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                                                          // ------------------------
+                                                          const char* outTopicTemp = "nodeMCU/tmp36/Temp"; //   
+
+                                                          WiFiClient espClient;
+                                                          PubSubClient client(espClient); // client  
+
+                                                          unsigned long lastTime = 0; // millis()      
+                                                          char publishPayload[50]; //      (char)
+
+                                                          void setup() {
+                                                            Serial.begin(115200); //  
+                                                            setup_wifi(); // wifi  
+                                                            client.setServer(mqtt_server, 1883); // MQTT    
+
+                                                          }
+
+                                                                                                                                                                                                                          20
+   (HW/SW)      void loop() {
+                  if (!client.connected()) { //     
+     NodeMCU       reconnect(); //     
+                  }
+                  client.loop(); //      
+
+                  if (millis() - lastTime > 2000) { // 2  
+                   lastTime = millis(); //   
+
+                   int getTempC = analogRead(tmp36TempPin); //  AD 
+                   float voltage = getTempC*3.3/1023.0; // V   
+                   float tempC = voltage *100 - 50; //  
+
+                   Serial.println(" Temperature : "+String(tempC)+" C"); // 
+
+                   String tempCString=String(tempC);
+                   publishMessage("tmp36Temp",tempCString); //  
+
+                 }
+                }
+
+                void publishMessage(String topicKind, String message) {
+
+                   message.toCharArray(publishPayload,message.length()+1);
+                   Serial.print("Publish message: ");
+                   Serial.println(publishPayload);
+
+                   if (topicKind == "tmp36Temp" ) {
+                       client.publish(outTopicTemp, publishPayload); //  (   )
+
+                   }
+                }
+
+                                                                                                                                                          21
+   (HW/SW)
+
+void setup_wifi() {                              void reconnect() {
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA                 while (!client.connected()) { //     
+  WiFi.begin(ssid, password); // WiFi               Serial.print("Attempting MQTT connection...");
+  Serial.println("");                               Serial.println(mqtt_server);
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi                     //   ID 
+  while (WiFi.status() != WL_CONNECTED) { //        String clientId = "ESP8266Client-"; //  Id
+     delay(500);                                    clientId += String(random(0xffff), HEX); //  Id   
+     Serial.print(".");
+  }                                                 if (client.connect(clientId.c_str())) { //   
+  Serial.println("");
+  Serial.print("WiFi connected to ");                 Serial.print("connected to");
+  Serial.println(ssid); // WiFi                       Serial.println(mqtt_server);
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP       } else {
+                                                      Serial.print("failed, rc=");
+IP                                                    Serial.print(client.state()); //       
+}                                                     Serial.println(" try again in 5 seconds");
+                                                      delay(5000); //   5 
+
+                                                    }
+                                                   }
+                                                 }
+
+                                                 22
+   (HW/SW)
+
+         MQTT Dashboard  
+            ·      gauge widget Slider widget   
+
+                                                                                                                                                                                                                          23
+   (HW/SW)
+
+         MQTT Dashboard  
+
+ Gauge widget                                            Slider Widget
+·                                                       ·     
+
+           option                                                  option                                    
+                                    
+Name                                0                   Name                           
+Min Value                           50                  Min Value
+Max Value                           1                   Max Value                      0
+Min Step                            enable              Min Step
+MQTT                                mosquitto.org       MQTT                           50
+                                    nodeMCU/tmp36/Temp
+Design     MQTT enable              Top left quarter    Design                         1
+                                    < >
+           MQTT connection          20                             MQTT enable         enable
+
+           Subscribe to topic       enable                         MQTT connection     mosquitto.org
+
+           Gauge        Type                                       Subscribe to topic  nodeMCU/tmp36/Temp
+                        Fill color
+                                                                   Orientation         Vertically
+
+                        Font size                                  Show icons          enable
+
+           Text Value Color
+
+                        Font style                                 Show scale          enable
+
+           Unit         Show unit                                               Number of major
+                                                                                                         10
+
+                                                                                divisions
+
+                                                                                                               24
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget)
+
+                                                                                                                                                                                                                          25
+   (HW/SW)
+
+         MQTT Dashboard   (Slider Widget)
+
+                                                                                                                                                                                                                          26
+[ ]
+
+                                                                                                                                                         27
+6. DHT11  DHT22  
+
+ DHT11  DHT22       
+           ( )
+MCU  
+ DHT22         
+
+DHT11  DHT22
+
+              1 :  (3~6V)
+              2 : 
+              3 :  
+              4 : GND
+
+                           28
+1) DHT   
+- DHT      Adafruit DHT  
+-      DHT  DHT       
+
+                                                                                                                                                                                                   29
+2) DHT      
+#include "DHT.h" // DHT  
+const int DHTPin=21; // DHT      
+#define DHTType DHT22 // DHT   (DHT 22)
+DHT dht(DHTPin, DHTType); // DHT  
+- dht.begin(); //DHT  
+- dht.readHumidity(); //  
+- dht.readTemperature(); //  
+
+                                                                                                                                                                                                 30
+

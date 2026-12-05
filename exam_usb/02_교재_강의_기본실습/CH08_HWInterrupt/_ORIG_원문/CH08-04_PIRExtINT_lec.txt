@@ -1,0 +1,25 @@
+// [원본 코드 원문] 출처: [9주] 사물인터넷및실습_하드웨어인터럽트.pdf p.17 ([실습 2] 인터럽트방식, 설명 p.16, 회로 p.14와 동일)
+// 전사 상태: 완전
+// 회로: PIR(SEN0171) 출력 → D4(GPIO2), Vcc → 3V, GND → GND
+// 교재 실험 8-2(ESP8266_PIR_ExtINT, p.220)와 차이: 교재는 "void IRAM_ATTR detectsMovement()" → CH08-04_PIRExtINT_book.txt
+// 주의: 원문 시리얼 모니터 캡처(p.17)는 "MOTION DETECTED!!!" 5줄이지만 코드는 " 움직임 감지!!!"를 출력 (캡처와 코드 불일치)
+
+const int motionSensorPin = 2; // D4 PIR 센서가 연결된 핀 번호 정의
+
+// 하드웨어 ISR (움직임 감지)
+ICACHE_RAM_ATTR void detectsMovement() {
+  Serial.println( " 움직임 감지!!!");
+}
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+
+  // 하드웨어 ISR (RISING 모드)
+  attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, RISING);
+
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+}

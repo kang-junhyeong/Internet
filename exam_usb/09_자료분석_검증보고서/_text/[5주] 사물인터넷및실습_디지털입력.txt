@@ -1,0 +1,691 @@
+[MQTT   
+    NodeMCU   ]
+      - NodeMCU PIR  
+PIR   
+
+                                                                                                                                                2
+1.   
+
+    NodeMCU GPIO  D0~D8     
+      1) pinMode()      
+      2) digitalRead()     
+
+                          void pinMode(pinNum, mode)
+
+                                  
+
+                            pinNum    
+
+                           mode   (INPUT), (OUTPUT)    
+                                      (INPUT_PULLUP) 
+
+         GPIO    (Input)    void  
+    D0  GPIO16   
+    D1  GPIO5
+    D2  GPIO4             int digitalRead(pinNum)
+    D3  GPIO0
+    D4  GPIO2                     
+    D5  GPIO14
+    D6  GPIO12             pinNum    
+    D7  GPIO13
+    D8  GPIO15              value   0(LOW)  3.3V(HIGH)
+
+                                                         3
+2. PIR  
+
+   (PIR, Pyroelectric infrared Sensor)      
+  .
+         .
+  , ,           
+       ,    
+             .
+
+                                                                                                                                                                                                                  4
+3. SEN0171  
+
+   PIR  DFRobot PIR Motion Sensor V1.0 SEN0171      
+
+
+                                                                                                       ·  :  
+                                                                                                       · Vcc : 3.3V
+                                                                                                       · GND : 
+
+             ·   : 3.3 ~ 5V,  6V
+             ·   :      HIGH   (High 3V, low 0V)
+             ·   (High Level) :  2.3 ~ 3 
+             ·   :   
+             ·   : 100°
+             ·   : 7 
+             ·   LED : HIGH  ON
+
+                                                                                                                                                                                                                  5
+1)    
+
+            HIGH (3.3V) 
+      2.3 ~ 3   LOW (0V) 
+ HIGH         ,     
+   
+        2.3 ~ 3    LOW .
+
+PIR 
+     
+
+              HIGH 
+
+PIR 
+
+ 
+
+       HIGH          HIGH 
+       ( )
+
+                            6
+NodeMCU  PIR
+  
+
+                                                                                                                                                 7
+   (HW/SW)
+
+        1. 
+
+                ESP8266 NodeMCU   PIR    
+             
+
+2. 
+
+           SEN0171 PIR     LED
+NodeMCU  Micro 5pin USB         220 
+                                    1
+     1  1  1               1
+
+                                           8
+   (HW/SW)
+
+       3. [ 1]      
+
+                  LOW HIGH 
+                   LOW   HIGH    
+
+              H/W 
+
+                                                                                                                                                                                                                         9
+      (HW/SW)
+
+           NodeMCU  
+
+const int motionSensorPin = 2; // D4 PIR     
+boolean lastPirStatus=LOW; // PIR 
+boolean currentPirStatus=LOW; // PIR 
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR   
+  Serial.begin(115200); //  
+
+}
+
+void loop() {
+  currentPirStatus=digitalRead(motionSensorPin); // PIR   
+  if(lastPirStatus==LOW && currentPirStatus==HIGH) { //  (LOW to HIGH)
+     Serial.println("MOTION DETECTED!!!");
+  }
+  lastPirStatus=currentPirStatus; // PIR   PIR  
+
+}
+
+                                                                                                                                                                                                                        10
+   (HW/SW)
+
+     4. [ 2]        PIR  
+      HIGH  LED 
+
+                  LOW HIGH 
+                   LOW   HIGH      LED 
+                    HIGH LOW 
+                   HIGH   LOW   LED 
+              LED  
+
+               H/W 
+
+                                                                                                                                                                                                                               11
+   (HW/SW)
+
+     NodeMCU  
+
+           const int ledPin = 14; // D5 LED    
+           const int motionSensorPin = 2; // D4 PIR     
+
+boolean lastPirStatus=LOW; // PIR 
+boolean currentPirStatus=LOW; // PIR 
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR   
+  pinMode(ledPin, OUTPUT); // LED   
+  digitalWrite(ledPin, LOW); // LED off
+  Serial.begin(115200); //  
+
+}
+
+void loop() {
+  currentPirStatus=digitalRead(motionSensorPin); // PIR   
+
+   if(lastPirStatus==LOW && currentPirStatus==HIGH) { //  (LOW to HIGH)
+    Serial.println("MOTION DETECTED!!!");
+    digitalWrite(ledPin, HIGH); // LED 
+
+   }
+   if(lastPirStatus==HIGH && currentPirStatus==LOW) { // (HIGH to LOW)
+
+    Serial.println("!!!");
+    Serial.println("======================");
+    digitalWrite(ledPin, LOW); // LED 
+   }
+
+   lastPirStatus=currentPirStatus; // PIR   PIR  
+
+}                                                                        12
+MQTT   NodeMCU
+PIR   
+
+                                                                                                                                                       13
+   (HW/SW)
+
+          1. 
+
+               ESP8266 NodeMCU   PIR    LED  MQTT
+                   
+
+               [2] H/W 
+
+           2. MQTT 
+
+              MQTT 
+                 MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+              MQTT 
+                NodeMCU     
+
+                                                                                                                                                                                                                    14
+   (HW/SW)
+
+ 3. MQTT 
+
+ · NodeMCU    ()  NodeMCU    () .
+ · NodeMCU   : NodeMCU  PIR      
+     NodeMCU  LED . ,  "nodeMCU/pirState"  "
+  ."     "nodeMCU/ledState"  "1" . PIR 
+ HIGH    "nodeMCU/pirState"  "PIR HIGH  ." 
+  nodeMCU/ledState  "0" .
+ ·    :    "nodeMCU/pirState    
+  .  "nodeMCU/ledState"      LED   
+   PIR   LED  .
+
+                                                                                                                                                                                                                    15
+      (HW/SW)  #include <ESP8266WiFi.h> // ESP8266WiFi  
+               #include <PubSubClient.h> // MQTT Pub/Sub   
+ NodeMCU  
+               const int ledPin = 14; // D5 LED    
+               const int motionSensorPin = 2; // D4 PIR     
+
+               const char* ssid = "***********"; //WiFi  
+               const char* password = "**************"; // WiFi  
+
+               const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+               // ------------------------
+               const char* outTopicPirState = "nodeMCU/pirState"; //   
+               const char* outTopicLedState = "nodeMCU/ledState"; //   
+
+               WiFiClient espClient;
+               PubSubClient client(espClient); // client  
+
+               char publishPayload[50]; //     
+
+               boolean lastPirStatus=LOW; // PIR 
+               boolean currentPirStatus=LOW; // PIR 
+
+               void setup() {
+                 pinMode(motionSensorPin, INPUT); // PIR   
+                 pinMode(ledPin, OUTPUT); // LED   
+                 digitalWrite(ledPin, LOW); // LED off
+                 Serial.begin(115200); //  
+
+                 setup_wifi(); // wifi  
+                 client.setServer(mqtt_server, 1883); // MQTT    
+               } 16
+   (HW/SW)      void loop() {
+                  if (!client.connected()) { //     
+     NodeMCU        reconnect(); //     
+                  }
+                  client.loop(); //      
+
+                currentPirStatus=digitalRead(motionSensorPin); // PIR   
+
+                if(lastPirStatus==LOW && currentPirStatus==HIGH) { //  (LOW to HIGH)
+                  Serial.println("MOTION DETECTED!!!");
+                  digitalWrite(ledPin, HIGH); // LED 
+                  publishMessage("pirState"," .");
+                  publishMessage("ledState","1");
+
+                }
+                if(lastPirStatus==HIGH && currentPirStatus==LOW) { // (HIGH to LOW)
+
+                  Serial.println("!!!");
+                  digitalWrite(ledPin, LOW); // LED 
+                  publishMessage("pirState","PIR   .");
+                  publishMessage("ledState","0");
+                  Serial.println("======================");
+                }
+
+                  lastPirStatus=currentPirStatus; // PIR   PIR  
+                }
+
+                void publishMessage(String state, String message) {
+                    message.toCharArray(publishPayload,message.length()+1);
+                    Serial.print("Publish message: ");
+                    Serial.println(publishPayload);
+                    if (state == "pirState" ) {
+                        client.publish(outTopicPirState, publishPayload); //  (   )
+                    }
+                    else if (state == "ledState" ){
+                        client.publish(outTopicLedState, publishPayload); //  (   )
+                    }
+
+                }
+                                                                                                                                                              17
+   (HW/SW)
+
+void setup_wifi() {                              void reconnect() {
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA                 while (!client.connected()) { //     
+  WiFi.begin(ssid, password); // WiFi               Serial.print("Attempting MQTT connection...");
+  Serial.println("");                               Serial.println(mqtt_server);
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi                     //   ID 
+  while (WiFi.status() != WL_CONNECTED) { //        String clientId = "ESP8266Client-"; //  Id
+     delay(500);                                    clientId += String(random(0xffff), HEX); //  Id   
+     Serial.print(".");
+  }                                                 if (client.connect(clientId.c_str())) { //   
+  Serial.println("");
+  Serial.print("WiFi connected to ");                 Serial.print("connected to");
+  Serial.println(ssid); // WiFi                       Serial.println(mqtt_server);
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP       } else {
+                                                      Serial.print("failed, rc=");
+IP                                                    Serial.print(client.state()); //       
+}                                                     Serial.println(" try again in 5 seconds");
+                                                      delay(5000); //   5 
+
+                                                    }
+                                                   }
+                                                 }
+
+                                                 18
+   (HW/SW)
+
+         MQTT Dashboard  
+                  · text widget  PIR    
+                  · gauge widget  LED  
+
+                                                                                                                                                                                                                          19
+   (HW/SW)
+
+         MQTT Dashboard  
+
+ Text widget                                         Gauge widget
+·                                                   ·     
+
+              option                                           option                              
+                                  PIR                                                   LED
+Name    MQTT enable               enable            Name                                0
+MQTT                              mosquitto.org     Min Value                           1
+        MQTT connection           nodeMCU/pirState  Max Value                           1
+Design                            20                Min Step                            enable
+        Subscribe to topic                          MQTT       MQTT enable              mosquitto.org
+                                  disable                                               nodeMCU/ledState
+                      Font size                     Design     MQTT connection          Half top
+                                                                                        < >
+        Text Value Color                                       Subscribe to topic       20
+
+                      Font style                               Gauge        Type        disable
+                                                                            Fill color
+
+        Unit          Show unit                                             Font size
+
+                                                               Text Value   Color
+
+                                                                            Font style
+
+                                                               Unit         Show unit
+
+                                                                                                          20
+   (HW/SW)
+
+         MQTT Dashboard   (Text widget)
+
+                                                                                                                                                                                                                          21
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget)
+
+                                                                                                                                                                                                                          22
+ 
+
+                                                                                                                              23
+1.   
+
+    NodeMCU GPIO  D0~D8     
+      1) pinMode()      
+      2) digitalRead()     
+
+                          void pinMode(pinNum, mode)
+
+                                   
+
+                             pinNum    
+
+                                               (INPUT), (OUTPUT)    
+                                         mode      (INPUT_PULLUP) 
+
+         GPIO    (Input)    void               
+    D0  GPIO16   
+    D1  GPIO5
+    D2  GPIO4             int digitalRead(pinNum)
+    D3  GPIO0
+                                   
+    D4  GPIO2
+                           pinNum    
+    D5  GPIO14
+    D6  GPIO12               value               0(LOW)  3.3V(HIGH)
+    D7  GPIO13
+    D8  GPIO15                                                       24
+2. 
+
+     
+    HIGH    LOW    
+   (IM120710023)
+
+                                                                                       S :  
+                                                                                       V : 3~5.5V
+                                                                                       G : GND
+
+                                                                                                                                                                                                            25
+     NodeMCU    HIGH  
+ NodeMCU    LOW  
+
+D4(GPIO2)
+
+  HIGH       LOW
+
+                        26
+NodeMCU   
+
+                                                                                                                                                                    27
+   (HW/SW)
+
+1. 
+
+    ESP8266 NodeMCU       
+
+2. 
+
+NodeMCU     Micro 5pin US                        
+            B                   1  IM120710023  3 RGB LED
+
+        1           1                    1             1
+
+220 
+    4
+
+                                                                                                                                                                                  28
+   (HW/SW)
+
+    3. [ 1]   3 RGB LED  
+
+               3 RGB LED 
+                  3 RGB LED         
+                ..   
+                ,  HIGH LOW      
+
+                                                                                   D4(GPIO2)
+
+ H/W     HIGH    LOW
+
+                                                                                              29
+ NodeMCU                                                                void RGBLED_Display(int Num){
+
+             const int touchSensorPin=2; // D4                            switch (Num) {
+             const int rLedPin = 5; // D1 3 LED   LED                       case 0 :
+             const int gLedPin = 4; // D2 3 LED   LED                           digitalWrite(rLedPin, LOW); //rLED 
+             const int bLedPin = 0; // D3 3 LED   LED                           digitalWrite(gLedPin, LOW); //gLED 
+                                                                                digitalWrite(bLedPin, LOW); //bLED 
+             boolean lastTouch=LOW; //                                        break;
+             boolean currentTouch=LOW; //                                   case 1 :
+             int touchInputNum=0; //                                            digitalWrite(rLedPin, HIGH); //rLED 
+                                                                                digitalWrite(gLedPin, LOW); //gLED 
+             void setup() {                                                     digitalWrite(bLedPin, LOW); //bLED 
+               pinMode(touchSensorPin, INPUT); //                             break;
+               pinMode(rLedPin, OUTPUT); // rLED                            case 2 :
+               pinMode(gLedPin, OUTPUT); // gLED                                digitalWrite(rLedPin, LOW); //rLED 
+               pinMode(bLedPin, OUTPUT); // bLED                                digitalWrite(gLedPin, HIGH); //gLED 
+                                                                                digitalWrite(bLedPin, LOW); //bLED 
+               digitalWrite(rLedPin, LOW); //rLED LOW (rLED )                 break;
+               digitalWrite(gLedPin, LOW); //gLED LOW (gLED )               case 3 :
+               digitalWrite(bLedPin, LOW); //bLED LOW (bLED )                   digitalWrite(rLedPin, LOW); //rLED 
+             }                                                                  digitalWrite(gLedPin, LOW); //gLED 
+                                                                                digitalWrite(bLedPin, HIGH); //bLED 
+             void loop() {                                                    break;
+
+               currentTouch=digitalRead(touchSensorPin); //               }
+                                                                        }
+               if(lastTouch==HIGH && currentTouch==LOW) { //  
+                 touchInputNum++;                                                                                                              30
+                 if(touchInputNum == 4) touchInputNum=0; //  4  
+
+               }
+               RGBLED_Display(touchInputNum); //RGB LED  HIGH (0:, 1:,
+             2:, 3:)
+
+               lastTouch=currentTouch; //      
+             }
+MQTT  
+NodeMCU  
+
+
+                                                                                                                                                                    31
+   (HW/SW)
+
+                 1. 
+                      ESP8266 NodeMCU      (0~3)  RGB LED (,
+
+                 , , ) MQTT       
+                  
+
+                      [1] H/W 
+
+               2. MQTT 
+
+                  MQTT 
+                     MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+                  MQTT 
+                    NodeMCU     
+
+                                                                                                                                                                                                                    32
+   (HW/SW)
+
+ 3. MQTT 
+
+  MQTT    
+ · NodeMCU    NodeMCU  
+ · NodeMCU   : NodeMCU   ( HIGH LOW   )
+     "nodeMCU/touchNum"   (0~3, mod 4)   
+ "nodeMCU/ledColor"  3 RGB LED (     )  .
+ ·    :    "nodeMCU/touchNum" "nodeMCU/ledColor"  
+       LED      3 RGB LED 
+ .
+
+                                                                                                                                                                                                                    33
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU  
+                const char* ssid = "**************"; //WiFi  
+                const char* password = "**************"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                char* outTopicTouchNum = "nodeMCU/touchNum"; //   
+                char* outTopicLedColor = "nodeMCU/ledColor"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                char publishPayload[50]; //     
+
+                const int touchSensorPin=2; // D4      
+                const int rLedPin = 5; // D1 3 LED   LED     
+                const int gLedPin = 4; // D2 3 LED   LED     
+                const int bLedPin = 0; // D3 3 LED   LED     
+
+                boolean lastTouch=LOW; //  
+                boolean currentTouch=LOW; //  
+                int touchInputNum=0; //     
+                String color[]={"LED ","","",""};
+
+                                                                                                                                                          34
+void setup() {                                       void setup_wifi() {
+  Serial.begin(115200); //  
+  setup_wifi(); // wifi                              // We start by connecting to a WiFi network
+  client.setServer(mqtt_server, 1883); // MQTT         delay(10);
+
+     pinMode(touchSensorPin, INPUT_PULLUP); //         WiFi.mode(WIFI_STA); // WiFi STA 
+                                                       WiFi.begin(ssid, password); // WiFi  
+                                                       Serial.println("");
+  pinMode(rLedPin, OUTPUT); // rLED                    Serial.print("Connecting to ");
+  pinMode(gLedPin, OUTPUT); // gLED                    Serial.println(ssid); // WiFi   
+  pinMode(bLedPin, OUTPUT); // bLED                    while (WiFi.status() != WL_CONNECTED) { //   
+
+  digitalWrite(rLedPin, LOW); //rLED LOW (rLED )        delay(500);
+  digitalWrite(gLedPin, LOW); //gLED LOW (gLED )        Serial.print(".");
+  digitalWrite(bLedPin, LOW); //bLED LOW (bLED )       }
+}                                                      Serial.println("");
+                                                       Serial.print("WiFi connected to ");
+                                                       Serial.println(ssid); // WiFi   
+                                                       Serial.print("IP address: ");
+                                                       Serial.println(WiFi.localIP()); //DHCP  ESP   IP 
+                                                     }
+
+                                                                                                          35
+            (HW/SW)                                         void reconnect() {
+                                                              while (!client.connected()) { //     
+void loop() {                                                  Serial.print("Attempting MQTT connection...");
+  if (!client.connected()) { //                                Serial.println(mqtt_server);
+   reconnect(); //     
+  }                                                            // Create a random client ID
+  client.loop(); //                                            String clientId = "ESP8266Client-"; //  Id
+                                                               clientId += String(random(0xffff), HEX); //  Id   
+  currentTouch=digitalRead(touchSensorPin); //   
+                                                                if (client.connect(clientId.c_str())) { //   
+  if(lastTouch==HIGH && currentTouch==LOW) { //                  Serial.print("connected to");
+   touchInputNum++;                                              Serial.println(mqtt_server);
+    if(touchInputNum == 4) touchInputNum=0; //  4 
+                                                               } else {
+                                                                 Serial.print("failed, rc=");
+   publishMessage(outTopicTouchNum,String(touchInputNum));        Serial.print(client.state()); //      
+   publishMessage(outTopicLedColor,color[touchInputNum]);
+   RGBLED_Display(touchInputNum); //RGB LED       HIGH      
+                                                                 Serial.println(" try again in 5 seconds");
+(0:, 1:, 2:, 3:)                                                 delay(5000); //   5 
+
+  }                                                            }
+                                                              }
+   lastTouch=currentTouch; //                               }
+ 
+}                                                           void publishMessage(char *topic, String message) {
+
+                                                               message.toCharArray(publishPayload,message.length()+1);
+                                                               Serial.print("Publish message: ");
+                                                               Serial.println(publishPayload);
+
+                                                                  client.publish(topic, publishPayload); //  (  
+                                                            )
+                                                            }
+
+                                                                                                                                                                              36
+   (HW/SW)
+
+            void RGBLED_Display(int Num){
+              switch (Num) {
+               case 0 :
+                   digitalWrite(rLedPin, LOW); //rLED 
+                   digitalWrite(gLedPin, LOW); //gLED 
+                   digitalWrite(bLedPin, LOW); //bLED 
+                   Serial.println("RGB LED ");
+                 break;
+               case 1 :
+                   digitalWrite(rLedPin, HIGH); //rLED 
+                   digitalWrite(gLedPin, LOW); //gLED 
+                   digitalWrite(bLedPin, LOW); //bLED 
+                   Serial.println(" LED ");
+                 break;
+               case 2 :
+                   digitalWrite(rLedPin, LOW); //rLED 
+                   digitalWrite(gLedPin, HIGH); //gLED 
+                   digitalWrite(bLedPin, LOW); //bLED 
+                   Serial.println(" LED ");
+                 break;
+               case 3 :
+                   digitalWrite(rLedPin, LOW); //rLED 
+                   digitalWrite(gLedPin, LOW); //gLED 
+                   digitalWrite(bLedPin, HIGH); //bLED 
+                   Serial.println(" LED ");
+                 break;
+              }
+
+            }
+
+                                                         37
+   (HW/SW)
+   MQTT Dashboard  
+
+       · text widget   RGB LED   
+       · slider widget    (mod 4(0~3) )  
+
+                                                                                                                                                                                                                          38
+   (HW/SW)
+
+ Text widget                                         Slider widget
+
+              option                                                        option              
+                                  3 RGB                                               
+Name    MQTT enable               Enable            Name           MQTT enable       0
+MQTT                              mosquitto.org     Min Value      MQTT connection   3
+        MQTT connection           nodeMCU/ledColor  Max Value      Publish to topic  1
+Design                            20                Min Step                         1
+        Subscribe to topic                          Default value                    enable
+                                  disable                                            mosquitto.org
+                      Font size                     MQTT                             nodeMCU/touchNum
+
+        Text Value Color                            Design
+
+                      Font style
+
+        Unit          Show unit                                    Orientation       Horozontally
+
+                                                                   Show icons        enable
+                                                                   Show scale        enable
+
+                                                                                Number of major divisions 3
+
+                                                                                                             39
+   (HW/SW)
+
+         MQTT Dashboard   (Text widget)
+
+                                                                                                                                                                                                                          40
+   (HW/SW)
+
+         MQTT Dashboard   (Slider widget)
+
+                                                                                                                                                                                                                          41
+

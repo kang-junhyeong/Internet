@@ -1,0 +1,33 @@
+// [원본 코드 원문] 출처: 교재 15장 실험 15-2 "깊은 수면모드 외부 깨우기" p.459~460 (PDF p467~468), 회로 그림 15.6 (p.459)
+// 프로그램명(교재 표기): ESP8266_DeepSleep_TouchExternalWake
+// 전사 상태: 완전 (이미지 판독. 둥근 따옴표는 일반 따옴표로 옮김. 구분선 "-" 개수는 약 20개로 판독)
+// 강의 PDF(CH15-03_lec)와 차이: DHTPin=13 (D7) / 강의는 12 (D6). DHT11 주석 줄, "// 온습도 값 읽기" 주석 없음. "LOW일 때까지" 띄어쓰기.
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=13;  // D7 DHT 센서에 연결된 핀 번호 변수 정의
+#define DHTType DHT22   // DHT 타입 결정 DHT 22
+DHT dht(DHTPin, DHTType); // DHT 객체 생성
+
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+  dht.begin(); //DHT 센서 초기화
+}
+
+void loop() {
+  float h = dht.readHumidity(); // 습도 읽기
+  float t = dht.readTemperature(); // 온도 읽기
+  // 온도 값이나 습도 값을 읽을 수 있는지 체크
+  if (isnan(h) || isnan(t)) {
+    Serial.println("DHT 센서 값을 읽는데 실패 !");
+    return;
+  }
+  Serial.println("--------------------");
+  Serial.println("Humidity: "+(String)h+" %");
+  Serial.println("Temperature: "+(String)t+" *C ");
+  Serial.println();
+
+  Serial.println("RST 핀이 LOW일 때까지 무기한 수면모드로 들어 갑니다.");
+  ESP.deepSleep(0);  // 무기한 수면모드 진입
+}

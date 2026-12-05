@@ -1,0 +1,844 @@
+
+
+       
+       
+
+            
+          [(IoT),
+NodeMCU  WiFi ]
+[(IoT)]
+1. (IoT : Internet of Things) ?
+    ", ,    
+
+   렁
+�    " 
+
+        
+   IoT  ,
+    
+   
+
+      
+
+                                                                                                                                                                                                                               4
+2. (IoT : Internet of Things) 
+
+    S(Sensor)-D(Device)-N(Network)-P(Platform)-S(Service) 5 
+         WiFi    
+     .     
+ , ,       
+(Client)   (Service) 
+
+                  S
+
+() P
+
+WPAN,  , WWAN, WLAN, N
+
+,                 D
+
+ Open Source H/W
+
+                        S                                     5
+   
+
+                              S
+
+               
+
+               P
+
+IoT   MQTT   WiFi             N
+    
+
+ 
+
+             ESP8266 NodeMCU  D
+
+                                 S
+
+                                                                                                                                              6
+ (TCP/IP 5)                                                MQTT      HTTP        CoAP
+
+                                              
+                                            (Application)
+
+ (Transport) TCP UDP
+
+                                                                     IP
+
+(Internet)
+
+                                                           WLAN      Ethernet
+   (Data Link)
+
+                                                           Wireless  Wire cable
+(Physical)                                                  Media
+
+                                                                                       7
+[NodeMCU  WiFi ]
+1. ESP8266 NodeMCU ?
+    ESP8266 : ESPRESSIF  (WiFi)  
+
+32  (MCU)
+    NodeMCU :   ESP8266   
+    ESP8266 NodeMCU : ESP8266 MCU USB  IDE  
+
+       
+
+                                                                                                                                                                                                                9
+2. ESP8266 NodeMCU   
+
+ 1) 
+     NodeMCU     ,  ,  
+      /  
+      (80MHz)  (16MHz)   
+      IDE    
+
+ 2) 
+        
+              . (
+
+    )
+
+[ESP8266 NodeMCU]  [ ]
+
+                        10
+3. ESP8266 
+    ESP8266 ESP8266-01 ESP8266-12F   ( ESP-
+
+01, ESP-12  ESP-12F )
+      ESP8266  ESP-01, ESP-12F NodeMCU   Wemos
+
+D1 Mini
+      ESP-12F NodeMCU  
+     ESP8266 NodeMCU   ESP-12F NodeMCU  
+    () ESP32 : ESP8266   WiFi   
+
+ESP-12F NodeMCU  ESP32 NodeMCU
+
+                                                        11
+4. ESP8266 (ESP-12F) nodeMCU  
+
+                                     
+
+1      0.9                      V1  ESP-12
+
+2      1.0                      V2  ESP-12E  ESP-12F
+
+3      1.0                      V3  ESP-12E  ESP-12F
+
+    V2 V3    V2 UART (USB TTL )
+CP2102  , V3 CH340 .
+
+   V1       V2                              V3
+
+                                                      12
+       5. ESP8266 NodeMCU V2 ( )  
+
+       Built-in IEEE 802.11 b/g/n WiFi         Serial to USB Converter  CP2102
+
+       2.412 ~2.484GHz                         USB                      Micro USB
+
+                                                I/O                     11
+                               STA/AP/STA+AP
+                                               PWM Pins (I/O ) 11
+
+
+   IPv4, TCP/UDP/FTP/HTTP                                               1 (10-bit)
+
+   ESP-8266 32-bit RISC CPU                                             Serial, SPI. I2C
+
+       4 MB
+
+ SRAM  64KB
+
+       80 MHz
+
+       3.3V
+
+  () 7-12V
+
+ I/O  DC  12mA
+
+                                                                                          13
+6. ESP8266 (ESP-12F)   
+      ESP8266 (ESP-12F) MCU
+     17 GPIO  (GPIO0~GPIO16)
+    1    (ADC0)
+
+                                                                                                                                                                                                          14
+7. ESP8266 NodeMCU   
+     17 GPIO  (GPIO0~GPIO16)     
+      I/O : D0~D8
+      : A0 
+    ESP-12F   GPIO     
+
+
+        GPIO PWM/UART/SPI  
+
+                                                                                                                                                                                                                      15
+8. ESP8266 NodeMCU  
+
+         GPIO    (Input)  (Output)                                      
+    D0  GPIO16                         
+    D1  GPIO5                       SCL (I2C) -  
+    D2  GPIO4                       SDA (I2C) -  
+    D3  GPIO0
+
+D4      GPIO2                          LED  ( )
+                                    LED_BUILTIN   
+D5      GPIO14                      SPI(SCLK)
+                                    SPI(MISO)
+D6      GPIO12                      SPI(MOSI)
+                                    SPI(CS)
+D7      GPIO13                      (UART)  
+                                    (UART)  
+D8      GPIO15                      1 10 ADC (ESP-12F ADC0, nodeMCU A0)
+
+RX      GPIO3             Rx pin
+                             X
+TX      GPIO1   Tx pin
+
+A0      ADC0     
+
+� GPIO 6~11       
+
+�  I/O    PWM  ( )
+
+                                                                          16
+9.   
+      : 2.5V ~ 3.6V
+    Vin     (7-12V)
+    USB   Vin  
+
+         Vin                         
+     V2      4.7V  5V    
+     V3      1.4V  5V    
+
+                                       17
+ESP8266 NodeMCU  
+
+                                                                                                                                                                             18
+1. ESP8266 NodeMCU 
+    NodeMCU Lua      
+      IDE  ESP8266 NodeMCU  
+    ,  IDE ESP8266    
+
+  IDE       .
+
+                                                                                                                                                                                                   19
+2.  IDE ESP8266   
+      1) Arduino IDE "> "  
+      2) http://arduino.esp8266.com/stable/package_esp8266com_index.json
+      "   URLs"    ""  
+
+                                                                                                                                                                                                                20
+3)      ESP8266  "ESP8266
+by ESP8266 Community"      
+
+                                                                                                                                                                                                            21
+3. "ESP8266Wifi.h"   
+     ESP8266 nodeMCU (Wifi)   
+
+ESP8266Wifi.h    
+
+WiFi.begin(ssid, password)
+
+   AP WiFi  
+
+  ssid                            WiFi  
+  password                        WiFi  
+                                  
+ void
+
+WiFi.status()
+
+               WiFi   
+
+               void               
+
+               WL_CONNECTED        
+
+               WL_NO_SSID_AVAIL   SSID   
+               WL_CONNECT_FAILED   
+
+               WL_DISCONNECTED      
+
+                                           22
+WiFi.localIP()      DHCP   IP  
+
+                    void             
+ 
+                    IPAddress        IP 
+
+WiFiServer server(port)
+
+                         
+
+                    port              (  80)
+
+server.available()
+
+                          
+
+                    void           
+
+                    Client object   (      
+                                     false )
+
+server.begin()
+
+                      
+
+                    void           
+
+  void  23
+WiFiClient client
+
+                      
+
+client.print(data)
+
+                      ()
+
+                  data   
+
+                  byte    
+
+client.println()
+
+client.println(data)
+
+                     ,      ()
+
+                  data   
+
+                  byte    
+
+client.write(data)
+
+                      ()
+
+                  data     
+
+                  byte    
+
+                                24
+client.available()
+
+                                
+
+
+                              
+
+                    Void  
+
+                    int       
+
+client.read()            
+
+                    void
+ 
+                    byte    ( )    -1
+
+client.flush()           
+                    void
+                    void
+ 
+
+                                       25
+ESP8266 NodeMCU
+   
+
+                                                                                                                                                               26
+   (HW/SW)
+
+       1.   
+           NodeMCU         
+
+       NodeMCU          
+
+             (1) HTML     ( IDE)
+-    WiFi  
+  AP     .     -  "Hello World!!"   
+             10  (refresh)     
+              1   
+
+             (2)    NodeMCU  
+              ( IDE)
+             (3) NodeMCU  WiFi  (NodeMCU
+             )
+             (4) NodeMCU    
+             (NodeMCU )
+             (5)   NodeMCU   
+                (PC      
+             )
+             (6)      
+               (NodeMCU )
+             (7)    ( )
+
+                                          27
+   (HW/SW)
+
+        HTTP(Hypertext Transfer Protocol) 
+
+               /   
+         WWW (world wide web)      
+         TCP/IP     80  
+         HTML , , , ,        
+         1) 
+         � HTTP /  
+         �  (request)     
+         (response)
+
+                                                                                                                                                                                                                            28
+2) HTTP 
+�       HTTP  
+ TCP 
+ HTTP   (    )
+      (   )
+      
+
+[(Request line)]  [(Status line)]
+
+                                                                                   29
+           (HW/SW)                              void loop() {
+                                                  client = server.available(); //   
+     2. NodeMCU  
+                                                   if(client) { //   ,
+#include <ESP8266WiFi.h> // ESP8266WiFi  
+                                                      Serial.println("New Client.");  //   
+const char* ssid = "**********"; //WiFi  
+const char* password = "**********"; // WiFi          boolean currentLineIsBlank = true; // http   
+                                                      while(client.connected()) { //   
+WiFiServer server(80); // ,  80 ( )
+WiFiClient client; //                                 if(client.available()) { //      ,
+String request=""; //  Get Request                      char c = client.read(); //   
+int reqCnt=0;                                           request += c; //   
+
+void setup() {                                           if(c == '\n' && currentLineIsBlank) { // http  
+  Serial.begin(115200); //                                 parseGetRequest(); // get request   
+  setup_wifi(); //wifi                                     httpResponse(); // HTTP (request)  (response) 
+                                                           break; //   +    break
+}
+                                                         }
+                                                         if(c == '\n') { //  
+
+                                                           currentLineIsBlank = true; // 
+                                                         } else if(c != '\r') { // CR  
+
+                                                            currentLineIsBlank = false; //  
+                                                         }
+                                                       }
+                                                      }
+
+                                                      request=""; //  
+
+                                                      client.stop(); //  
+
+                                                      Serial.println("Client disconnected.");
+
+                                                      Serial.println("");
+
+                                                   }
+
+                                                }                                                          30
+void setup_wifi() {                             void parseGetRequest() {
+  delay(10); // 10ms                              Serial.print("request: "); // GET / HTTP/1.1
+  WiFi.mode(WIFI_STA); // WiFi STA                Serial.println(request); //     
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");                           }
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi                 void httpResponse() {
+  while (WiFi.status() != WL_CONNECTED) { //      // HTTP   (e.g. HTTP/1.1 200 OK), content-type, blank
+
+                                                line 
+     delay(500);                                  client.println("HTTP/1.1 200 OK");
+     Serial.print(".");                           client.println("Content-type:text/html");
+                                                  client.println("Connection: close");
+  }                                               client.println(); // blank line
+  Serial.println("");
+  Serial.print("WiFi connected to ");             // HTML   
+  Serial.println(ssid); // WiFi                   client.println("<!DOCTYPE HTML>");
+  Serial.print("IP address: ");                   client.println("<html><head>");
+  Serial.println(WiFi.localIP()); //DHCP  ESP     client.println("<link rel='icon' href='data:,'>");//GET /favicon.ico HTTP/1.1
+ IP                                               
+  server.begin(); //                              client.println("<meta http-equiv='refresh' content='10'/>");
+  Serial.println("Server started");               client.println("<title>Welcome Text Webpage</title>");
+}                                                 client.println("</head>");
+
+                                                  client.println("<body><br><br>");
+                                                  client.println("<p align='center'><font size='10' color='greenor'> Hello World!!
+                                                </font></p><br/><br/>");
+                                                  client.print("<p align='center'><font size='10' color='red'>");
+                                                  client.print(++reqCnt);
+                                                  client.println("</font></p>");
+                                                  client.println("</body></html>");
+
+                                                   client.println(); // HTTP  blank line 
+
+                                                }                                                                                   31
+   (HW/SW)
+
+3. NodeMCU   
+ 1)   : "> > ESP8266> NodeMCU 1.0 (ESP-12E Module)" 
+
+                                                                                                                                                                                                                       32
+   (HW/SW)
+
+2)   : "> >  (   COM7)" 
+
+                                                                                                                                                                                                                       33
+   (HW/SW)
+
+3)  IDE ""     " "  
+
+                                                                                                                                                                                                                34
+4.  
+
+1) NodeMCU   (HTML    ) ( IDE)
+2)    NodeMCU   ( IDE)
+3) NodeMCU  WiFi , DHCP  NodeMCU   IP (192.168.35.143) 
+ (NodeMCU )
+4) NodeMCU     (NodeMCU )
+
+                                                                                                                                                                                                                           35
+   (HW/SW)
+
+5)   NodeMCU       (   )
+6)         (NodeMCU )
+7)    ( )
+
+                                                                                                                                                                                                                     36
+ [] String    
+1. .toCharArray() 
+
+-       
+-           
+-    NULL   
+� toCharArray(char *buffer, unsigned int bufferSize)
+
+   String     .  (bufferSize)         
+� toCharArray(char *buffer, unsigned int bufferSize, unsigned int index)
+
+      ,     
+
+                                                                                                                                                                                                                               37
+char buffer[80]; //    
+void setup() {
+
+  Serial.begin(115200);
+  delay(2000); //2 
+  Serial.println("--------[ toCharArray()  ]----------------");
+  String str = "Hello";
+  Serial.println(str+"  :"+String(str.length())); //  5 
+  str.toCharArray(buffer, str.length()); // String char  
+  Serial.println(buffer); // Hell   
+  str.toCharArray(buffer, str.length()+1); // String char  
+  Serial.println(buffer); // Hello   
+  Serial.println("------------------------");
+}
+void loop() {
+//     
+}
+
+                                                                                                                                                                                           38
+2. .c_str() 
+
+- String  C   (null-terminated)  
+- String  const char*   
+- C    C      
+
+                                         char buffer[80]; //    
+
+                                         void setup() {
+                                           Serial.begin(115200);
+                                           delay(2000); //2 
+                                           Serial.println("--------[ c_str()  ]----------------");
+                                           String str = "Koreatech!";
+                                           const char* strPoint=str.c_str(); // String  C   
+                                           Serial.println(str+"  :"+String(strlen(strPoint))); //  10 
+                                           Serial.println(strPoint); // koreatech!   
+                                           strcpy(buffer,strPoint);
+                                           Serial.println(buffer); // koreatech!   
+                                           Serial.println("------------------------");
+
+                                         }
+
+                                         void loop() {
+                                         //     
+                                         }
+
+                                                                                                                                                                                                                              39
+[ ]
+
+                                                                                                                                                         40
+WiFi.mode(WIFI_MODE)
+
+  Wi-Fi  
+
+  WIFI_STA             
+  WIFI_AP             AP 
+  WIFI_AP_STA         AP   
+
+                             41
+ ESP32 Wi-Fi STA   
+
+WiFi.begin(ssid, password)
+
+                 Wi-Fi (AP) Wi-Fi  
+
+                ssid(Service Set Identifier)       Wi-Fi ( )
+                password                           Wi-Fi   
+                                                   
+                void
+
+WiFi.status()         Wi-Fi                        
+                      void                          
+                      WL_CONNECTED                 SSID   
+                      WL_NO_SSID_AVAIL              
+                      WL_CONNECT_FAILED              
+                      WL_DISCONNECTED
+
+WiFi.localIP()
+
+                      Wi-Fi (AP)  IP  
+
+                      void                    
+
+                      IPAddress               IP 
+
+                                                              42
+WiFi.scanNetworks()
+
+                              Wi-Fi AP        
+
+
+                             ()    
+
+   void              
+
+   int                  (-1: )
+
+ WiFi.scanNetworks()   Wi-Fi   ,      
+       
+
+�    i(0..n-1)     
+- WiFi.SSID(i) : i    
+- WiFi.RSSI(i) : i   (dBm)  
+- WiFi.channel(i) : i     (1~13) 
+- WiFi.BSSIDstr(i) : i  MAC (BSSID) 
+- WiFi.encryptionType(i) : i    
+- WiFi.isHidden(i) :   SSID (hidden)   
+
+                                                43
+ ESP32 Wi-Fi AP   
+
+WiFi.softAP(ssid, pass, channel, hidden, max_conn)
+
+                      SoftAP,  Wi-Fi       AP 
+
+
+                      ESP  Wi-Fi AP        
+
+   ssid             AP Wi-Fi ( )
+   pass              ( 8  WPA2  )
+
+   channel          Wi-Fi   (1 ~ 13).  1
+   hidden
+                    SSID  .  0
+                    - 0 : SSID . 1 : SSID 
+
+   max_conn                (1 ~ 8  ).  4
+
+   void             
+
+WiFi.softAPIP()
+
+                      AP (SoftAP)  ,  AP(, ESP )  IP  
+ ( 192.168.4.1)
+
+   void             
+
+   IPAddress        IP  ( 192.168.4.1)
+                      ESP32 AP      IP
+
+                                                        44
+ TCP  
+
+WiFiServer server(port)
+
+                             WiFiServer  ESP32   TCP   
+
+
+                                TCP   
+
+                    port              (  80)
+                                   80     
+
+server.available()   WiFiServer     ,  WiFiClient 
+
+                     
+ 
+                    Void           
+
+                    Client object   (       
+                                    false )
+
+server.begin()
+
+                      
+
+                    void           
+
+                    void           
+
+                                                         45
+WiFiClient client     WiFiClient  Wi-Fi   TCP      
+                      
+                          TCP   
+
+client.print(data)        
+
+                      data   
+ 
+                      byte    
+
+client.println()
+
+client.println(data)
+
+                         +(   '\r'    '\n') 
+
+                      data   
+
+                      byte    
+
+                                                     46
+client.available()         
+
+                         
+ 
+                    Void  
+
+                    int       
+
+client.read()            
+
+                    void
+ 
+                    byte    ( )    -1
+
+                                       47
+4. NTP(Network Time Protocol)
+
+ NTP Network Time Protocol           
+
+ UDP    123  
+
+    : -  
+    -   (request)     (response)   
+    - NTP    ,          
+
+ ESP32  NTP  
+ Wi-Fi     NTP     
+   IoT   (Real-Time Clock, RTC)    
+
+                                                                                                    NTP 
+                                                                                                              
+                                                                                                             - time.kriss.re.kr (, KRISS)
+                                                                                                             - time.bora.net
+                                                                                                             - time.nuri.net
+                                                                                                             - time.kornet.net
+                                                                                                              NTP 
+                                                                                                             - pool.ntp.org (  NTP  )
+                                                                                                             - time.google.com (Google NTP )
+                                                                                                             - time.windows.com (Microsoft Windows  NTP )
+
+                                                                                                                                                                                                                      48
+2) NTP      
+ ESP32  NTP   Wi-Fi 
+ NTP       
+
+   configTime()   NTP       
+   ESP32  RTC(Real-Time Clock) 
+   configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);      
+  - gmtOffset_sec = 9 * 60 * 60; //    : UTC/GMT+9(  9 ).    
+  - daylightOffset_sec = 0; //      
+  - ntpServer = "pool.ntp.org";
+
+                                                                                                                                                                                                                    49
+      
+              (time(nullptr)   )
+   time_t rawtime = time(nullptr); //    (time_t) 
+   struct tm *timeinfo = localtime(&rawtime); //         (, ,
+
+ ) (struct tm) 
+
+                                     struct tm {
+                                     int tm_sec; //  (0-59)
+                                     int tm_min; //  (0-59)
+                                     int tm_hour; //  (0-23)
+                                     int tm_mday; //  (1-31)
+                                     int tm_mon; //  (0-11, 0 = 1)
+                                     int tm_year; //  (1900  
+                                     int tm_wday; //  (0-6, 0 = )
+                                     int tm_yday; // 1   (0-365)
+                                     int tm_isdst; //   (=, 0=, = )
+                                     };
+
+                                                                                                                                                                                                                    50
+5. HTTP(Hypertext Transfer Protocol) 
+
+    HTTP Hyper Text Transfer Protocol , WWW (World Wide Web, )  (
+     )   ()
+    TCP/IP     80  
+    HTTP    http:  https:   URL( )   ,
+      80.
+     HTML , , , ,          
+    
+
+    1)  
+    � HTTP /  
+    � (  )  (request)     
+    (response) ,    (request) (response)  
+
+  (Request)
+
+  (Response)
+
+              
+
+                                                                   51
+2) HTTP  
+�       HTTP  
+ TCP  (() IP    TCP )
+ HTTP   (    )
+
+                                                                         [(Request line)]
+
+                                                                                              
+
+  :                   URI(Uniform Resource Identifier) :  
+                           
+ GET:    , (body)  
+ POST:   ()             - / :  ,     
+ PUT:  ()  
+ DELETE:              HTTP   :   HTTP 
+                         HTTP/2 HTTP/1.1  
+
+                                                                                                52
+      (   )                                                                                 
+                                                                                   ( 
+                                                               [(Status line)]
+                                                                                         
+           HTTP   :    HTTP                                                         
+               HTTP/2 HTTP/1.1  
+                                                                                                                                        53
+            (Status Code) :    
+           (Phrase) :     
+
+  ()    
+ .      
+

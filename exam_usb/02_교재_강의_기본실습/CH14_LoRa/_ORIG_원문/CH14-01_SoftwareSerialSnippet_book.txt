@@ -1,0 +1,18 @@
+// [원본 코드 원문] 출처: 교재 14장 14.2 "SoftwareSerial 라이브러리 및 사용법" p.418 (PDF p426) — 부분 코드
+// 전사 상태: 완전. 교재 조판의 〈 〉, “ ” 는 ASCII < >, " 로 적음.
+// 주의(원본 오류 그대로 전사): 4번째 줄 "#define TxPin14" — TxPin과 14 사이 공백 누락(오타).
+//   이대로면 TxPin14라는 빈 매크로가 정의되고 TxPin은 정의되지 않아 컴파일 오류. 강의 p.25는 "#define TxPin 14"로 정상.
+
+#include <SoftwareSerial.h> //소프트웨어 시리얼 라이브러리 삽입
+
+#define RxPin 12 // D6(GPIO12) 소프트웨어 시리얼 수신 핀 설정
+#define TxPin14 // D5(GPIO14) 소프트웨어 시리얼 송신 핀 설정
+
+SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial 인스턴스 생성
+
+// [본문 bullet]
+// 시리얼 포트 초기화: begin() 메서드를 사용하여 통신속도 설정
+Serial2.begin(115200);
+// 데이터 읽기 및 쓰기: read(), write(), print(), println()과 같은 표준 시리얼 함수를 사용
+Serial2.read();// 버퍼에서 1바이트 읽기(수신)
+Serial2.print(cmd);// LoRa 모듈로 쓰기(송신)

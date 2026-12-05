@@ -1,0 +1,19 @@
+// [원본 코드 원문] 출처: [1주] 사물인터넷및실습_개발환경구축및시리얼통신.pdf p.5 (IDE 스크린샷, 스케치명 ESP8266_LED.ino) / 교재 1장 그림 1.11 p.13 (PDF p021) 동일 스크린샷
+// 전사 상태: 일부 (스크린샷에 1~14행만 보임. 14행 하단이 잘려 있고 15행 이후는 화면 밖 -> 원문에 없음)
+// 강의 PDF와 교재 그림 1.11은 같은 화면 캡처(동일)
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);     // 내장 LED 출력설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+    digitalWrite(LED_BUILTIN, LOW);   // LED 켬
+    Serial.println("온보드 LED ON, 오프보드 LED OFF");
+    delay(2000);
+
+    digitalWrite(LED_BUILTIN, HIGH);  // LED 끔
+    Serial.println("온보드 LED OFF, 오프보드 LED ON");
+    delay(2000);
+/* 판독불가: 15행 이후 화면 밖 (닫는 괄호 등 미표시) */

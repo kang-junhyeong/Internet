@@ -1,0 +1,11 @@
+// [원본 코드 원문] 출처: [7주] 사물인터넷및실습_아날로그출력.pdf p.11 (서보 라이브러리 표), p.12 (map 함수 예시)  -- 부분 코드
+// 전사 상태: 완전 (_text 대조 완료)
+
+// --- p.11 서보 라이브러리 ---
+#include <Servo.h> // 서보 라이브러리 삽입
+Servo myServo; // myServo 객체 생성
+// 함수 원형(표): myServo.attach(servoPin, min, max) / myServo.write(angle)
+
+// --- p.12 map 함수 예시 (0~1023 -> 0~180) ---
+adcRValue=analogRead(varR); // 아날로그 입력 핀으로 읽어 들인 값
+pwmValue=map(adcRValue,0,1023,0,180); // 읽어 들인 값을 0~180사이로 매핑

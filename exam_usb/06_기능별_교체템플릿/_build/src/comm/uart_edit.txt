@@ -1,0 +1,6 @@
+// ===== [시험 수정 구간: 통신] =====  통신 = 보드 간 UART (SoftwareSerial) — 두 보드 TX↔RX 교차, GND끼리 연결
+#define UART_BAUD   9600      // 두 보드 동일하게 (SoftwareSerial은 9600~38400 권장)
+#define RxPin       12        // D6(GPIO12) ← 상대 보드 TX(D5)
+#define TxPin       14        // D5(GPIO14) → 상대 보드 RX(D6)
+#define LOCAL_TEST  0         // 1: 시리얼 모니터 입력을 상대에게 안 보내고 이 보드에서 직접 처리 (상대 없이 단독 시험)
+// ===== [수정 구간 끝] =====

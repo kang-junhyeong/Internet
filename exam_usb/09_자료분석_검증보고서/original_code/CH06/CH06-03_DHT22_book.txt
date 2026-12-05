@@ -1,0 +1,36 @@
+// [원본 코드 원문] 출처: 교재 6장 실험 6-2 "DHT22 온습도 센서의 온습도 값을 시리얼 모니터에 출력", 스케치명 ESP8266_DHT22, 교재 p.177 (PDF p185)
+// 전사 상태: 완전 (스캔 이미지 판독. 둥근 따옴표 “ ” 는 ASCII " 로, 인쇄체 〉 는 > 로 정규화함.
+//            Serial.print("Humidity: ...") 줄의 마지막 "  " 안 공백 개수는 인쇄본에서 정확히 셀 수 없음 → 공백 2~3개로 보임)
+// 회로: [그림 6.12] DHT22 1(전원)-3V, 2(출력)-D7(GPIO13), 3 NC, 4(GND)-GND
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=13; // D7 DHT 센서에 연결된 핀 번호 변수 정의
+#define DHTType DHT22   // DHT 타입 결정 DHT22
+DHT dht(DHTPin, DHTType); // DHT 객체 생성
+unsigned long lastTime=0; // millis() 함수가 리턴한 이전 시간을 저장하는 변수
+
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT 센서가 연결된 핀을 입력 설정
+  Serial.begin(115200); // 통신속도 설정
+  Serial.println("DHT22 test!");
+
+  dht.begin(); //DHT 센서 초기화
+}
+
+void loop() {
+  if(millis()-lastTime >=2000) { //2초가 지났는지 확인
+   lastTime=millis(); // 현재시간을 이전시간에 저장
+
+   float h = dht.readHumidity(); // 습도 읽기
+   float t = dht.readTemperature(); // 온도 읽기
+   // 읽은 값이 NaN(Not a Number)인지 확인
+   if (isnan(h) || isnan(t)) {
+     Serial.println("DHT 센서 읽기 실패 !");
+     return;
+   }
+
+   Serial.print("Humidity: "+(String)h+" %"+"  "); // 습도 출력
+   Serial.println("Temperature: "+(String)t+" *C "); // 온도 출력
+  }
+}

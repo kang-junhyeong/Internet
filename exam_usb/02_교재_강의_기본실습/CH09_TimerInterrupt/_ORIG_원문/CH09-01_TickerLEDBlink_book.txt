@@ -1,0 +1,23 @@
+// [원본 코드 원문] 출처: 교재 9장 실험 9-1 p.239~240 (PDF p247~p248)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 텍스트 대조본 없음)
+// 표기 메모: 인쇄본의 〈 〉 꺾쇠는 < > 로 옮김. 강의 PDF 판과의 차이: changeState에 IRAM_ATTR 있음, "ledPin= 14" 띄어쓰기
+
+#include <Ticker.h> // Ticker 라이브러리 삽입
+
+const int ledPin= 14; // D5 LED에 연결된 핀 번호 정의
+Ticker blinker; // Ticker 객체 생성
+
+// Ticker 타이머 ISR
+void IRAM_ATTR changeState() {
+  digitalWrite(ledPin, !(digitalRead(ledPin))); // ledPin 값을 반전
+}
+
+void setup(){
+  Serial.begin(115200); // 통신속도 설정
+  pinMode(ledPin,OUTPUT); // LED 핀 출력 설정
+  blinker.attach(2, changeState); //2초 마다 ISR 호출 및 타이머 시작
+}
+
+void loop(){
+
+}

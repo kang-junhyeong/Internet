@@ -1,0 +1,12 @@
+# 원본 강의자료 PDF (교재 스캔 417MB → GitHub 100MB 제한 초과, 저작권 자료)
+/pdf/
+# 컴파일 도구 (8.6GB, 각 PC에서 재설치)
+/_toolchain/
+# 컴파일 임시 산출물
+/tools/compile_logs/
+/tools/.ino_list
+/tools/*.out
+/tools/compile_results.tsv
+*.tmp
+.DS_Store
+Thumbs.db

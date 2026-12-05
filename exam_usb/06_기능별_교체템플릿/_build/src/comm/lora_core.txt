@@ -1,0 +1,83 @@
+#include <SoftwareSerial.h>   // 소프트웨어 시리얼 (코어 내장)
+SoftwareSerial Serial2(RxPin, TxPin);       // LoRa 모듈용 (교재 변수명 Serial2)
+#define DEBUG true            // LoRa 응답 디버깅 용도
+String rcvString = "";        // LoRa 모듈에서 읽은 한 줄
+int rxAddress = 0;            // 마지막 수신 메시지를 보낸 주소
+int rxRSSI = 0;               // 마지막 수신 세기(dBm)
+int rxSNR = 0;                // 마지막 수신 SNR
+
+// 교수님 원본 함수: AT 명령 전송 후 timeout 동안 응답 수집
+String sendData(String command, const int timeout, boolean debug) {
+  String response = "";          // LoRa 모듈로부터 온 응답 문자열 초기화
+  Serial2.print(command);        // LoRa 모듈에 커맨드 전송
+  long int time = millis();      // 현재시간을 저장
+  while ((time + timeout) > millis()) {  // 타임아웃 기간 동안 처리
+    while (Serial2.available()) {        // 수신버퍼에 데이터가 있는지 확인
+      char c = Serial2.read();           // 버퍼에서 1바이트 읽어오기
+      response += c;                     // 응답 문자열 만들기
+    }
+  }
+  if (debug) {
+    Serial.print(response);      // 응답 문자열을 시리얼 모니터에 출력
+  }
+  return response;
+}
+
+// LoRa 초기 설정 (교수님 setup 순서)
+void loraSetup() {
+  Serial2.begin(115200);
+  sendData("AT\r\n", 300, DEBUG);
+  sendData("AT+RESET\r\n", 300, DEBUG);
+  sendData("AT+PARAMETER=10,7,1,7\r\n", 300, DEBUG);
+  sendData("AT+BAND=920900000\r\n", 300, DEBUG);
+  sendData("AT+ADDRESS=" + String(MY_ADDRESS) + "\r\n", 300, DEBUG);
+  sendData("AT+NETWORKID=" + String(NETWORK_ID) + "\r\n", 300, DEBUG);
+  Serial.println("LoRa Ready !!");
+}
+
+// 상대에게 문자열 전송 (+OK 응답은 수신부에서 무시됨)
+void loraSend(int toAddr, String msg) {
+  Serial2.print("AT+SEND=" + String(toAddr) + "," + String(msg.length()) + "," + msg + "\r\n");
+  Serial.println("[송신] " + msg);
+  delay(300);   // 전송 완료 대기. 연속 송신 시 +ERR 방지
+}
+
+// +RCV 한 줄을 받아 데이터(payload)만 반환. +RCV가 아니면 "" 반환
+// 길이 필드를 사용하므로 데이터에 콤마가 있어도 안전
+String loraReceive() {
+  if (!Serial2.available()) return "";
+  rcvString = Serial2.readStringUntil('\n');
+  rcvString.trim();                                  // 끝의 '\r' 제거
+  if (!rcvString.startsWith("+RCV=")) return "";     // +OK, +ERR 등은 무시
+  int c1 = rcvString.indexOf(',');
+  int c2 = rcvString.indexOf(',', c1 + 1);
+  rxAddress = rcvString.substring(5, c1).toInt();     // 보낸 쪽 주소
+  int len = rcvString.substring(c1 + 1, c2).toInt();  // 데이터 길이
+  String data = rcvString.substring(c2 + 1, c2 + 1 + len);
+  int c3 = c2 + 1 + len;                              // 데이터 뒤 콤마 위치
+  int c4 = rcvString.indexOf(',', c3 + 1);
+  rxRSSI = rcvString.substring(c3 + 1, c4).toInt();
+  rxSNR  = rcvString.substring(c4 + 1).toInt();
+  data.trim();
+  return data;
+}
+
+// 통신 초기화: LoRa
+void initComm() {
+  pinUse(RxPin, "LoRa RX");
+  pinUse(TxPin, "LoRa TX");
+  loraSetup();
+  Serial.println("통신: LoRa 주소 " + String(MY_ADDRESS) + " → 상대 " + String(PEER_ADDRESS) + ", NETWORKID " + String(NETWORK_ID));
+}
+
+// 한 줄 송신: 상대 LoRa(PEER_ADDRESS)로
+void commSend(String msg) {
+  loraSend(PEER_ADDRESS, msg);
+}
+
+// 한 줄 수신: +RCV의 데이터만 반환, 없으면 ""
+String commReceive() {
+  String rx = loraReceive();
+  if (rx.length() > 0) Serial.println("[LoRa] 보낸 주소 " + String(rxAddress) + ", RSSI " + String(rxRSSI) + " dBm, SNR " + String(rxSNR));
+  return rx;
+}

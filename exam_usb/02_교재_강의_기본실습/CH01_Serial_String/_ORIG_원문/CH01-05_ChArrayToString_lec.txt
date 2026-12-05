@@ -1,0 +1,26 @@
+// [원본 코드 원문] 출처: [1주] 사물인터넷및실습_개발환경구축및시리얼통신.pdf p.15 (IDE 스크린샷, 스케치명 ESP8266_SerialMonitor_ChArraytoString.ino) / 교재 1장 그림 1.23 p.30 (PDF p038) 동일 스크린샷
+// 전사 상태: 일부 (1~14행만 보임. 14행 void loop() { 이후 화면 밖)
+// 강의 PDF와 교재 그림 1.23은 동일. 교재 본문 p.25 코드 박스(setup 없이 5줄)는 CH01-05_ChArrayToString_book.txt 로 별도 저장
+
+char *p="korea";
+char q[]="tech";
+
+void setup() {
+  Serial.begin(115200);
+
+  Serial.println();
+  String a=(String)p;
+  String b=(String)q;
+
+  Serial.println(a+b+(String)100);
+}
+
+void loop() {
+/* 15행 이후 화면 밖 - 원문에서 확인 불가 */
+
+// [시리얼 모니터 출력 (115200 baud, Both NL & CR)]
+// ;d l��l ... (부팅 시 74880bps 깨진 문자)
+// korea
+// tech
+// koreatech100
+// ※ 코드상 출력은 "koreatech100" 한 줄뿐인데 캡처에는 korea / tech 줄도 보임 -> 캡처 당시 코드가 표시된 코드와 다를 가능성 (원문 그대로 기록)

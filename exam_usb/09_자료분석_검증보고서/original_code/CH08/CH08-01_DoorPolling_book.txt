@@ -1,0 +1,18 @@
+// [원본 코드 원문] 출처: 교재 8장 8.1 인터럽트 [그림 8.2] 폴링 방식 p.212 (PDF p220)
+// 전사 상태: 완전 (loop() 부분 코드만 제시됨 — doorPin/ledPin 선언/setup 없음)
+// 강의 p.4와 차이: 교재는 digitalWrite(ledPin, ...) LED 제어 줄이 추가되어 있고 첫 줄 주석에 "(폴링방식)"이 붙음
+
+void loop() {
+
+   boolean doorStatus=digitalRead(doorPin); // 자석스위치 상태를 읽음 (폴링방식)
+
+   if(doorStatus) { // 자석스위치가 떨어져 있으면
+      digitalWrite(ledPin,HIGH); // LED(3번)에 HIGH 출력(LED 켜기)
+      Serial.println("Door is open !!!");
+   }
+   else // 자석스위치가 붙어 있으면
+   {
+      digitalWrite(ledPin,LOW); // LED(3번)에 LOW 출력(LED 끄기)
+      Serial.println("Door is closed !!!");
+   }
+}

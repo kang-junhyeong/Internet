@@ -1,0 +1,28 @@
+// [원본 코드 원문 - 부분 코드] 출처: 교재 2장 2.5 "3. NTP 서버에 연결하여 시간 값을 가져오는 과정" p.56 (PDF p064)
+// 전사 상태: 완전 (조각 코드만 존재. 완성 스케치는 실험 2-1 -> CH02-05_NTP_Time_book.txt)
+// 강의 PDF 조각(CH02-05_NTP_snippet_lec.txt)과 차이: 변수명 timeinfor(교재) vs timeinfo(강의), gmtOffset 표기 9 * 3600 vs 9 * 60 * 60,
+//   tm_year 주석의 예시 추가, "써머타임"(교재) vs "썸머타임"(강의).
+
+// 2) NTP 서버 설정
+configTime(gmtOffset_sec, daylightOffset_sec, ntpServer); // 을 사용하여 NTP에서 시간 동기화
+gmtOffset_sec = 9 * 3600; // 로 UTC+9 (한국 시간) 적용
+
+// 3) 현재 시간 가져오기
+time_t rawtime = time(nullptr);
+//  - time(nullptr)는 현재 Unix 타임스탬프(1970년 1월 1일 00:00:00 UTC 이후 초 단위)를 반환
+//  - time_t 는 정수형 타입으로 보통 long 또는 long long으로 정의
+struct tm *timeinfor = localtime(&rawtime);
+//  - localtime(&rawtime)는 time_t 값을 지역 시간(struct tm)으로 변환
+//  - struct tm 은 다음과 같은 멤버를 포함하는 구조체
+
+struct tm {
+  int tm_sec;   // 초 (0-59)
+  int tm_min;   // 분 (0-59)
+  int tm_hour;  // 시 (0-23)
+  int tm_mday;  // 일 (1-31)
+  int tm_mon;   // 월 (0-11, 0 = 1월)
+  int tm_year;  // 연도 (1900년부터의 연도 차이, 예: 2024년이면 124)
+  int tm_wday;  // 요일 (0-6, 0 = 일요일)
+  int tm_yday;  // 1년 중 날짜 (0-365)
+  int tm_isdst; // 써머타임 여부 (양수=적용, 0=미적용, 음수=정보 없음)
+};

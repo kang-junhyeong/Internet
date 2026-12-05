@@ -1,0 +1,24 @@
+// [원본 코드 원문] 출처: 교재 8장 8.1 인터럽트 [그림 8.3] 인터럽트 방식 p.213 (PDF p221)
+// 전사 상태: 완전 (개념 설명용 그림 코드 — ISR 본문은 "........."로 생략, attachInterrupt 없음, 실행 불가)
+// 그림 주석(원문): doorChange 위 화살표 "[인터럽트 서비스 루틴(ISR)] 상태 변화가 발생되면 ISR으로 분기하여 처리"
+//                  digitalRead 줄 화살표 "읽어올 필요가 없음" — 아래 boolean doorStatus... 줄은 원문에서 취소선(삭제 표시)
+// 강의 p.5와 차이: 교재는 digitalWrite(ledPin, ...) LED 제어 줄이 추가됨
+
+void doorChange(void){
+   .........
+}
+
+void loop() {
+
+   /* [취소선] */ boolean doorStatus=digitalRead(doorPin); //자석스위치 상태를 읽음
+
+   if(doorStatus) { // 자석스위치가 떨어져 있으면
+      digitalWrite(ledPin,HIGH); // LED(3번)에 HIGH 출력(LED 켜기)
+      Serial.println("Door is open !!!");
+   }
+   else // 자석스위치가 붙어 있으면
+   {
+      digitalWrite(ledPin,LOW); // LED(3번)에 LOW 출력(LED 끄기)
+      Serial.println("Door is closed !!!");
+   }
+}

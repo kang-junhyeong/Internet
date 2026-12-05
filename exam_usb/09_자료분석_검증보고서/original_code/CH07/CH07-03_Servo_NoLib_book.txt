@@ -1,0 +1,27 @@
+// [원본 코드 원문] 출처: 교재 7장 실험 7-3 p.203 (PDF p211), 스케치명 ESP8266_Servo_Ctrl_NoLibrary
+// 전사 상태: 완전 (스캔 판독. 굽은 따옴표 “ -> 직선 따옴표 " 로 전사)
+
+const int servoPin=13; // D7 서보에 연결된 핀 번호 변수 정의
+const int varRPin =0; // 가변저항과 연결된 핀 번호 변수 정의
+
+void setup() {
+  pinMode(servoPin, OUTPUT); // servo 핀을 출력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+  int adcRValue=analogRead(varRPin); //아날로그 입력 0번 핀의 가변저항 값 읽음
+  adcRValue=constrain(adcRValue,0,1023); // 값을 0~1023으로 제한
+  Serial.println("ADC 값 : "+(String)adcRValue);
+
+  // 디지털 출력 신호로 서보 제어
+  int highValue=map(adcRValue,0,1023,0,1900); //읽어 들인 값을 0~1900사이로 매핑(us)
+  digitalWrite(servoPin, HIGH); // HIGH 출력
+  delayMicroseconds(500); //0.5ms=500us
+  delayMicroseconds(highValue); //0~1.9ms(0~1900us)
+  digitalWrite(servoPin, LOW); // LOW 출력
+  delayMicroseconds(1900-highValue); //1.9ms~0(1900us~0)
+  delayMicroseconds(600); //0.6ms=600us
+  delay(17); //17ms
+}

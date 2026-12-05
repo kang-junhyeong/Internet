@@ -1,0 +1,35 @@
+// [원본 코드 원문] 출처: [3주] 사물인터넷및실습_MQTT 프로토콜.pdf p.29~34, p.57 (PubSubClient.h 함수 표) / 교재 3장 3.3절 p.86~88 (PDF p094~p096)
+// 전사 상태: 완전 (표 안에 적힌 함수 원형·예시 코드만 발췌. 표의 설명 문구는 보고서 1장에 정리)
+// 강의와 교재 내용 동일(주석 문구만 약간 다름 → 아래에 둘 다 적음)
+
+// ---- PubSubClient (client) : MQTT 클라이언트 인스턴스를 생성 ----
+// 강의 p.29:
+(예) WiFiClient espClient; //객체는 WiFi 네트워크를 통해 서버와의 TCP 연결을 설정하는 데 사용
+     PubSubClient client(espClient);
+// 강의 p.57:
+(예) WiFiClient espClient; // Wi-Fi 네트워크를 통한 TCP 클라이언트 객체 생성 (네트워크 클라이언트)
+     PubSubClient client(espClient); // 생성된 TCP 클라이언트를 이용해 MQTT 클라이언트 인스턴스 생성
+// 교재 p.86:
+(예) WiFiClient espClient; // 네트워크 클라이언트 WiFiClient 객체를 생성
+     PubSubClient client(espClient); // 생성된 TCP 클라이언트를 이용하여 MQTT 클라이언트
+                                     // 인스턴스를 생성
+
+// ---- 함수 원형 (표 제목 그대로) ----
+boolean client.connect (clientID, [username, password], [willTopic, willQoS, willRetain, willMessage], [cleanSession])
+void client.disconnect ()
+boolean client.publish (topic, payload, [length], [retained])
+boolean client.subscribe (topic, [qos])
+boolean client.loop ()
+boolean client.connected ()
+int client.state ()
+PubSubClient* client.setCallback (callback)
+
+// ---- 구독 콜백 함수 형식 (강의 p.34 / 교재 p.88) ----
+void callback(const char[] topic, byte* payload, unsigned int length)
+// - topic : const char[] - 도착한 토픽
+// - payload : byte[] - 메시지 페이로드
+// - length : unsigned int - 메시지 페이로드 길이
+
+// ---- 실습 코드에서 사용된 추가 함수 (표에는 없음) ----
+client.setServer(mqtt_server, 1883);   // 실험 3, 4
+client.setKeepAlive(20);               // 실험 4 (Will)

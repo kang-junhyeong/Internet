@@ -1,0 +1,253 @@
+
+
+       
+       
+
+            
+ESP8266 NodeMCU  
+
+                                                                                                                                                                               2
+1. ESP8266 NodeMCU 
+    NodeMCU Lua      
+      IDE  ESP8266 NodeMCU  
+    ,  IDE ESP8266    
+
+  IDE       .
+
+                                                                                                                                                                                                     3
+2.  IDE ESP8266   
+      1) Arduino IDE "> "  
+      2) http://arduino.esp8266.com/stable/package_esp8266com_index.json
+      "   URLs"    ""  
+
+                                                                                                                                                                                                                  4
+3)      ESP8266  "ESP8266
+by ESP8266 Community"      
+
+                                                                                                                                                                                                              5
+   (HW/SW)
+
+3. NodeMCU   
+ 1)   : "> > ESP8266> NodeMCU 1.0 (ESP-12E Module)" 
+
+                                                                                                                                                                                                                         6
+   (HW/SW)
+
+2)   : "> >  (   COM7)" 
+
+                                                                                                                                                                                                                         7
+   (HW/SW)
+
+3)  IDE ""     " "  
+
+                                                                                                                                                                                                                  8
+
+
+                                                                                                                            9
+1. 
+
+ ESP8266 NodeMCU  (MCU)       
+        .
+     UART  
+ UART Universal Asynchronous Receiver and Transmitter    (TX)  
+  (RX)  2       .
+ ESP8266    1   ,  1 UART  : UART0
+   NodeMCU    NodeMCU       
+
+                                                                                                                                                                                                                  10
+2. ESP8266 NodeMCU   
+
+ UART0 :  (UART ) 
+ - UART0  USB-     USB    
+
+(UART )      (    
+) 
+ -      (TX)  GPIO1   (RX)  GPIO3  
+
+
+-     UART0     Serial   , UART0
+
+Serial   
+
+                                                                                                                                                                                                                  11
+3.   
+
+ ESP8266      UART0(Serial)      
+  USB          .
+
+         : USB   ESP8266   . USB-  
+          (TX) (RX)   
+
+        :     (bps: bits per second, bit/sec) 
+         ESP8266      
+            ESP8266  Serial.begin()    
+              IDE    
+
+                                                                                                                                                                                                                  12
+4.  IDE  
+
+ NodeMCU     IDE      
+  NodeMCU          
+ 
+
+                                                                                                                                                                                                                 13
+  :  IDE      :           : NodeMCU   
+NodeMCU                      
+               Enter     - No line ending
+                         - 
+                        - 
+                         - Both NL & CR
+
+                            * (NL LF:  0x0A) 
+                             `\n'   ,   
+                            * (CR :  0x0D) 
+
+                                `\r'   ,   
+                                 
+
+  : NodeMCU     
+ IDE            
+                
+
+               : NodeMCU  
+              "Serial.begin()"   
+                 .   
+              NodeMCU 
+              - 300 ~ 2000000 
+
+                                                                                                                14
+15
+5.  IDE   
+
+1)     
+ NodeMCU Serial.print() Serial.println()      
+  .
+   ( )  
+2)       
+       Enter        
+  NodeMCU  
+    ESP8266    ESP8266    
+
+                                                                                                                                                                                                                    16
+6.  
+
+    ,            
+   
+      ()    : Serial.print()  Serial.println()  
+       : Serial.read()  
+
+                                                                                                                                                                                                                        17
+7. UART0(Serial )  
+
+void Serial.begin(speed)
+
+void Serial.begin(speed, config)
+
+        ,   ,  
+
+                          bits/sec(bps)    - long
+
+   speed                  (  : 300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38200,
+
+                          57600, 115200)
+
+                          , ,  
+
+                          8 , , 1  (SERIAL_8N1) default 
+                          ( :SERIAL_5N1, SERIAL_6N1, SERIAL_7N1, SERIAL_8N1, SERIAL_5N
+
+   config                 2, SERIAL_6N2, SERIAL_7N2, SERIAL_8N2, SERIAL_5E1, SERIAL_6E1, SERIA
+
+                          L_7E1, SERIAL_8E1, SERIAL_5E2, SERIAL_6E2, SERIAL_7E2, SERIAL_8E2,
+
+                          SERIAL_5O1, SERIAL_6O1, SERIAL_7O1, SERIAL_8O1, SERIAL_5O2, SERIAL
+
+                          _6O2, SERIAL_7O2, SERIAL_8OE2,
+
+   void                   
+
+                                                                                                18
+int Serial.available(void)
+
+            
+
+   void                     
+
+   int                          
+
+int Serial.read(void)
+
+          .     
+
+   void                     
+
+   int                             -1(  )
+
+String Serial.readStringUntil(terminator)
+
+            
+
+   terminator                 
+
+   String                    (     )
+
+                                           19
+long Serial.print(val)
+
+       
+
+ val                         ,     
+
+  long                      
+
+long Serial.println(val)
+
+                      
+
+
+                 +(   `\r'    `\n')   
+
+ val                         ,     
+
+  long                      
+
+                                        20
+8. String   () 
+
+int String.indexOf(value)
+
+int String.indexOf(value, from)
+
+  String         
+
+  Value                             (  )
+  From                           Search   
+
+  int                            Value 
+                                 -1 :    
+
+String.substring(from)
+
+String.substring(from, to)
+
+  String   substring  .       .
+
+  From                           Substring  
+
+                                 Substring       substring
+                To               .
+
+  String                         substring
+
+                                                            21
+long String.toInt(void)
+
+   String  . String   .
+
+   void                  
+ 
+   long                    
+                         0 : String    
+
+                                         22
+

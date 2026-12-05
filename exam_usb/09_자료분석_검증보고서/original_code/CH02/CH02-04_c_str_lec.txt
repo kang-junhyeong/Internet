@@ -1,0 +1,22 @@
+// [원본 코드 원문] 출처: [2주] 사물인터넷및실습_ESP8266 NodeMCU.pdf p.39 ("2. 스트링.c_str() 메소드")
+// 전사 상태: 완전 (코드 기호·대시 개수는 _text/[2주]...txt 와 대조, 한글은 이미지에서 판독)
+// 교재 2장에는 없음 (강의 PDF 전용 내용)
+// 원문 주석 오류: 출력은 "Koreatech!"(대문자 K)인데 주석은 "koreatech!"로 적혀 있음 (그대로 옮김)
+char buffer[80]; // 충분히 큰 버퍼를 선언
+
+void setup() {
+  Serial.begin(115200);
+  delay(2000); //2초 지연
+  Serial.println("--------[ c_str() 메소드 ]----------------");
+  String str = "Koreatech!";
+  const char* strPoint=str.c_str(); // String 객체를 C 스타일 문자열로 변환
+  Serial.println(str+" 길이 :"+String(strlen(strPoint))); // 길이 10 출력
+  Serial.println(strPoint); // koreatech! 시리얼 모니터에 출력
+  strcpy(buffer,strPoint);
+  Serial.println(buffer); // koreatech! 시리얼 모니터에 출력
+  Serial.println("------------------------");
+}
+
+void loop() {
+// 루프 안에서는 아무것도 하지 않음
+}

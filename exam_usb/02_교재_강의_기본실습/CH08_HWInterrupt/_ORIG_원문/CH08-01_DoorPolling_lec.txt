@@ -1,0 +1,16 @@
+// [원본 코드 원문] 출처: [9주] 사물인터넷및실습_하드웨어인터럽트.pdf p.4 (2. 폴링(polling) 방식)
+// 전사 상태: 완전 (loop() 부분 코드만 제시됨 — doorPin 선언/setup 없음)
+// 회로(p.4): 3V - 220Ω - D5(GPIO14) - 자석스위치 - GND (220Ω 풀업, 붙어 있으면 ON→LOW, 떨어져 있으면 OFF→HIGH)
+
+void loop() {
+
+    boolean doorStatus=digitalRead(doorPin); //자석스위치 상태를 읽음
+
+    if(doorStatus) { // 자석스위치가 떨어져 있으면
+         Serial.println("Door is open !!!");
+    }
+    else // 자석스위치가 붙어 있으면
+    {
+         Serial.println("Door is closed !!!");
+    }
+}

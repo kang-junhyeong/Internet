@@ -1,0 +1,25 @@
+// [원본 코드 원문] 출처: [7주] 사물인터넷및실습_아날로그출력.pdf p.16 ([실습 1])
+// 전사 상태: 완전 (_text/[7주]...txt 와 대조 완료)
+// 교재 실험 7-1 (교재 p.200, PDF p208, 스케치명 ESP8266_PWM_LEDCtrl) 은 공백만 다름 -> CH07-01_PWM_LEDFade_book.txt 참고
+
+const int ledPin = 14; // D5 LED가 연결된 핀번호 변수 정의
+
+void setup() {
+  analogWriteRange(1023); //또는 analogWriteResolution(10) 10비트 해상도
+}
+
+void loop() {
+  // LED 밝기를 증가
+  for(int dutyCycle = 0; dutyCycle < 1024; dutyCycle++){ // 듀티비를 증가
+    analogWrite(ledPin, dutyCycle); // PWM으로 LED 밝기를 변경
+    delay(1); // 1ms 대기
+  }
+  delay(1000); // 1000ms 대기
+
+  // LED 밝기를 감소
+  for(int dutyCycle = 1023; dutyCycle >= 0; dutyCycle--){ // 듀티비 감소
+    analogWrite(ledPin, dutyCycle); // PWM으로 LED 밝기를 변경
+    delay(1); // 1ms 대기
+  }
+  delay(1000); // 1000ms 대기
+}

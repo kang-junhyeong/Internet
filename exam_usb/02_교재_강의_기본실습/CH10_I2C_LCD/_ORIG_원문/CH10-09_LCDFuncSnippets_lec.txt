@@ -1,0 +1,43 @@
+// [원본 코드 원문] 출처: [11주] 사물인터넷및실습_I2C통신.pdf p.18, p.21, p.22, p.24 (LiquidCrystal_I2C 함수 설명 슬라이드의 예시 코드 조각)
+// 전사 상태: 완전 (조각 코드 — 단독 컴파일용 아님)
+// 주의: 각 줄 끝의 "// [조사자 설명: ...]" 는 슬라이드 그림(LCD 격자)의 결과를 조사자가 글로 적은 것이며 원문 코드가 아님.
+
+// ---- p.18: 라이브러리 삽입 및 인스턴스 생성 형식 ----
+#include <LiquidCrystal_I2C.h> //LiquidCrystal_I2C 라이브러리 삽입
+LiquidCrystal_I2C lcd( 7비트 주소 값, 열의 수, 행의 수 ); // LiquidCrystal_I2C 클래스의 인스턴스 생성
+(예) LiquidCrystal_I2C lcd(0x27, 16, 2); // LCD 주소를 0x27로 설정하고, 16x2 크기의 디스플레이를 사용
+
+// ---- p.21: setCursor / print 예 ----
+lcd.setCursor(4,0);          // [조사자 설명: 커서가 1행 열 4에 위치]
+String dispMsg="KOREATECH";
+lcd.print(dispMsg);          // [조사자 설명: (4,0)부터 KOREATECH 출력, 커서는 (13,0)]
+
+// ---- p.22: scrollDisplayRight / scrollDisplayLeft 예 ----
+for(i=0;i<4;i++)
+lcd.scrollDisplayRight();    // [조사자 설명: 1행 KOREATECH, 2행 12345 가 오른쪽으로 4칸 이동(두 줄 함께)]
+
+for(i=0;i<6;i++)
+ lcd.scrollDisplayLeft();    // [조사자 설명: 그림상 1행 "REATECHRE", 2행 "345"]
+
+// ---- p.24: 사용자 정의문자 ----
+byte UpArrow[]={
+  0b00100,
+  0b01110,
+  0b11111,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b00100};
+// 16진수로 표현
+byte UpArrow[]={
+  0x04,
+  0x0e,
+  0x1f,
+  0x04,
+  0x04,
+  0x04,
+  0x04,
+  0x04};
+lcd.createChar(0, UpArrow); // 위쪽 화살표를 정의문자 ID 0에 할당하는 경우
+lcd.write((byte)0); // 정의문자 ID 0에 할당된 위쪽 화살표를 출력하는 경우로 (byte)를 꼭 붙임

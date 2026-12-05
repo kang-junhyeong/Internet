@@ -1,0 +1,505 @@
+[MQTT  NodeMCU  
+                      ]
+
+       - NodeMCU   
+ 
+
+                                                                                                                                                  2
+1.          
+
+      (polling) 
+      (interrupt) 
+     ()      
+      (polling)  :        
+      (interrupt)  :             
+
+                                                                                                                                                                                                                               3
+2. (polling) 
+
+ digitalRead()  analogRead()          
+ 
+
+ ()    " "    " "  
+
+ESP8266 NodeMCU                             void loop() {
+                    3V
+                                       220      boolean doorStatus=digitalRead(doorPin); //  
+
+           D5(GPIO14)                           if(doorStatus) { //   
+                   GND                               Serial.println("Door is open !!!");
+
+                                                }
+                                                else //   
+                                                {
+
+                                                     Serial.println("Door is closed !!!");
+                                                }
+                                            }
+
+                                                                                               4
+3. (interrupt) 
+
+ (MCU)    ,  ( )   (
+)             
+   . ,         .
+
+ ()    " "    " "  
+
+ESP8266 NodeMCU                             void doorChange(void){                                  [  (ISR)]
+                    3V                          .........                                             ISR
+                                       220
+                                            }                                                                 
+           D5(GPIO14)
+                   GND                      void loop() {                                      
+
+                                            boolean doorStatus=digitalRead(doorPin); //  
+
+                                                if(doorStatus) { //   
+                                                      Serial.println("Door is open !!!");
+
+                                                }
+                                                else //   
+                                                {
+
+                                                      Serial.println("Door is closed !!!");
+                                                }
+                                            }
+
+                                                                                                                5
+4. (interrupt) 
+
+            
+     (ISR)      
+      
+ ,      (ISR)   
+
+                                                                                                                                                                                                                                     6
+-    delay()   
+-           
+-         .
+-            volatile
+
+    
+
+                                                                                                                                                                                                                                               7
+5.  
+
+-    MCU   
+
+             
+
+ (  ) MCU       
+                                                       (,   )
+
+         MCU      
+          
+
+UART       UART     
+         UART     
+
+                                                               8
+6.     (interrupt)
+
+    I/O           
+        
+
+ ESP8266 NodeMCU       
+
+         GPIO    (Input)
+    D0  GPIO16   
+    D1  GPIO5
+    D2  GPIO4
+    D3  GPIO0
+    D4  GPIO2
+    D5  GPIO14
+    D6  GPIO12
+    D7  GPIO13
+    D8  GPIO15
+
+                          9
+7.     : attachInterrupt () 
+
+void attachinterrupt(digitalPinToInterrupt(pin), ISR, mode)
+
+      
+
+   pin    GPIO   (GPIO16   GPIO  )
+
+   ISR       ISR 
+
+            
+
+         - LOW :   Low level
+
+   mode  - CHANGE :   (LOW to HIGH, HIGH to LOW)
+
+         - RISING : (LOW to HIGH)
+
+         - FALLING : (HIGH to LOW)
+
+   void  
+
+�  ISR  :
+
+ICACHE_RAM_ATTR void ISR  () {
+
+      [  ]
+
+}
+
+                                                                                                                                                                                                                               10
+void detachinterrupt(digitalPinToInterrupt(pin))
+
+    
+
+ pin     GPIO  
+
+  void  
+
+                                                  11
+NodeMCU 
+   
+
+                                                                                                                                                                                   12
+   (HW/SW)
+
+        1. 
+
+            ESP8266 NodeMCU   PIR         
+              
+
+2. 
+
+           SEN0171 PIR     LED
+NodeMCU  Micro 5pin USB         220 
+                                    1
+     1  1  1               1
+
+                                            13
+   (HW/SW)
+
+    3. [ 1]       ()
+
+              LOW HIGH 
+               LOW   HIGH    
+
+          H/W 
+
+                                                                                                                                                                                                                                           14
+   (HW/SW)
+
+    NodeMCU  
+
+    const int motionSensorPin = 2; // D4 PIR     
+    boolean lastPirStatus=LOW; // PIR 
+    boolean currentPirStatus=LOW; // PIR 
+
+    void setup() {
+       pinMode(motionSensorPin, INPUT); // PIR   
+       Serial.begin(115200); //  
+
+    }
+
+    void loop() {
+       currentPirStatus=digitalRead(motionSensorPin); // PIR   
+       if(lastPirStatus==LOW && currentPirStatus==HIGH) { //  (LOW to HIGH)
+          Serial.println( !!!");
+       }
+       lastPirStatus=currentPirStatus; // PIR   PIR  
+
+    }
+
+                                                                                                                                                                                                                                               15
+   (HW/SW)
+
+     4. [ 2]       ()
+
+              LOW HIGH 
+             RISING( LOW HIGH ) 
+
+                                                                                                                                                                                                                                               16
+   (HW/SW)
+
+     NodeMCU  
+
+       const int motionSensorPin = 2; // D4 PIR     
+       //  ISR ( )
+       ICACHE_RAM_ATTR void detectsMovement() {
+
+         Serial.println( !!!");
+       }
+       void setup() {
+
+         pinMode(motionSensorPin, INPUT); // PIR   
+         //  ISR (RISING )
+         attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, RISING);
+         Serial.begin(115200); //  
+       }
+       void loop() {
+       }
+
+                                                                                                                                                                                                                                            17
+   (HW/SW)
+
+     5. [ 3]        PIR   HIGH
+       LED  ()
+
+            H/W 
+
+               LOW HIGH      LED 
+                 HIGH LOW      LED 
+
+                                                                                                                                                                                                                                                  18
+   (HW/SW)
+
+               CHANGE( HIGH LOW  LOW HIGH) 
+             RISING(LOW HIGH)  FALLING(HIGH LOW) 
+             D4(GPIO2)   
+              HIGH  RISING(LOW HIGH)        ("MOTION
+           DETECTED!!!")    LED 
+              LOW  FALLING(HIGH LOW)    ("End
+           Duration!!!")    LED 
+
+                                                                                                                                                                                                                                                19
+ NodeMCU  
+
+            const int ledPin = 14; // D5 LED    
+            const int motionSensorPin = 2; // D4 PIR     
+
+            //  ISR ( )
+            ICACHE_RAM_ATTR void detectsMovement() {
+
+              if (digitalRead(motionSensorPin) == HIGH) { // RISING  
+                Serial.println( !!!");
+                digitalWrite(ledPin, HIGH);
+
+              }
+              else { // FALLING  
+
+                Serial.println("!!!");
+                digitalWrite(ledPin, LOW);
+              }
+            }
+
+            void setup() {
+              pinMode(motionSensorPin, INPUT); // PIR   
+
+              //  ISR (RISING )
+              attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, CHANGE);
+
+              pinMode(ledPin, OUTPUT); // LED   
+              digitalWrite(ledPin, LOW); // LED off
+              Serial.begin(115200); //  
+            }
+
+            void loop() {
+
+            }
+
+                                                                                                                                                                                                                                                  20
+MQTT   NodeMCU PIR
+   (NodeMCU
+  )
+
+                                                                                                                                                                                                21
+   (HW/SW)
+
+            1. 
+
+                      ESP8266 NodeMCU   PIR      
+                    , MQTT   PIR    LED 
+                      
+
+                       [ 3]   H/W 
+
+               2. MQTT 
+
+                   MQTT 
+                      MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+                   MQTT 
+                     NodeMCU     
+
+                                                                                                                                                                                                                                       22
+   (HW/SW)
+
+ 3. MQTT 
+
+ � NodeMCU    ()  NodeMCU    () .
+ � NodeMCU   : NodeMCU     PIR   
+       NodeMCU  LED . , 
+ "nodeMCU/pirState"  " ."    
+ "nodeMCU/ledState"  "1" . PIR  HIGH     
+    "nodeMCU/pirState"  "PIR HIGH  ."   
+ nodeMCU/ledState  "0" .
+ �    :    "nodeMCU/pirState    
+  .  "nodeMCU/ledState"      LED   
+   PIR   LED  .
+
+                                                                                                                                                                                                                                       23
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU  
+                const int ledPin = 14; // D5 LED    
+                const int motionSensorPin = 2; // D4 PIR     
+
+                const char* ssid = "************"; //WiFi   
+                const char* password = "************"; // WiFi   
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* outTopicPirState = "nodeMCU/pirState"; //   
+                const char* outTopicLedState = "nodeMCU/ledState"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                char publishPayload[50]; //     
+
+                boolean motionDetection=false; //   
+                boolean pirDurationEnd=false; // pir HIGH duration 
+
+                //  ISR ( )
+                ICACHE_RAM_ATTR void detectsMovement() {
+
+                  if (digitalRead(motionSensorPin) == HIGH) { // RISING  
+                   motionDetection=true;
+
+                  }
+                  else { // FALLING  
+
+                   pirDurationEnd=true;
+                  }
+                }
+
+                                                                                                                                                                       24
+   (HW/SW)  void setup() {
+              pinMode(motionSensorPin, INPUT); // PIR   
+
+            //  ISR (CHANGE )
+            attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, CHANGE);
+
+            pinMode(ledPin, OUTPUT); // LED   
+            digitalWrite(ledPin, LOW); // LED off
+            Serial.begin(115200); //  
+
+              setup_wifi(); // wifi  
+              client.setServer(mqtt_server, 1883); // MQTT    
+            }
+
+            void setup_wifi() {
+
+              delay(10); // 10ms 
+              WiFi.mode(WIFI_STA); // WiFi STA 
+              WiFi.begin(ssid, password); // WiFi  
+              Serial.println("");
+              Serial.print("Connecting to ");
+              Serial.println(ssid); // WiFi   
+              while (WiFi.status() != WL_CONNECTED) { //   
+
+               delay(500);
+               Serial.print(".");
+              }
+              Serial.println("");
+              Serial.print("WiFi connected to ");
+              Serial.println(ssid); // WiFi   
+              Serial.print("IP address: ");
+              Serial.println(WiFi.localIP()); //DHCP  ESP   IP 
+            }
+
+                                                                                                                                                                                      25
+   (HW/SW)
+
+void loop() {                                  void reconnect() {
+  if (!client.connected()) { //     
+   reconnect(); //                               while (!client.connected()) { //     
+  }                                               Serial.print("Attempting MQTT connection...");
+  client.loop(); //                               Serial.println(mqtt_server);
+
+  if(motionDetection) { //                        //   ID 
+   Serial.println("MOTION DETECTED!!!"); //       String clientId = "ESP8266Client-"; //  Id
+   digitalWrite(ledPin, HIGH); // LED             clientId += String(random(0xffff), HEX); //  Id   
+   publishMessage("pirState"," .");
+   publishMessage("ledState","1");                if (client.connect(clientId.c_str())) { //   
+   motionDetection=false;                           Serial.print("connected to");
+                                                    Serial.println(mqtt_server);
+  }
+  if(pirDurationEnd) { // pir duration            } else {
+                                                    Serial.print("failed, rc=");
+   Serial.println("End Duration!!!"); //            Serial.print(client.state()); //      
+   digitalWrite(ledPin, LOW); // LED 
+   publishMessage("pirState","PIR   .");       
+   publishMessage("ledState","0");                  Serial.println(" try again in 5 seconds");
+   pirDurationEnd=false;                            delay(5000); //   5 
+  }
+}                                                 }
+                                                 }
+                                               }
+
+                                               26
+   (HW/SW)
+
+                           void publishMessage(String state, String message) {
+                               message.toCharArray(publishPayload,message.length()+1);
+                               Serial.print("Publish message: ");
+                               Serial.println(publishPayload);
+                               if (state == "pirState" ) {
+                                   client.publish(outTopicPirState, publishPayload); //  (   )
+                               }
+                               else if (state == "ledState" ){
+                                   client.publish(outTopicLedState, publishPayload); //  (   )
+                               }
+
+                           }
+
+                                                                                                                                                                                                                                              27
+   (HW/SW)
+
+         MQTT Dashboard  
+                  � text widget  PIR    
+                  � gauge widget  LED  
+
+                                                                                                                                                                                                                                              28
+   (HW/SW)
+
+         MQTT Dashboard  
+
+ Text widget                                         Gauge widget
+�                                                   �     
+
+              option                                           option                              
+                                  PIR                                                   LED
+Name    MQTT enable               enable            Name                                0
+MQTT                              mosquitto.org     Min Value                           1
+        MQTT connection           nodeMCU/pirState  Max Value                           1
+Design                            20                Min Step                            enable
+        Subscribe to topic                          MQTT       MQTT enable              mosquitto.org
+                                  disable                                               nodeMCU/ledState
+                      Font size                     Design     MQTT connection          Half top
+                                                                                        < >
+        Text Value Color                                       Subscribe to topic       20
+
+                      Font style                               Gauge        Type        disable
+                                                                            Fill color
+
+        Unit          Show unit                                             Font size
+
+                                                               Text Value   Color
+
+                                                                            Font style
+
+                                                               Unit         Show unit
+
+                                                                                                          29
+   (HW/SW)
+
+         MQTT Dashboard   (Text widget)
+
+                                                                                                                                                                                                                                              30
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget)
+
+                                                                                                                                                                                                                                              31
+

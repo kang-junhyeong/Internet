@@ -1,0 +1,21 @@
+// [원본 코드 원문] 출처: [6주] 사물인터넷및실습_아날로그입력.pdf p.16 ([실습 2] 가변 저항기의 10비트 ADC한 값과 전압 값을 시리얼 모니터에 출력)
+// 전사 상태: 완전 (_text/[6주]...txt 와 기호 대조 완료, 한글 주석/문자열은 페이지 이미지에서 판독)
+
+const int varRPin = 0; // 가변저항과 연결된 핀 번호 변수 정의
+
+int getVarR = 0; // ADC 값
+int voltage_mV; // 전압 값
+
+void setup() {
+  Serial.begin(115200); //통신속도 설정
+}
+
+void loop() {
+  getVarR = analogRead(varRPin); //아날로그 입력핀에서 AD값 읽음
+  voltage_mV = getVarR*3300/1023; // mV 단위로 전압값 환산
+
+  Serial.print("ADC 값 : "+(String)getVarR+" ===> ");
+  Serial.println("input voltage : "+(String)voltage_mV +" mV");
+
+  delay(1000); // 1000ms 지연
+}

@@ -1,0 +1,21 @@
+// [원본 코드 원문] 출처: [1주] 사물인터넷및실습_개발환경구축및시리얼통신.pdf p.13~14, p.16 (시리얼 모니터 설명용 IDE 스크린샷, 스케치명 ESP8266_SerialMonitor_LED.ino) / 교재 1장 그림 1.22 p.29 (PDF p037), 그림 1.21 p.28 (PDF p036) 동일 스크린샷
+// 전사 상태: 일부 (1~13행만 보임. 14행은 하단이 잘려 판독불가, 15행 이후 화면 밖)
+// 강의 PDF와 교재 그림 1.22는 같은 화면(동일). 전체 코드는 교재 4장 실험 4-3 (ESP8266_SerialMonitor_LEDCtrl) 참조 -> original_code\CH04\CH04-03_SerialLEDCtrl_book.txt
+
+String StringPayload=""; // 시리얼 모니터로 부터 받은 문자열을 저장하는 변수
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT); // 온보드 LED 출력설정
+  digitalWrite(LED_BUILTIN, HIGH); // LED 끄기
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void LEDCtrl() {
+  if (StringPayload.indexOf("LED ON")>-1) { // 문자열 내에 LED ON이 있다면
+    digitalWrite(LED_BUILTIN, LOW); // LED 켜기
+  }
+  else if (StringPayload.indexOf("LED OFF")>-1) { // 문자열 내에 LED OFF가 있다면
+    /* 14행 판독불가 (하단 잘림: digitalWrite(LED_BUILTIN, HIGH); // LED 끄기 로 보이나 확정 불가) */
+/* 15행 이후 화면 밖 - 원문에서 확인 불가 */
+
+// [같은 화면 시리얼 모니터 설정] Message (Enter to send message to 'NodeMCU 1.0 (ESP-12E Module)' on 'COM10') / Both NL & CR / 115200 baud

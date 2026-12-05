@@ -1,0 +1,28 @@
+// [원본 코드 원문] 출처: 교재 1장 실험 1-5 "String을 문자 배열로 변환" p.36 (PDF p044)
+// 전사 상태: 완전 (교재 인쇄본의 굽은 따옴표 “ ”는 ASCII " 로 표기)
+// 강의 PDF에는 없음 (교재 전용)
+
+String p="Koreatech"; // String
+char payLoad[50];  // 문자 배열
+
+void setup() {
+  Serial.begin(115200); //시리얼 통신개방, 통신속도 설정
+
+  Serial.println();
+  Serial.println(" String 출력 : "+p);
+  Serial.println(" String 길이 출력 : "+(String)p.length());
+
+  p.toCharArray(payLoad, p.length()+1); // String을 문자 배열로 변환, 널 문자 추가를 위해 +1
+  Serial.println(" 문자 배열 출력 : "+(String)payLoad);
+  Serial.println(" 문자 배열 길이 출력 : "+(String)strlen(payLoad));
+}
+void loop() {
+
+}
+
+// [결과 - 시리얼 모니터 캡처, 115200 baud, 새 줄]
+// (부팅 깨진 문자 1줄)
+// String 출력 : Koreatech
+// String 길이 출력 : 9
+// 문자 배열 출력 : Koreatech
+// 문자 배열 길이 출력 : 9

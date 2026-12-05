@@ -1,0 +1,46 @@
+// [원본 코드 원문] 출처: 교재 15장 실험 15-1 "깊은 수면모드 타이머 깨우기" p.456~457 (PDF p464~465), 회로 그림 15.4 (p.456)
+// 프로그램명(교재 표기): ESP8266_DeepSleep_TimerWake
+// 전사 상태: 완전 (교재 텍스트 대조본 없음 -> 이미지 판독. 인쇄본의 둥근 따옴표는 일반 따옴표로 옮김)
+// 강의 PDF(CH15-02_lec)와 차이: DHTPin=13 (D7, GPIO13) / 강의는 12 (D6). DHT11 주석 줄 없음. 주석 문구 다수 다름.
+// 주의사항(교재 굵은 글씨): 디바이스프로그램을 업로드 한 후에 RST 핀을 D0(GPIO16)에 연결
+
+#include "DHT.h" // DHT 라이브러리 삽입
+
+const int DHTPin=13;  // D7 DHT 센서에 연결된 핀 번호 변수 정의
+#define DHTType DHT22   // DHT 타입 결정 DHT 22
+DHT dht(DHTPin, DHTType); // DHT 객체 생성
+
+unsigned long lastTime=0; // millis() 함수가 리턴한 이전 시간을 저장하는 변수
+const unsigned long sTime = 30000000; // 30초
+int readingNum=0; // 센서 값를 읽은 횟수를 저장하는 변수
+
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+  dht.begin(); //DHT 센서 초기화
+}
+
+void loop() {
+  if(millis()-lastTime >= 2000) { //  2초가 지났는지 확인
+    lastTime=millis(); // 현재시간을 이전시간에 저장
+    readingNum++; // 읽은 횟수를 증가
+    Serial.println("\nNumber of Reading : "+String(readingNum));
+
+    float h = dht.readHumidity(); // 습도 읽기
+    float t = dht.readTemperature(); // 온도 읽기
+    // 온도 값이나 습도 값을 읽을 수 있는지 체크
+    if (isnan(h) || isnan(t)) {
+      Serial.println("DHT 센서 값을 읽는데 실패 !");
+      return;
+    }
+    Serial.println("Humidity: "+(String)h+" %");
+    Serial.println("Temperature: "+(String)t+" *C ");
+
+    if(readingNum == 5) {
+      Serial.println();
+      Serial.println("30초 동안 수면모드로 들어 갑니다.");
+      Serial.println();
+      ESP.deepSleep(sTime); // 30초 동안 절전모드 진입
+    }
+  }
+}

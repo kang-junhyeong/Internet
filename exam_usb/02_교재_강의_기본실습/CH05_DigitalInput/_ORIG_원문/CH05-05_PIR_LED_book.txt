@@ -1,0 +1,33 @@
+// [원본 코드 원문] 출처: 교재 5장 [실험 5-4] PIR 센서의 움직임이 감지되면 움직임이 감지되었다고 문자 출력 및 PIR 센서 출력이 HIGH인 동안 LED 켜기 p.157~158 (PDF p165~p166)
+// 교재 프로그램명: MagneticSensor  (※ 교재 표기 그대로. PIR 실습인데 이름이 잘못 붙어 있음)
+// 전사 상태: 완전 ("=" 개수는 스캔 판독상 약 22개, 강의 PDF와 동일한 것으로 추정)
+// 주의: 교재 인쇄본의 따옴표는 곡선 따옴표(“ ”)로 인쇄되어 있음 → 여기서는 ASCII " 로 표기함
+// 주의: "booleanlastPirStatus", "booleancurrentPirStatus" 는 교재 인쇄 그대로(공백 누락 → 컴파일 오류)
+
+const int ledPin= 14; // D5 LED에 연결된 핀 번호 정의
+const int motionSensorPin= 2; // D4 PIR 센서가 연결된 핀 번호 정의
+
+booleanlastPirStatus=LOW; //이전 PIR 상태
+booleancurrentPirStatus=LOW; //현재 PIR 상태
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+  pinMode(ledPin, OUTPUT); // LED 핀 출력 설정
+  digitalWrite(ledPin, LOW); // LED 끄기
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+  currentPirStatus=digitalRead(motionSensorPin); //PIR 센서 현재 상태 읽음
+
+  if(lastPirStatus==LOW && currentPirStatus==HIGH) { //움직임 감지 (LOW to HIGH)
+    Serial.println("움직임 감지!!!");
+    digitalWrite(ledPin, HIGH);   // LED 켜기
+  }
+  if(lastPirStatus==HIGH && currentPirStatus==LOW) { //출력시간종료 (HIGH to LOW)
+    Serial.println("출력시간 종료!!!");
+    Serial.println("======================");
+    digitalWrite(ledPin, LOW);   // LED 끄기
+  }
+  lastPirStatus=currentPirStatus; //이전 PIR 상태를 현재 PIR 상태로 변경
+}

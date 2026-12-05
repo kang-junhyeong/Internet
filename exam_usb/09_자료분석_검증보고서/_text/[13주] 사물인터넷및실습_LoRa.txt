@@ -1,0 +1,881 @@
+[MQTT  LoRa    ]
+LoRa 
+
+                                                                                                                            2
+1. LoRa(Long Range) 
+
+      
+
+·WPAN  : 10m           
+    .      10m  
+· WLAN  : 100m  9.6Gbps(IEEE 802.11ax)   . WiFi   
+,  100m 
+· LPWAN   : Low Power Wide Area Network,                
+(IoT)  15km  10       
+
+   -   : LTE-M, NB-IoT (KT, LG+)
+   -   : LoRa (SKT), Sigfox
+
+                                                                                                                                   WAN : Wide Area Network
+                                                                                                                                   MAN : Metropolitan Area Network
+                                                                                                                                   LAN : Local Area Network
+                                                                                                                                   PAN : Personal Area Network
+
+                                                                                                                                                                                                                           3
+ LPWAN 
+
+-    : LoRa, SigFox  ,    15 km     ,
+    
+-  :        3GPP ,  LTE    
+LTE-MTC(Machine Type Comm.), NB-IoT  ,     LoRa   
+
+                                                                                                                                                                                                                          4
+ LoRa  
+
+·Long Range   (LPWAN)  ()
+·2012 Semtech  Cycleo SAS LoRaWAN  
+·LoRa 15     1  .
+·       50 Kbps .
+·LoRa   ISM(Industrial, Scientific, and Medial Radio Band)  .
+·ISM        
+
+ -  : 868MHz,  : 915MHz
+ -  920MHz (920.9-923.3MHz)  .
+
+                                                                                                                                                                                                                          5
+ LoRa LoRaWAN
+
+ LoRa :
+- Semtech  
+-         (IEEE802.15.4a CSS(Chirp Spread Spectrum)  
+
+     )
+ LoRaWAN
+- LoRa     
+- LoRa        (MAC)  LoRa Alliance  
+
+                                                                                                                                                                                                                               6
+ LoRaWAN  LoRa  
+
+·  (End Nodes) :    LoRa   LoRa AP (LoRaWAN Gateway) . 
+  
+· (GateWay) :        
+· / :          
+  
+·  :             
+
+                                                                                                                                                                                                                          7
+  (CSS:Chirp spread spectrum)
+
+·LoRa ,   
+·         
+·     (up-chirp)  (down-chirp) 
+
+·FSK   
+
+                                                                                                                                                                                                                          8
+· (BW: Bandwidth)
+·  (SF:Spread Factor(7~12))  
+
+ (SF:Spread Factor(7~12))      
+ -     : SF
+ -   2^SF    =BW/2^SF=Rc/2^SF
+ (SF:Spread Factor(7~12))  
+ -  ,  
+ -  (DR:Data Rate) 
+ - ToA(Time on Air,  )    
+ -  
+
+                                                                                                                                                                                                                          9
+ LoRa  
+ - Preamble : Lora   
+ - Sync message :   
+
+                                                                                                    ·
+
+                                                                                                                                                                                                                      10
+· LoRa  : 920MHz (920.9-923.3MHz)  
+
+                                                                                                           ·
+                                                                                                                                                                                                                             11
+2. RYLR896 LoRa 
+
+ RYLR896 LoRa   
+
+                                                                      · Semtech SX1276 
+                                                                      ·   
+                                                                      ·   
+                                                                      · 
+                                                                      · AT ()   (AT  "\r\n" )
+                                                                      ·   : 115200 bps
+                                                                      · 127 dB   RSSI
+                                                                      · PCB   
+                                                                     · AES128  
+                                                                      ·  920MHz ISM (920.9-923.3MHz)  RF   
+ · 1. VDDC : 3.3V (3.6V max)
+                                                                      []
+ · 2. /NRST :  (active LOW)
+                                                                      · IoT 
+ · 3. TXD : UART  (3.3V )
+                                                                     ·  
+ · 4. RXD : UART  (3.3V )
+                                                                      ·  
+ · 5. NC
+                                                                      ·     
+ · 6. GND : 
+                                                                      ·   
+
+                                                                                                                                                                                                                        12
+ AT (command)
+
+- AT  LoRa      LoRa        
+-  AT   AT       LoRa  
+- AT   
+
+     1. "AT + ADDRESS"    .     ID 
+     2. "AT + NETWORKID"  LoRa  ID 
+     3. "AT + BAND"  RF  .      
+        .  920MHz ISM (920.9-923.3MHz)  RF
+       
+     4. "AT + PARAMETER"  RF  
+     5. "AT + SEND"     
+
+                                                                                                                                                                                                                            13
+    
+
+              ·  AT  "\r\n" 
+              ·  "? "        
+              ·  AT      +OK     
+
+1. AT :        / UART 
+
+                                                             
+AT                                       +OK
+
+2. AT+RESET :                                                
+                                         +RESET
+                                         +READY
+     AT+RESET
+
+                                                               14
+3. AT + MODE :                                                         
+                                               +OK
+                                               +MODE=1
+      AT + MODE = < >
+      0 :     ()
+      1 :  
+      () :  
+      AT + MODE = 1
+      AT+MODE?
+
+4. AT + IPR : UART   
+
+                                                                                           
+
+AT + IPR = <>
+
+<> UART     
+
+300, 1200, 4800, 9600, 19200, 28800, 38400,
+                                                                                      +OK
+
+57600, 115200 ().
+
+() :   9600 
+
+AT + IPR = 9600
+
+AT+IPR?                                        +IPR=9600
+
+                                                                                             15
+5. AT + PARAMETER : RF                                                        
+
+                                                                        <>
+                                                                         (SF:Spread Factor(7~12))  
+     AT + PARAMETER = <>,<>, < >,<>                                      -  ,  
+                                                                         -  (DR:Data Rate) 
+     · < > 7 ~ 12, ( 12)                                                 - ToA(Time on Air,  )    
+     · <> 0 ~ 9                                                          -  
+     0 : 7.8KHz (   )
+     1 : 10.4KHz (   )                                                  <>
+     2 : 15.6KHz                                                        - 125kHz
+     3 : 20.8 KHz
+     4 : 31.25 KHz                                             +OK <>
+     5 : 41.7 KHz                                                       - CR=4/(4+CR)
+     6 : 62.5 KHz                                                       - CR =1 ; R=4/5
+     7 : 125 KHz ()
+     8 : 250 KHz                                                        <>
+     9 : 500 KHz
+     · <> 1 ~ 4, ( 1)                                          +PARAMETER=7,3,4,5  16
+     · <> 4 ~ 7 ( 4)
+     () :     
+     <> 7, <> 20.8KHz, <> 4, <> 5,
+     AT + PARAMETER = 7,3,4,5
+     AT+PARAMETER?
+6. AT + BAND : RF                                                      
+                                               +OK
+                                               +BAND=920900000
+      AT + BAND = < >
+      · < > RF   Hz
+      470000000 : 470000000Hz ( : RYLR40x)
+      915000000 : 915000000Hz ( : RYLY89x)
+      () :  868500000Hz 
+      AT + BAND = 920900000
+      AT+BAND?
+
+7. AT + ADDRESS :   
+
+                                                                                           
+
+AT + ADDRESS = <>
+
+· <> = 0 ~ 65535 ( 0)
+                                                                                      +OK
+
+() :   120 
+
+AT + ADDRESS = 120
+
+AT+ADDRESS?                                    +ADDRESS=120
+
+                                                                                             17
+8. AT + NETWORKID :  ID 
+
+                                                                            
+AT + NETWORKID = < ID>                                 +OK
+· < ID> 0 ~ 16 ( 0)                                    +NETWORK=6
+- "0" Lora  ID. NETWORK   0    .
+() :  ID 6 
+AT + NETWORKID = 6
+AT+NETWORKID?
+
+9. AT + CPIN :  AES128  
+
+                                                                                                                           
+
+AT + CPIN = <>
+
+· <> : 32   AES  00000000000000000000000000000001
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF    . 
+                                                                                                                      +OK
+
+   .
+
+() :     : FABC0002EEDCAA90FABC0002EEDCAA90
+
+AT + CPIN = FABC0002EEDCAA90FABC0002EEDCAA90
+
+AT+CPIN?                                               +CPIN=FABC0002EEDCAA90FABC
+
+                                                       0002EEDCAA90                                                          18
+10. AT + CRFOP : RF                                                    
+                                                +OK
+                                                +CRFOP=10
+       AT + CRFOP = <>
+       · <> 0 ~ 15
+       15 : 15dBm ()
+       14 : 14dBm
+       ......
+       01 : 1dBm
+       00 : 0dBm
+       () :   10dBm 
+       AT + CRFOP = 10]
+       AT+CRFOP?
+
+                                                                         19
+11. AT + SEND :   
+
+                                        
+
+AT+SEND=< >, < >, <>
+
+· < > 0 ~ 65535, < > 0     (0 ~ 65535)  +OK
+  .                                     +SEND=50,5,HELLO
+· < >  240 
+· <> ASCII 
+() : HELLO   50 
+AT + SEND = 50,5, HELLO
+AT+SEND?
+
+                                                          20
+12. +RCV :    
+
+                            
+
++RCV=<>,<>,<>,<RSSI>,<SNR>
+
+· <>   ID
+
+· <>  
+
+· <> 
+
+· <RSSI>     
+
+· <SNR>   
+
+() :    ID 50  5   HELLO   RSSI -99dBm SNR 40
+
+  
+
++RCV = 50,5,HELLO,-99,40
+
+                                               21
+13. AT + VER? :                                                                    
+                                                      +VER=RYLR406_Vx.x.x(RYLR40x)
+                                                      +VER=RYLR89C_Vx.x.x(RYLR89x)
+       AT+VER?
+
+14. AT + FACTORY :       
+
+                                                                                   
+AT + FACTORY                                          +FACTORY
+· < > :
+· BAND : 915MHz
+· UART : 115200
+·   : 12
+·  : 125kHz
+·   : 1
+·   : 4
+·  ID : 0
+· CRFOP : 15
+
+                                                                                     22
+15.   
+
+                                        
+
+     · AT   "enter"  0x0D 0x0A  +ERR=1
+
+     · AT   "AT"       +ERR=2
+
+     · AT  "="         +ERR=3
+
+     ·                 +ERR=4
+
+     · TX              +ERR=10
+
+     · RX              +ERR=11
+
+     · CRC             +ERR=12
+
+     · 240   TX        +ERR=13
+
+     ·                 +ERR=15
+
+---                23
+ SoftwareSerial 
+
+ NodeMCU     (UART0, UART1)
+    (UART0)   TXD0   RXD0  
+ (, ) 
+     (UART1)        TXD1 
+     , SoftwareSerial   
+   
+
+                                                                                                                                                                                                                      24
+ SoftwareSerial 
+
+  : SoftwareSerial    #include <SoftwareSerial.h>
+ SoftwareSerial  : RX  TX   
+
+    SoftwareSerial   SoftwareSerial (Rx_PIN, Tx_PIN);
+    SoftwareSerial Serial2(12, 14);
+   : begin()      Serial2.begin(115200);
+    : read(), write(), print(), println()     
+    Serial2.read(); //  1  ()
+    Serial2.print(cmd); // LoRa  ()
+
+                            #include <SoftwareSerial.h> //   
+                            #define RxPin 12 // D6(GPIO12)     
+                            #define TxPin 14 // D5(GPIO14)     
+                            SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial  
+
+                                                                                                                                                                                                                            25
+ ESP8266 NodeMCU RYLR896 LoRa  
+
+- PC IDE     ESP8266 NodeMCU: Serial  
+ - ESP8266 NodeMCU  LoRa :  
+ - PC  IDE      AT   NodeMCU AT 
+(Serial  )  LoRa  (  ) LoRa   
+(  ) PC   (Serial  )
+
+                                                                                                                                                                                                                            26
+ ESP8266 NodeMCU  RYLR896 LoRa      AT 
+
+  ·    50   5 HELLO      NodeMCU
+  "AT+SEND=50,5,HELLO" Serial2    LoRa      LoRa  
+   LoRa   
+  ·  LoRa        60      5 HELLO
+   AT  "+RCV=60,5,HELLO,-95,39"   NodeMCU  
+
+                                                                                                                                                                                                                               27
+AT   LoRa
+    
+
+
+                                                                                                                                                   28
+   (HW/SW)
+
+       1. 
+
+               AT   LoRa     
+               LoRa         
+
+2. 
+
+     NodeMCU       Micro 5pin USB  LoRa 
+                1          1       (RYLR896)
+
+                                        2
+
+                                              29
+3. [ 1] AT   LoRa   
+
+   ESP8266 NodeMCU   (Serial)  :    "Both NL &
+  CR"  115200 
+   ESP8266 NodeMCU  (SoftwareSerial) LoRa  :   Tx 
+  GPIO14(D5 ) Rx GPIO12(D6) . LoRa    115200 bps
+   :     AT   NodeMCU  NodeMCU 
+  LoRa  . LoRa       
+   H/W 
+
+                                                                                                                                                                                                                         30
+   (HW/SW)  #include <SoftwareSerial.h> //   
+
+ NodeMCU    #define RxPin 12 // D6(GPIO12)     
+            #define TxPin 14 // D5(GPIO14)     
+            SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial  
+
+            void setup() {
+              Serial.begin(115200); //    ,  
+              Serial2.begin(115200); //LoRa   ,  (115200) 
+
+            }
+
+            void loop() {
+
+              if(Serial2.available()>0) {//LoRa   2     
+               while(Serial2.available()) { // 2      
+                 char ch=Serial2.read(); // 1  
+                 Serial.print(ch); //     
+               }
+
+              }
+
+              if(Serial.available()>0) { //   0     
+               String cmd=""; // AT    
+
+               while(Serial.available()) { // 0      
+                 cmd += (char)Serial.read(); // 1    
+
+               }
+               Serial2.print(cmd); //  AT  LoRa  
+              }
+            }
+
+                                                                       31
+   (HW/SW)
+
+  
+
+    AT                             
+
+AT                 +OK       LoRa  (UART  )
+
+AT+RESET           +RESET     
+                   +READY
+
+AT+PARAMETER=10,7,1,7 +OK    RF  
+
+AT+BAND=920900000  +OK        920MHz ISM  
+                             RF  920.9MHz 
+
+AT+ADDRESS=115     +OK         115 
+
+AT+NETWORKID=6     +OK        ID 6 
+
+      "Both NL & CR" 
+
+                                             32
+  4. [ 2] LoRa       
+
+   2    
+"Welcome to Koreatech !" .  1 
+
+   LoRa   
+
+ LoRa  
+  -   LoRa   115 
+  -  LoRa   116 
+  - LoRa  RF  920.9MHz 
+  -  ID 6 
+  - LoRa    : 115200 bps
+  - PC     : 115200 bps
+
+ H/W 
+- ESP8266 NodeMCU   (Serial) 
+ (SoftwareSerial) LoRa  
+- ESP8266 NodeMCU  (SoftwareSerial)
+Tx  GPIO14(D5 ) Rx GPIO12(D6) 
+
+                                                                                                                                                                                                                                   33
+  NodeMCU  
+
+                    #include <SoftwareSerial.h> //   
+
+                    #define RxPin 12 // D6(GPIO12)     
+                    #define TxPin 14 // D5(GPIO14)     
+                    SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial  
+
+                    #define DEBUG true // LoRa   
+                    int value = 0; // 2     
+                    unsigned long lastTime = 0; // millis()      
+
+                    void setup() {
+                       Serial.begin(115200); //    ,  
+                       Serial2.begin(115200); // LoRa    ,  (115200) 
+                       sendData("AT\r\n",300,DEBUG); // LoRa  
+                       sendData("AT+RESET\r\n",300,DEBUG); // 
+                       sendData("AT+PARAMETER=10,7,1,7\r\n",300,DEBUG); // RF  
+                       sendData("AT+BAND=920900000\r\n",300,DEBUG); // RF  920.9MHz 
+                       sendData("AT+ADDRESS=115\r\n",300,DEBUG); //    (115)
+                       sendData("AT+NETWORKID=6\r\n",300,DEBUG); //  ID 
+                       Serial.println("LoRa Ready !!");
+
+                    }
+
+                                                                                                                                                                                                                          34
+String sendData(String command, const int timeout, boolean debug) {
+  String response = ""; //LoRa    
+  Serial2.print(command); // LoRa   
+  long int time = millis(); //  
+  while( (time+timeout) > millis()) { // 
+     while(Serial2.available()) { //LoRa   2    
+        char c = Serial2.read(); // 1  
+        response+=c; // 
+     }
+  }
+  if(debug) { // 
+     Serial.print(response); //    
+  }
+  return response; //  
+
+}
+
+void loop() {
+
+  if (millis() - lastTime > 2000) { // 2  
+   lastTime = millis(); //   
+   ++value; //  
+
+   String message="Welcome to Koreatech "+(String)value;
+   Serial2.print("AT+SEND=116,"+(String)message.length()+","+message+"\r\n"); //LoRa  
+   Serial.println("AT+SEND=116,"+(String)message.length()+","+message+"\r\n"); // 
+  }
+}
+
+                                                                                                                                                                                               35
+  NodeMCU  
+
+                        #include <SoftwareSerial.h> //   
+
+                        #define RxPin 12 // D6(GPIO12)     
+                        #define TxPin 14 // D5(GPIO14)     
+                        SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial  
+
+                        #define DEBUG true // LoRa   
+                        String rcvString=""; // LoRa       
+
+                        void setup() {
+                           Serial.begin(115200); //    ,  
+                           Serial2.begin(115200); // LoRa   ,  (115200) 
+                           sendData("AT\r\n",300,DEBUG); // LoRa  
+                           sendData("AT+RESET\r\n",300,DEBUG); // 
+                           sendData("AT+PARAMETER=10,7,1,7\r\n",300,DEBUG); // RF  
+                           sendData("AT+BAND=920900000\r\n",300,DEBUG); // RF  920.9MHz 
+                           sendData("AT+ADDRESS=116\r\n",300,DEBUG); //    (116)
+                           sendData("AT+NETWORKID=6\r\n",300,DEBUG); //  ID 
+                           Serial.println("LoRa Ready !!");
+
+                        }
+
+                                                                                                                                                                                                                          36
+String sendData(String command, const int timeout, boolean debug) {
+
+  String response = ""; //LoRa    
+  Serial2.print(command); // LoRa   
+  long int time = millis(); //  
+
+  while( (time+timeout) > millis()) { // 
+     while(Serial2.available()) { //LoRa   2    
+        char c = Serial2.read(); // 1  
+        response+=c; // 
+     }
+
+  }
+
+  if(debug) { // 
+     Serial.print(response); //    
+
+  }
+  return response; //  
+}
+
+                                                                                                                                                                                             37
+void loop() {
+  if(Serial2.available()){ // LoRa   2     
+     rcvString = Serial2.readStringUntil('\n'); //  `\n'      
+
+     Serial.println("----------------------------");
+     Serial.println("   : "+rcvString); // 
+     Serial.println("    : "+(String)rcvString.length()); // 
+
+     if(rcvString.startsWith("+RCV=")) { //   "+RCV="  
+
+        int fstCommaPosi=rcvString.indexOf(","); //   
+        String TxAddress = rcvString.substring(rcvString.indexOf("=")+1,fstCommaPosi); //  ID 
+
+        int sndCommaPosi=rcvString.indexOf(",", fstCommaPosi+1); //  
+        String dataLength = rcvString.substring(fstCommaPosi+1,sndCommaPosi); //   
+
+        int thirdCommaPosi=rcvString.indexOf(",", sndCommaPosi+1); //   
+        String rxData = rcvString.substring(sndCommaPosi+1,thirdCommaPosi); //   
+
+        Serial.println("Rx Data (Payload) : "+rxData); // 
+        Serial.println("----------------------------");
+     }
+  }
+}
+
+                                                                                                                                                                                               38
+  
+
+    <>
+
+        <>
+
+                                                                       39
+MQTT   LoRa
+  
+  
+
+                                                                                                                                                            40
+1. 
+
+  LoRa       
+ MQTT   MQTT    
+   
+
+ 2. LoRa 
+
+  [ 2] 
+
+ 3. MQTT 
+
+  MQTT 
+     MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+  MQTT 
+    NodeMCU     
+
+                                                                                                                                                                                                              41
+4. MQTT 
+
+ MQTT    
+· LoRa    2   "Welcome to Koreatech !" .  
+ 2 1 
+· LoRa   NodeMCU MQTT   
+· NodeMCU    LoRa       
+"nodeMCU/LoRa/Text          
+  
+· , LoRa     LoRa      
+
+                                                                                                                                                                                                                        42
+   NodeMCU  
+- [ 2]   NodeMCU    
+
+                                                                                                                                                                                                                    43
+   (HW/SW)
+
+      NodeMCU  
+
+                                     #include <ESP8266WiFi.h> // ESP8266WiFi  
+                                     #include <PubSubClient.h> // MQTT Pub/Sub   
+                                     #include <SoftwareSerial.h> //   
+
+                                     #define RxPin 12 // D6(GPIO12)     
+                                     #define TxPin 14 // D5(GPIO14)     
+                                     SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial  
+
+                                     const char* ssid = "**********"; //WiFi  
+                                     const char* password = "**********"; // WiFi  
+
+                                     //const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+                                     const char* mqtt_server = "mqtt-dashboard.com"; //mqtt 
+
+                                     // ------------------------
+                                     const char* outTopicText = "nodeMCU/LoRa/Text"; //   
+
+                                     WiFiClient espClient;
+                                     PubSubClient client(espClient); // client  
+
+                                     #define DEBUG true // LoRa   
+                                     String rcvString=""; // LoRa       
+                                     char publishPayload[50]; //     
+
+                                                                                                                                                                                                                          44
+void setup() {
+  Serial.begin(115200); //    ,  
+  Serial2.begin(115200); // LoRa    ,  (115200) 
+
+  sendData("AT\r\n",300,DEBUG); // LoRa  
+  sendData("AT+RESET\r\n",300,DEBUG); // 
+  sendData("AT+PARAMETER=10,7,1,7\r\n",300,DEBUG); // RF  
+  sendData("AT+BAND=920900000\r\n",300,DEBUG); // RF  920.9MHz 
+  sendData("AT+ADDRESS=116\r\n",300,DEBUG); //    (116)
+  sendData("AT+NETWORKID=6\r\n",300,DEBUG); //  ID 
+  Serial.println("LoRa Ready !!");
+  setup_wifi(); // wifi  
+  client.setServer(mqtt_server, 1883); // MQTT    
+}
+
+String sendData(String command, const int timeout, boolean debug) {
+   String response = ""; //LoRa    
+   Serial2.print(command); // LoRa   
+   long int time = millis(); //  
+
+   while( (time+timeout) > millis()) { // 
+     while(Serial2.available()) { //LoRa   2    
+       char c = Serial2.read(); // 1  
+       response+=c; // 
+     }
+
+   }
+   if(debug) { // 
+
+     Serial.print(response); //    
+   }
+   return response; //  
+}
+
+                                                                                                                                                                                  45
+   (HW/SW)
+
+                                  void setup_wifi() {
+                                     delay(10); // 10ms 
+                                     WiFi.mode(WIFI_STA); // WiFi STA 
+                                     WiFi.begin(ssid, password); // WiFi  
+                                     Serial.println("");
+                                     Serial.print("Connecting to ");
+                                     Serial.println(ssid); // WiFi   
+                                     while (WiFi.status() != WL_CONNECTED) { //   
+                                        delay(500);
+                                        Serial.print(".");
+                                     }
+                                     Serial.println("");
+                                     Serial.print("WiFi connected to ");
+                                     Serial.println(ssid); // WiFi   
+                                     Serial.print("IP address: ");
+                                     Serial.println(WiFi.localIP()); //DHCP  ESP   IP 
+
+                                  }
+
+                                                                                                                                                                                                                          46
+void loop() {
+
+  if (!client.connected()) { //     
+   reconnect(); //     
+
+  }
+  client.loop(); //      
+
+  if(Serial2.available()){ // LoRa   2     
+   rcvString = Serial2.readStringUntil('\n');
+   Serial.println("----------------------------");
+   Serial.println("[     ]");
+   Serial.println(rcvString); // 
+
+   if(rcvString.startsWith("+RCV=")) { //   "+RCV="  
+      int fstCommaPosi=rcvString.indexOf(","); //   
+      String TxAddress = rcvString.substring(rcvString.indexOf("=")+1,fstCommaPosi); //  ID 
+
+      int sndCommaPosi=rcvString.indexOf(",", fstCommaPosi+1); //  
+      String dataLength = rcvString.substring(fstCommaPosi+1,sndCommaPosi);//  
+
+      int thirdCommaPosi=rcvString.indexOf(",", sndCommaPosi+1); //   
+      String rxData = rcvString.substring(sndCommaPosi+1,thirdCommaPosi); //   
+
+      Serial.println("Rx Data (Payload) : "+rxData); //   
+      Serial.println();
+      Serial.println("[MQTT       ]");
+      publishMessage("text",rxData); //  
+      Serial.println("----------------------------\n");
+   }
+  }
+}
+
+                                                                                                                                                                                                         47
+void reconnect() {
+  while (!client.connected()) { //     
+   Serial.print("Attempting MQTT connection...");
+   Serial.println(mqtt_server);
+
+   //   ID 
+   String clientId = "ESP8266Client-"; //  Id
+   clientId += String(random(0xffff), HEX); //  Id   
+
+   if (client.connect(clientId.c_str())) { //   
+     Serial.print("connected to");
+     Serial.println(mqtt_server);
+     client.subscribe(inTopic); //   
+
+    } else {
+     Serial.print("failed, rc=");
+     Serial.print(client.state()); //       
+     Serial.println(" try again in 5 seconds");
+     delay(5000); //   5 
+   }
+  }
+}
+
+void publishMessage(String topicKind, String message) {
+   message.toCharArray(publishPayload,message.length()+1);
+   Serial.print("Publish message: ");
+   Serial.println(publishPayload);
+
+   if (topicKind == "text" ) {
+       client.publish(outTopicText, publishPayload); //  (   )
+
+   }
+}
+
+                                                                                                                                                                                           48
+   (HW/SW)
+
+         MQTT Dashboard  
+                  ·      Text widget 
+
+                   Text widget
+                  ·     
+
+        option                                     
+                                         
+Name    MQTT enable         Font size   enable
+MQTT    MQTT connection     Color       mosquitto.org
+        Subscribe to topic  Font style  nodeMCU/LoRa/Text
+Design                      Show unit   18
+        Text Value
+                                        disable
+        Unit
+
+                                                           49
+   (HW/SW)
+
+         MQTT Dashboard   (Text widget)
+
+                                   nodeMCU/LoRA/Text
+
+                                                                                                                                                                                                                          50
+

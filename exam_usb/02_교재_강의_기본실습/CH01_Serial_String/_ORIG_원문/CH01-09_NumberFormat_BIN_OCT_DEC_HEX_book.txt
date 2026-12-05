@@ -1,0 +1,30 @@
+// [원본 코드 원문] 출처: 교재 1장 실험 1-2 "바이트 값을 2진수, 8진수, 10진수 및 16진수로 표현" p.33 (PDF p041)
+// 전사 상태: 완전 (교재 인쇄본의 굽은 따옴표 “ ”는 ASCII " 로 표기)
+// 강의 PDF에는 없음 (교재 전용)
+
+unsigned char num=158; // 전역변수
+
+void setup() {
+  Serial.begin(115200); //시리얼 통신개방, 통신속도 설정
+
+  Serial.println();
+  Serial.print("BIN : ");
+  Serial.println(num, BIN); // 2진수 출력
+  Serial.print("OCT : ");
+  Serial.println(num, OCT); // 8진수 출력
+  Serial.print("DEC : ");
+  Serial.println(num, DEC); // 10진수 출력
+  Serial.print("HEX : ");
+  Serial.println(num, HEX); // 16진수 출력
+}
+
+void loop() {
+
+}
+
+// [결과 - 시리얼 모니터 캡처, 115200 baud, Both NL & CR]
+// (부팅 깨진 문자 1줄)
+// BIN : 10011110
+// OCT : 236
+// DEC : 158
+// HEX : 9E

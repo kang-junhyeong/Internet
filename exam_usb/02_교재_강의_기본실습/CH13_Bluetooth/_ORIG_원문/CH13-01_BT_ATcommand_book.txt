@@ -1,0 +1,30 @@
+// [원본 코드 원문] 출처: 교재 13장 [실험 13-1] AT 커맨드를 사용한 HC-06 블루투스(BT) 설정변경 p.377~378 (PDF p385~p386), 스케치명 ESP8266_BT_ATcommand
+// 전사 상태: 완전 (스캔본 육안 전사. 굽은 따옴표는 직선 따옴표, 〈 〉는 < > 로 표기). 강의 PDF에는 전체 코드 없음(p.45 코드 조각, p.46 동작 설명/회로만 있음)
+// 회로: 그림 13.3 — HC-06 VCC=3.3V, GND=GND, HC-06 TXD → D6(GPIO12, RxPin), HC-06 RXD ← D7(GPIO13, TxPin)
+// 시리얼 모니터: 115200 baud, 줄바꿈 "새 줄". 입력 예: AT → OK / AT+NAMEmyBT → OKsetname / AT+PIN4321 → OKsetPIN / AT+BAUD6 → OK38400
+#include <SoftwareSerial.h> //소프트웨어 시리얼 라이브러리 삽입
+
+#define RxPin 12 // D6(GPIO12) 소프트웨어 시리얼 수신 핀 설정
+#define TxPin 13 // D7(GPIO13) 소프트웨어 시리얼 송신 핀 설정
+SoftwareSerial Serial3(RxPin, TxPin); // SoftwareSerial 인스턴스 생성
+
+void setup() {
+  Serial.begin(115200); // 시리얼 모니터와 시리얼 개방, 통신속도 설정
+  Serial3.begin(9600); // 블루투스 모듈과 시리얼 개방, 통신속도는 초기값(9600)으로 설정
+}
+
+void loop() {
+  if (Serial.available()>0) { //수신버퍼에 수신 데이터가 있는지 확인 (시리얼 모니터로부터 수신)
+    String cmd = Serial.readStringUntil('\n'); //수신버퍼에서 커맨드 종료 문자까지 읽음
+    Serial.println();
+    Serial.print(cmd+" : "); // 시리얼 모니터에 AT 커맨드 출력
+    Serial3.print(cmd ); // 읽어온 AT 커맨드를 블루투스 모듈로 송신
+  }
+
+  if (Serial3.available()>0) { // 수신버퍼에 수신 데이터가 있는지 확인 (BT로부터 수신)
+    while(Serial3.available()) { // 수신버퍼에 수신 데이터가 있는 동안 동작
+      char ch = Serial3.read(); //버퍼에서 1바이트 읽어오기
+      Serial.print(ch); // 읽어온 데이터를 시리얼 모니터에 출력
+    }
+  }
+}

@@ -1,0 +1,156 @@
+===============================================================
+ SEARCH_GUIDE.txt  —  문제 키워드로 코드 찾기 (시험장용)
+===============================================================
+찾는 법
+ 1) 이 파일에서 Ctrl+F 로 문제의 핵심 단어 검색
+ 2) 더 자세히: 00_시험장_빠른참조\CODE_INDEX.md (전체 스케치 목록) 에서 Ctrl+F
+ 3) 윈도우 탐색기 검색창에 폴더명 일부 입력 (예: Touch14, Calc, DHT)
+ 4) 스케치 열면 Ctrl+F "[시험 수정 구간]" → 핀/주소/주기만 바꾸기
+
+경로 약어
+ 02 = 02_교재_강의_기본실습      (수업 원본 기반)
+ 03 = 03_실제수업_과제            (과제 해답)
+ 04 = 04_LoRa_집중대비            (LoRa A/B 쌍, A=116 게이트웨이, B=115 엔드노드)
+ 05 = 05_기타_복합응용            (LoRa 없는 결합)
+ 06 = 06_기능별_교체템플릿        (통신만 바꿔 끼우는 틀)
+ 07 = 07_모의실기시험
+
+---------------------------------------------------------------
+[LoRa]  ★ 출제 확정
+---------------------------------------------------------------
+LoRa 처음 / AT 설정 확인       04\01_기본송수신\L01_00_ATConfigCheck
+AT 명령 직접 치기              04\01_기본송수신\L01_01_ATTerminal   (교재판: 02\CH14_LoRa\CH14_02 )
+창 2개 채팅                    04\01_기본송수신\L01_02_Chat         04\02_양방향통신\L02_07_FullDuplexChat
+교재 그대로 송신/수신          02\CH14_LoRa\CH14_03 (송신 115) + CH14_04 (수신 116)
+교재 실험 14-3 (DHT, LED ON)   02\CH14_LoRa\CH14_05 (엔드노드) + CH14_06 (게이트웨이)
+                               04\05_센서측정\L05_02_DHTBook
+요청 → 응답                    04\02_양방향통신\L02_01_ReqResp
+프레임 @CMD#VAL!               04\02_양방향통신\L02_04_Frame
+프레임 !CMD@VAL#               04\02_양방향통신\L02_05_Frame2
+ACK / 재전송 / 타임아웃        04\02_양방향통신\L02_06_AckRetry
+여러 값 콤마/콜론              04\02_양방향통신\L02_03_MultiValue
+정수/실수/문자열 판별          04\02_양방향통신\L02_02_TypeDetect
+브로드캐스트 (주소 0)          04\01_기본송수신\L01_05_Broadcast
+계산기 (작년 기출 유형)        04\03_계산기\L03_02_Calc4Op (기본)  L03_08_CalcLcdBoth (양쪽 LCD)
+  덧셈만 / 최소판              04\03_계산기\L03_01_CalcAdd
+  ADD,12,34 형식               04\03_계산기\L03_03_CalcCSV
+  @CALC#12+34!                 04\03_계산기\L03_04_CalcFrame (Alt = !CALC@..#)
+  보내는 쪽 LCD / 받는 쪽 LCD   L03_06_CalcLcdA / L03_07_CalcLcdB
+  A가 계산                     L03_09_CalcOnA
+  1+2*3 우선순위               L03_10_CalcChain
+LED 원격 ON/OFF                04\04_LED_RGB_PWM\L04_01_LEDOnOff
+RGB 원격 색                    04\04_LED_RGB_PWM\L04_02_RGBColor
+RGB Up/Down 순차               04\04_LED_RGB_PWM\L04_03_RGBSequence
+PWM 밝기 원격                  04\04_LED_RGB_PWM\L04_04_PWM
+rgba / RGB 혼합 원격           04\04_LED_RGB_PWM\L04_05_RGBMix
+서보 원격                      04\04_LED_RGB_PWM\L04_06_Servo
+여러 장치 선택 제어            04\04_LED_RGB_PWM\L04_07_MultiDevice
+가변저항 → 원격 밝기/서보       04\04_LED_RGB_PWM\L04_08_PotRemote
+온도 / 습도 / 온습도 요청       04\05_센서측정\L05_01 / L05_03 / L05_04
+!GET@dhtTEMP# (과제13 형식)    04\05_센서측정\L05_05_GetFrame13
+TMP36 / 조도 / PIR / 터치 / 가변저항   04\05_센서측정\L05_06 / L05_07 / L05_08 / L05_09 / L05_10
+주기 전송 텔레메트리           04\05_센서측정\L05_11_Telemetry   04\07_인터럽트_타이머\L07_02_TickerSend
+임계값 경보                    04\05_센서측정\L05_13_Threshold / L05_14_ThresholdLocal
+센서 여러 개 한 번에           04\05_센서측정\L05_15_AllInOne
+받은 글자 LCD 표시             04\06_LCD\L06_01_LCDText
+RSSI LCD                       04\06_LCD\L06_02_LCDEchoRSSI
+과제 14 (터치카운트 LCD RGB reset)
+                               03\T14_LoRa_Touch_LCD_RGB\T14_01_A_Gateway_Poll + T14_01_B_EndNode
+                               04\06_LCD\L06_03_Touch14 (L06_04 로그, L06_05 프레임)
+                               04\08_종합제어\L08_07_Task14Int (인터럽트)
+                               07\SET10 (모의시험 재현)
+양쪽 LCD 상태판                04\06_LCD\L06_06_LCDStatusBoard
+인터럽트 발생 → 전송            04\07_인터럽트_타이머\L07_01_IntSend
+Timer1 주기 전송               04\07_인터럽트_타이머\L07_03_Timer1Send
+주기 원격 변경 PERIOD           04\07_인터럽트_타이머\L07_04_RemoteTimer
+과제10을 두 보드로             04\07_인터럽트_타이머\L07_05_IntTimerRGB   03\T10_...\T10_X3_LoRaSplit
+인터럽트 횟수 상대 LCD          04\07_인터럽트_타이머\L07_06_IntCountLCD
+NFC + LoRa                     04\08_종합제어\L08_01_NFCAuth (LoRa D3/D4)   03\T11_...\T11_03
+센서 → 상대 장치 제어           04\08_종합제어\L08_02_SensorCtrl
+명령 라우터 / 종합 / STATUS     04\08_종합제어\L08_03_CmdRouter  L08_06_FullSystem
+딥슬립 + LoRa                  04\08_종합제어\L08_04_DeepSleepTimer / L08_05_DeepSleepExtWake
+MQTT 게이트웨이 (인터넷 필요)   02\CH14_LoRa\CH14_07
+
+---------------------------------------------------------------
+[통신 — LoRa 외]
+---------------------------------------------------------------
+시리얼 명령 LED                02\CH04_DigitalOutput\CH04_03   02\CH01_Serial_String
+문자열 파싱 @TMP#25!           02\CH01_Serial_String\CH01_11
+시리얼 계산기                  02\CH01_Serial_String\_EXTRA_자체제작\CH01_X06_Calculator
+보드 간 UART 채팅              05\04_UART_BT\C4_01_UARTChat_A / _B    02\CH12_UART\_EXTRA_자체제작\CH12_X01 + CH12_X02
+UART 계산기                    05\04_UART_BT\C4_02_UARTCalc_A / _B      07\SET06
+UART 센서 요청                 05\04_UART_BT\C4_03_UARTSensor_A / _B
+프레임 파서 !CMD@VAL#          02\CH12_UART\_EXTRA_자체제작\CH12_X05 / X06
+블루투스 AT 설정 (HC-06)        02\CH13_Bluetooth\CH13_01   _EXTRA_자체제작\CH13_X01 (BAUD 찾기)
+블루투스 LED/PWM               02\CH13_Bluetooth   05\04_UART_BT\C4_04
+블루투스 온습도                05\04_UART_BT\C4_05
+과제 13 (BT 57600 프레임 LCD)   03\T13_BT_Serial_Frame_Sensor\T13_01   02\CH13_Bluetooth\_EXTRA_자체제작\CH13_X02
+여러 통신 같은 명령 처리        05\04_UART_BT\C4_07   06\TPL_05_MultiChannel
+WiFi 웹서버 (인터넷 X, SoftAP)  02\CH02_WiFi\_EXTRA_자체제작
+MQTT (참고, 시험장 불가)        02\CH03_MQTT   03\T??_A_MQTT_Original
+MQTT 계산기 (작년 기출 원형)    02\CH03_MQTT\_EXTRA_자체제작\CH03_X02 / X03   03\T00
+
+---------------------------------------------------------------
+[입출력 / 센서]
+---------------------------------------------------------------
+LED 깜빡임 / 온보드 LED         02\CH01_Serial_String\CH01_01   02\CH04_DigitalOutput
+RGB 색 순서                    02\CH04_DigitalOutput   05\01_입출력\IO02
+과제 4 (Up/Down RGB)           03\T04_MQTT_RGB_UpDown\T04_B_Serial
+터치 / 자석 / PIR              02\CH05_DigitalInput
+과제 5 (터치 RGB 1정 2역)       03\T05_MQTT_Touch_RGB\T05_B_Serial
+PIR 자동 조명                  05\01_입출력\IO03
+버튼 모드 바꾸기               05\01_입출력\IO01
+TMP36 / 가변저항 / DHT22        02\CH06_AnalogInput
+DHT22 이상값 140.7 진단         02\CH06_AnalogInput\_EXTRA_자체제작\CH06_X03   03\T13_...\T13_X_DHT22_Diagnostic
+과제 6 (DHT/TMP36 요청)         03\T06_MQTT_DHT22_Monitor\T06_B_Serial
+온도별 색                      05\01_입출력\IO04
+PWM 밝기 / 서보 / 가변저항       02\CH07_PWM_Servo   05\01_입출력\IO05 IO06 IO07
+과제 8 (rgba Color Picker)     03\T08_MQTT_ColorPicker_RGBA\T08_B_Serial   02\CH07_PWM_Servo\_EXTRA_자체제작\CH07_X05
+시리얼 종합 제어판              05\01_입출력\IO09
+
+---------------------------------------------------------------
+[인터럽트 / 타이머]
+---------------------------------------------------------------
+attachInterrupt 기본           02\CH08_HWInterrupt
+버튼 토글 디바운스             05\02_인터럽트_타이머\IT01
+인터럽트 횟수 LCD               05\02_인터럽트_타이머\IT02
+Ticker / Timer1                02\CH09_TimerInterrupt
+스톱워치                       02\CH09_TimerInterrupt   05\02_인터럽트_타이머\IT08   07\SET09
+PIR + 10초 타이머              02\CH09_TimerInterrupt (교재 9-2)   05\02_인터럽트_타이머\IT07
+과제 10 (터치 인터럽트+타이머)  03\T10_Touch_INT_Timer_RGB\T10_B_Serial   02\CH09_TimerInterrupt\_EXTRA_자체제작\CH09_X04
+길게/짧게 누름                 05\02_인터럽트_타이머\IT09
+여러 주기 동시                 05\02_인터럽트_타이머\IT06
+
+---------------------------------------------------------------
+[I2C / SPI]
+---------------------------------------------------------------
+I2C 주소 찾기 (스캐너)          02\CH10_I2C_LCD\CH10_01   _EXTRA_자체제작\CH10_X01
+LCD 기본 / 사용자 문자          02\CH10_I2C_LCD
+BH1750 조도                    02\CH10_I2C_LCD   05\03_I2C_SPI\C3_02
+LCD 온습도                     05\03_I2C_SPI\C3_01   05\02_인터럽트_타이머\IT04
+HOT/COLD, DARK/BRIGHT          05\03_I2C_SPI\C3_03
+과제 12 (문자열 행 열 LCD)      03\T12_MQTT_I2C_LCD\T12_02_Serial   02\CH10_I2C_LCD\_EXTRA_자체제작\CH10_X04
+RC522 UID / 블록 R/W           02\CH11_SPI_NFC
+등록카드 초록/빨강             05\03_I2C_SPI\C3_04   02\CH11_SPI_NFC\_EXTRA_자체제작
+카드 등록 모드 REG             05\03_I2C_SPI\C3_06
+카드별 기능                    05\03_I2C_SPI\C3_07
+과제 11 (NFC 날짜/시간)         03\T11_NFC_DateTime_Write\T11_02_NFC_DateTime_Offline
+
+---------------------------------------------------------------
+[수면]
+---------------------------------------------------------------
+깊은 수면 기본 / 외부 깨우기    02\CH15_Sleep
+과제 15 (에지 색 + 40초 수면)   03\T15_Sleep_Timer_Wakeup\T15_01
+부팅 횟수 RTC                  05\05_절전\C5_01
+측정 후 수면                   05\05_절전\C5_02 / C5_04
+깨어난 원인                    05\05_절전\C5_03
+모뎀 수면                      05\05_절전\C5_05   02\CH15_Sleep
+
+---------------------------------------------------------------
+[막혔을 때]
+---------------------------------------------------------------
+핀 / 충돌                      00_시험장_빠른참조\PIN_MAP.md
+함수 문법                      00_시험장_빠른참조\FUNCTION_REFERENCE.md
+라이브러리                     00_시험장_빠른참조\LIBRARY_CHECKLIST.md
+오류 메시지                    08_오류해결\README.md
+통신만 바꾸고 싶다              06_기능별_교체템플릿\README.md

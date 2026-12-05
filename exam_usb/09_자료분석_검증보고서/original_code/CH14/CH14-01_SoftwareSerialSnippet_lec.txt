@@ -1,0 +1,17 @@
+// [원본 코드 원문] 출처: [13주] 사물인터넷및실습_LoRa.pdf p.25 (SoftwareSerial 사용법) — 부분 코드
+// 전사 상태: 완전 (슬라이드상 '₩'는 한글 폰트의 백슬래시 표시이며 여기서는 '\'로 적음 — 이 파일에는 해당 없음)
+// [슬라이드 본문 bullet에 나온 개별 문장]
+//   라이브러리 포함        → #include <SoftwareSerial.h>
+//   객체 생성 형식         → SoftwareSerial 객체명(Rx_PIN, Tx_PIN);
+//   예                     → SoftwareSerial Serial2(12, 14);
+//   시리얼 포트 초기화     → Serial2.begin(115200);
+//   데이터 읽기 및 쓰기    → Serial2.read(); // 버퍼에서 1바이트 읽어 오기(수신)
+//                            Serial2.print(cmd); // LoRa 모듈로 쓰기(송신)
+// [슬라이드 하단 빨간 박스 코드]
+
+#include <SoftwareSerial.h> //소프트웨어 시리얼 라이브러리 삽입
+
+#define RxPin 12 // D6(GPIO12) 소프트웨어 시리얼 수신 핀 설정
+#define TxPin 14 // D5(GPIO14) 소프트웨어 시리얼 송신 핀 설정
+
+SoftwareSerial Serial2(RxPin, TxPin); // SoftwareSerial 객체 생성

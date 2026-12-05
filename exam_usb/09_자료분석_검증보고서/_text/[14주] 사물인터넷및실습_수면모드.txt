@@ -1,0 +1,749 @@
+[MQTT   NodeMCU 
+                ]
+
+                 - NodeMCU  
+
+
+                                                                                                                                2
+1. (sleep) 
+
+ ESP8266      
+ IoT          
+  , IoT   . 1        
+        1    
+  
+              
+  
+ ESP8266          (Sleep
+mode)          
+ , ESP8266      (Power Saving)  
+   .
+
+             
+
+                                  3
+2. (sleep mode) 
+
+      :  ,     
+
+                                                                                                                                                   
+
+                                              ,
+          (Modem-    (Light-  (Deep-sleep)   WiFi    
+                      sleep)
+    WiFi    sleep)                  OFF
+             OFF       OFF          OFF
+              ON        ON           ON
+    RTC       ON                    OFF
+    CPU       ON
+
+          (, ) WiFi    ,
+                                                                                                                                                         4
+   
+
+            ESP8266 WiFi 
+            ESP8266   ( , MQTT   ).
+                  
+            ESP8266  
+               
+
+                                                                                                                                                                                                            5
+3.  
+
+            .
+ESP8266 NodeMCU WiFi        
+ ,   WiFi  
+
+    WiFi                         
+          (Modem-    (Light-  (Deep-sleep)
+                      sleep)
+    RTC     sleep)     OFF          OFF
+    CPU      OFF       OFF          OFF
+              ON        ON           ON
+              ON    Pending         OFF
+              ON
+
+                                            6
+     
+
+  :   .
+
+    :
+
+//  
+void modemSleepBegin() {
+
+ WiFi.disconnect(); // WiFi AP  
+ WiFi.forceSleepBegin(); // WiFi 
+ delay(10); // WiFi   
+}
+
+   :
+
+//    
+ void modemSleepWake() {
+ WiFi.forceSleepWake(); // WiFi 
+ setup_wifi(); //WiFi 
+}
+
+                                                                                                                                                                                                              7
+4.  (Deep-sleep mode)
+
+    
+   ESP8266    RTC (Real Time Clock) 
+    .
+
+    WiFi                         
+          (Modem-    (Light-  (Deep-sleep)
+                      sleep)
+    RTC     sleep)     OFF          OFF
+    CPU      OFF       OFF          OFF
+              ON        ON           ON
+              ON    Pending         OFF
+              ON
+
+                                            8
+   
+ ESP8266         
+1)   : ESP8266     
+
+    (ESP8266  ).  .
+2)   : RST     ESP8266 
+ (ESP8266  ).  .
+
+                                                                                                                                                                                                 9
+1)   (Timer Wake Up)
+  :
+-      RST  D0(GPIO16) .
+- NodeMCU   D0(GPIO16)    WAKE  .
+- ESP8266 RST  ESP8266    HIGH  RST  LOW 
+
+       .
+
+                                                                                                                                                                                                                       10
+    :         
+ .
+
+- ESP8266     ESP.deepsleep(uS)  
+        .
+
+- ()
+     const unsigned long stime = 60000000; // 60
+     ESP.deepsleep(stime); // 60    
+
+   :
+-         D0(GPIO16)  LOW  
+- , D0(GPIO16)  RST       
+  ESP8266   .
+-            
+      setup   .
+
+                                                                                                                                                                                                          11
+2)   (External Wake Up)
+  :
+- RST         ESP8266
+
+    
+-     ESP8266  
+-     HIGH    LOW 
+
+   
+
+               LOW
+              HIGH 12
+    :
+- ESP8266    .   deepSleep ()  
+ 0 .
+
+   ESP.deepSleep(0); // 
+
+   :
+
+-     RST  LOW  LOW HIGH 
+   ,  (RISING)    .
+
+-         
+  .
+
+-           
+     setup   .
+
+                                                                                                                                                                                                          13
+5. DHT11  DHT22  
+ DHT11  DHT22     
+
+DHT11  DHT22
+
+              1 :  (3~6V)
+              2 : 
+              3 :  
+              4 : GND
+
+� DHT11  DHT22      
+�          
+    
+� DHT22            
+
+                           14
+1) DHT  
+
+ DHT   
+
+-      DHT      
+
+                                                                                                                                                                                                                15
+DHT22   
+
+                                                                                                                                                       16
+   (HW/SW)
+
+       1. 
+           ESP8266 NodeMCU  DHT22      
+
+        
+
+       2. 
+
+NodeMCU  Micro 5pin USB  
+                           DHT22
+1  1                          1
+
+                                         17
+   (HW/SW)
+
+     3. [ 1] DHT22     
+            2 DHT22         
+           
+
+         H/W 
+
+                                                                                                                                                                                                                        18
+       (HW/SW)                             void loop() {
+
+          NodeMCU                            if(millis()-lastTime >=2000) { // millis()    
+                                             2 
+#include "DHT.h" // DHT  
+                                              lastTime=millis(); //   
+const int DHTPin=12; // D6 DHT      
+                                              float h = dht.readHumidity(); //  
+// DHT                                        float t = dht.readTemperature(); //  
+#define DHTType DHT22 // DHT 22 (AM2302)
+                                              //        
+DHT dht(DHTPin, DHTType); // DHT              if (isnan(h) || isnan(t)) {
+
+unsigned long lastTime=0; // millis()           Serial.println("DHT     !");
+                                                return;
+                                              }
+void setup() {
+  pinMode(DHTPin, INPUT); // DHT              Serial.println("Humidity: "+(String)h+" %");
+  Serial.begin(115200); //                    Serial.println("Temperature: "+(String)t+" *C ");
+  dht.begin(); //DHT  
+                                             }
+}                                          }
+
+                                           19
+   (HW/SW)
+
+      NodeMCU    
+
+                                                                                                                                                                                                                        20
+MQTT   NodeMCU 
+   
+
+                                                                                                                                                                        21
+   (HW/SW)
+
+      1. 
+
+          NodeMCU  10        2
+        MQTT  . (Power Saving)  
+              MQTT  
+         
+
+                    
+             
+
+      2. MQTT 
+
+       MQTT 
+           MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+       MQTT 
+          NodeMCU     
+
+                                                                                                                                                                                                                    22
+3. MQTT 
+ MQTT    
+� NodeMCU   : NodeMCU  (Power Saving)   
+
+  10           
+nodeMCU/DHT/Temp ,    nodeMCU/DHT/Humi  
+
+�    :      nodeMCU/DHT/Temp
+
+nodeMCU/DHT/Humi          
+    
+
+                                                                                                                                                                                                                      23
+   (HW/SW)
+
+     NodeMCU  
+
+                                                              #include <ESP8266WiFi.h> // ESP8266WiFi  
+                                                              #include <PubSubClient.h> // MQTT Pub/Sub   
+                                                              #include "DHT.h" // DHT  
+
+                                                              const int DHTPin=12; // D6 DHT      
+
+                                                              const char* ssid = "**********"; //WiFi  
+                                                              const char* password = "**********"; // WiFi  
+
+                                                              const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+                                                             // ------------------------
+                                                              const char* outTopicTemp = "nodeMCU/DHT/Temp"; //   
+                                                              const char* outTopicHumi = "nodeMCU/DHT/Humi"; //   
+
+                                                              WiFiClient espClient;
+                                                              PubSubClient client(espClient); // client  
+
+                                                             #define DHTType DHT22 // DHT 22 (AM2302)
+
+                                                              DHT dht(DHTPin, DHTType); // DHT  
+
+                                                              char publishPayload[50]; //     
+                                                              unsigned long lasttime=0; // millis()     
+
+                                                                                                                                                                                                                          24
+       (HW/SW)                                      void loop() {
+
+           NodeMCU                                    if(millis()-lasttime >=10000) { // millis()      10 
+                                                    
+//  
+void modemSleepBegin() {                                  lasttime=millis(); //   
+
+  WiFi.disconnect(); // WiFi AP                           modemSleepWake(); // Modem sleep  (Normal  )
+  WiFi.forceSleepBegin(); // WiFi 
+  delay(10); // WiFi                                      if (!client.connected()) { //     
+}                                                           reconnect(); //     
+
+//                                                        }
+void modemSleepWake() {                                   client.loop(); //      
+  WiFi.forceSleepWake(); // WiFi 
+  setup_wifi(); //WiFi                                    float h = dht.readHumidity(); //  
+}                                                         float t = dht.readTemperature(); //  
+
+void setup() {                                            //        
+  pinMode(DHTPin, INPUT); // DHT                          if (isnan(h) || isnan(t)) {
+  Serial.begin(115200); //  
+  dht.begin(); //DHT                                        Serial.println("DHT     !");
+                                                            return;
+  setup_wifi(); // wifi                                   }
+  client.setServer(mqtt_server, 1883); // MQTT            Serial.println();
+                                                          Serial.println("Temperature: "+(String)t+" *C ");
+  modemSleepBegin(); // Modem sleep                       Serial.println("Humidity: "+(String)h+" %");
+}
+                                                          String tString=String(t);
+                                                          publishMessage("Temp",tString); //  
+                                                          String hString=String(h);
+                                                          publishMessage("Humi",hString); //  
+
+                                                          // Modem sleep 
+                                                          Serial.println("Modem sleep  ");
+                                                          delay(300); //  
+                                                          modemSleepBegin(); // Modem sleep 
+                                                      }
+                                                    } 25
+void setup_wifi() {
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA 
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi   
+  while (WiFi.status() != WL_CONNECTED) { //   
+     delay(500);
+     Serial.print(".");
+  }
+  Serial.println("");
+  Serial.print("WiFi connected to ");
+  Serial.println(ssid); // WiFi   
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP   IP 
+
+}
+
+void publishMessage(String HumiTemp, String message) {
+
+   message.toCharArray(publishPayload,message.length()+1);
+   Serial.print("Publish message: ");
+   Serial.println(publishPayload);
+
+   if (HumiTemp == "Humi" ) {
+       client.publish(outTopicHumi, publishPayload); //  (   )
+
+   }
+   else if (HumiTemp == "Temp" ){
+
+       client.publish(outTopicTemp, publishPayload); //  (   )
+   }
+}
+
+                                                                                                                                                                      26
+   (HW/SW)
+
+                                                void reconnect() {
+
+                                                  while (!client.connected()) { //     
+                                                    Serial.print("Attempting MQTT connection...");
+                                                    Serial.println(mqtt_server);
+
+                                                    //   ID 
+                                                    String clientId = "ESP8266Client-"; //  Id
+                                                    clientId += String(random(0xffff), HEX); //  Id   
+
+                                                    if (client.connect(clientId.c_str())) { //   
+
+                                                      Serial.print("connected to");
+                                                      Serial.println(mqtt_server);
+
+                                                    } else {
+                                                      Serial.print("failed, rc=");
+                                                      Serial.print(client.state()); //       
+                                                      Serial.println(" try again in 5 seconds");
+                                                      delay(5000); //   5 
+
+                                                    }
+                                                  }
+                                                }
+
+                                                                                                                                                                                                                          27
+   (HW/SW)
+
+       MQTT Dashboard  
+             �        Gauge widget 2 
+               .
+
+                                                                                                                                                                                                                          28
+   (HW/SW)
+
+       MQTT Dashboard  
+
+ Gauge widget
+�     
+
+           option                                                                   Option                            
+                                                                                                        
+Name       MQTT enable                     0                 Name       MQTT enable                     0
+Min Value  MQTT connection                 50                Min Value  MQTT connection                 100
+Max Value  Subscribe to topic              1                 Max Value  Subscribe to topic              1
+Min Step   Gauge                           enable            Min Step                                   enable
+MQTT                                       mosquitto.org                                                mosquitto.org
+           Text Value                      nodeMCU/DHT/Temp  MQTT                                       nodeMCU/DHT/Humi
+Design                                     Half top                                                     Half top
+           Unit                Type        < >                          Gauge               Type        < >
+                               Fill color  15                                               Fill color  15
+                               Width       14                Design                         Width       14
+                               Font size                                                    Font size
+                               Color       enable                       Text Value          Color       enable
+                               Font style                                                   Font style  %
+                               Show unit                                Unit                Show unit
+                               Unit                                                         Unit
+
+                                                                                                                          29
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget) :   
+
+                                                                                                                                                                                                                          30
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget) :   
+
+                                                                                                                                                                                                                          31
+NodeMCU  
+  
+
+                                                                                                                                                              32
+   (HW/SW)
+
+       1. 
+           ESP8266 NodeMCU  (Power Saving)   
+
+          DHT22       
+
+       2. 
+
+NodeMCU  Micro 5pin USB            
+                           DHT22  IM120710023
+1  1                          1
+                                        1
+
+                                               33
+   (HW/SW)
+
+     3. [ 1]   
+            2 DHT22         
+           
+            5   30   
+
+         H/W 
+           -      RST  D0(GPIO16) .
+
+                                                                                                                                                                                                                        34
+   (HW/SW)                                   void loop() {
+
+     NodeMCU                                   if(millis()-lastTime >=2000) { // millis()    
+                                               2 
+ #include "DHT.h" // DHT  
+ const int DHTPin=12; // D6 DHT                 lastTime=millis(); //   
+                                                readingNum++; //   1
+                                                Serial.println("\nNumber of Reading : "+String(readingNum));
+
+// DHT                                             float h = dht.readHumidity(); //  
+//#define DHTType DHT11 // DHT 11                  float t = dht.readTemperature(); //  
+
+#define DHTType DHT22 // DHT 22 (AM2302)
+
+                                                   //        
+
+DHT dht(DHTPin, DHTType); // DHT                   if (isnan(h) || isnan(t)) {
+                                                    Serial.println("DHT     !");
+
+unsigned long lastTime=0; // millis()               return;
+                                                   }
+
+const unsigned long sTime = 30000000; // 30        Serial.println("Humidity: "+(String)h+" %");
+int readingNum=0; //                               Serial.println("Temperature: "+(String)t+" *C ");
+
+void setup() {                                     if(readingNum == 5) {
+  pinMode(DHTPin, INPUT); // DHT                    Serial.println();
+  Serial.begin(115200); //                          Serial.println("30    .");
+  dht.begin(); //DHT                                Serial.println();
+                                                    ESP.deepSleep(sTime); // 30   
+}
+
+                                                   }
+
+                                                }
+
+                                             }
+
+                                                                                                      35
+   (HW/SW)
+
+     NodeMCU    
+
+                                                                                                                                                                                                                            36
+   (HW/SW)
+
+     4. [ 2]  
+               
+               
+                   
+                      
+              
+
+       H/W 
+
+                                                                                                                                                                                                                           37
+   (HW/SW)                                 void loop() {
+
+ NodeMCU                                     //   
+                                             float h = dht.readHumidity(); //  
+ #include "DHT.h" // DHT                     float t = dht.readTemperature(); //  
+
+ const int DHTPin=12; // D6 DHT              //        
+                                             if (isnan(h) || isnan(t)) {
+ // DHT  
+ //#define DHTType DHT11 // DHT 11            Serial.println("DHT     !");
+ #define DHTType DHT22 // DHT 22 (AM2302)     return;
+                                             }
+ DHT dht(DHTPin, DHTType); // DHT  
+                                             Serial.println("--------------------");
+ void setup() {                              Serial.println("Humidity: "+(String)h+" %");
+   pinMode(DHTPin, INPUT); // DHT            Serial.println("Temperature: "+(String)t+" *C ");
+   Serial.begin(115200); //                  Serial.println();
+   dht.begin(); //DHT  
+                                            Serial.println("RST  LOW     .");
+ }                                           ESP.deepSleep(0); //   
+                                           }
+
+                                           38
+   (HW/SW)
+
+        NodeMCU    
+
+                                                                                                                                                                                                                          39
+MQTT   NodeMCU 
+   
+
+                                                                                                                                                                      40
+   (HW/SW)
+
+      1. 
+
+          NodeMCU  (Power Saving)   
+        30        
+        2  MQTT      
+
+                    
+             
+
+          [ 1] H/W  
+
+      2. MQTT 
+
+       MQTT 
+           MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+       MQTT 
+          NodeMCU     
+
+                                                                                                                                                                                                                    41
+3. MQTT 
+ MQTT    
+� NodeMCU   : NodeMCU  (Power Saving)  
+    30       
+   nodeMCU/DHT/Temp ,    
+nodeMCU/DHT/Humi  
+�    :      
+nodeMCU/DHT/Temp nodeMCU/DHT/Humi    
+          
+
+                                                                                                                                                                                                                      42
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU    #include "DHT.h" // DHT  
+
+                const int DHTPin=12; // D6 DHT      
+
+                const char* ssid = "**********"; //WiFi  
+                const char* password = "**********"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+                // ------------------------
+                const char* outTopicTemp = "nodeMCU/DHT/Temp"; //   
+                const char* outTopicHumi = "nodeMCU/DHT/Humi"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                #define DHTType DHT22 // DHT 22 (AM2302)
+
+                DHT dht(DHTPin, DHTType); // DHT  
+
+                const unsigned long sTime = 30000000; // 30
+                char publishPayload[50]; //     
+
+                void setup() {
+                  pinMode(DHTPin, INPUT); // DHT   
+                  Serial.begin(115200); //  
+                  dht.begin(); //DHT  
+
+                  setup_wifi(); // wifi  
+                  client.setServer(mqtt_server, 1883); // MQTT    
+                } 43
+   (HW/SW)      void loop() {
+                  if (!client.connected()) { //     
+     NodeMCU       reconnect(); //     
+                  }
+                  client.loop(); //      
+
+                  float h = dht.readHumidity(); //  
+                  float t = dht.readTemperature(); //  
+
+                  //        
+                  if (isnan(h) || isnan(t)) {
+
+                   Serial.println("DHT     !");
+                   return;
+                  }
+
+                  Serial.println();
+                  Serial.println("Temperature: "+(String)t+" *C ");
+                  Serial.println("Humidity: "+(String)h+" %");
+
+                  String tString=String(t);
+                  publishMessage("Temp",tString); //  
+                  String hString=String(h);
+                  publishMessage("Humi",hString); //  
+
+                  Serial.println();
+                  Serial.println("30    .");
+                  delay(300); //   !!!!
+                  ESP.deepSleep(sTime); // 30   
+
+                }
+
+                                                                     44
+void setup_wifi() {
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA 
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi   
+  while (WiFi.status() != WL_CONNECTED) { //   
+     delay(500);
+     Serial.print(".");
+  }
+  Serial.println("");
+  Serial.print("WiFi connected to ");
+  Serial.println(ssid); // WiFi   
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP   IP 
+
+}
+
+void publishMessage(String HumiTemp, String message) {
+
+   message.toCharArray(publishPayload,message.length()+1);
+   Serial.print("Publish message: ");
+   Serial.println(publishPayload);
+
+   if (HumiTemp == "Humi" ) {
+       client.publish(outTopicHumi, publishPayload); //  (   )
+
+   }
+   else if (HumiTemp == "Temp" ){
+
+       client.publish(outTopicTemp, publishPayload); //  (   )
+   }
+}
+
+                                                                                                                                                                      45
+   (HW/SW)
+
+                                                void reconnect() {
+
+                                                  while (!client.connected()) { //     
+                                                    Serial.print("Attempting MQTT connection...");
+                                                    Serial.println(mqtt_server);
+
+                                                    //   ID 
+                                                    String clientId = "ESP8266Client-"; //  Id
+                                                    clientId += String(random(0xffff), HEX); //  Id   
+
+                                                    if (client.connect(clientId.c_str())) { //   
+
+                                                      Serial.print("connected to");
+                                                      Serial.println(mqtt_server);
+
+                                                    } else {
+                                                      Serial.print("failed, rc=");
+                                                      Serial.print(client.state()); //       
+                                                      Serial.println(" try again in 5 seconds");
+                                                      delay(5000); //   5 
+
+                                                    }
+                                                  }
+                                                }
+
+                                                                                                                                                                                                                          46
+   (HW/SW)
+
+       MQTT Dashboard  
+             �    Dashboard  
+
+                                                                                                                                                                                                                          47
+

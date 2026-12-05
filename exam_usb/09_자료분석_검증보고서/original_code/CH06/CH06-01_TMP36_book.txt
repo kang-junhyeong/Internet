@@ -1,0 +1,18 @@
+// [원본 코드 원문] 출처: 교재 6장 실험 6-1 "TMP36 온도센서 온도 값 출력", 스케치명 ESP8266_TMP36, 교재 p.176 (PDF p184)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 인쇄체의 둥근 따옴표 “ ” 는 ASCII " 로 정규화함. 공백은 인쇄본 기준 대략 유지)
+// 강의 PDF(CH06-01_TMP36_lec.txt)와 비교: 로직 동일, 차이는 "getTempC= ", "tempC= " 처럼 '=' 앞 공백 유무뿐
+
+const int tmp36TempPin = 0; // 온도센서와 연결된 핀 번호 변수 정의
+
+void setup() {
+  Serial.begin(115200); //통신속도 설정
+}
+
+void loop() {
+  int getTempC= analogRead(tmp36TempPin); //아날로그 입력핀에서 AD값 읽음
+  float voltage = getTempC*3.3/1023.0; // V 단위로 전압값 환산
+  float tempC= voltage *100 - 50; // 온도로 환산
+
+  Serial.println(" Temperature : "+String(tempC)+" C"); //온도 출력
+  delay(2000);
+}

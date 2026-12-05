@@ -1,0 +1,61 @@
+// [원본 코드 원문] 출처: 교재 9장 실험 9-6 p.249~251 (PDF p257~p259), 스케치명 ESP8266_StopWatch_HWTimer_10msTimer
+//   (인쇄 글꼴상 "1"이 "I"처럼 보여 "I0msTimer"로도 읽힘 — 10ms로 판단)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 텍스트 대조본 없음). 강의 PDF에는 없음(교재 전용)
+// 표기 메모: 인쇄본의 굽은 따옴표(“ ” ‘ ’)는 직선 따옴표(" ')로 옮김. 예: readStringUntil(‘\n’) → ('\n')
+// 회로: 없음(NodeMCU + USB만). 시리얼 모니터: 줄바꿈 "새줄", 115200
+
+unsigned long inputMinute=0; // 입력 분값을 저장하는 변수
+
+volatile unsigned long countMS=0; // 10ms(0.01초)마다 증가
+volatile boolean timerFlag=false;
+
+void IRAM_ATTR timerISR() {
+  countMS++;  // 10ms마다 증가
+  timerFlag=true;
+}
+
+void setup() {
+   Serial.begin(115200);// 통신속도 설정
+
+   timer1_attachInterrupt(timerISR); // 타이머 ISR
+   timer1_enable(TIM_DIV16, TIM_EDGE, TIM_LOOP); // 16분주, 타이머 반복
+   timer1_write(50000); //10ms 설정(5MHz 클럭을 50000개 카운트)
+   timer1_disable(); // 타이머 정지
+}
+
+void loop(){
+  if(Serial.available()) { //수신 버퍼에 수신 데이터가 있는지 확인
+    String StringPayload = Serial.readStringUntil('\n'); // 수신버퍼에서 커맨드 종료
+                                                        // 문자까지 읽어 종료문자 앞까지 반환
+    Serial.println(" 수신 문자열 :"+StringPayload); // 수신 문자열 출력
+    inputMinute = StringPayload.toInt(); // 입력 분 값
+    timer1_enable(TIM_DIV16, TIM_EDGE, TIM_LOOP); // 16분주, 타이머 반복
+    countMS=0;
+  }
+
+  if(timerFlag) {
+    unsigned long milliSeconds=countMS%100;
+    unsigned long secondsTmp=countMS/100;
+    unsigned long seconds=secondsTmp%60;
+    unsigned long minutes=secondsTmp/60;
+
+    Serial.print(countMS);
+    Serial.print("==> ");
+
+    if(minutes<10) Serial.print("0");
+    Serial.print(minutes);
+    Serial.print(":");
+
+    if(seconds<10) Serial.print("0");
+    Serial.print(seconds);
+    Serial.print(".");
+
+    if(milliSeconds<10) Serial.print("0");
+    Serial.println(milliSeconds);
+
+    if(minutes == inputMinute) {
+      timer1_disable(); // 타이머 정지
+    }
+    timerFlag=false;
+  }
+}

@@ -1,0 +1,19 @@
+// [원본 코드 원문] 출처: 교재 6장 실험 6-4 "가변저항을 연결하고 10비트 ADC한 값과 전압 값을 시리얼 모니터에 출력", 스케치명 ESP8266_VarR, 교재 p.180 (PDF p188)
+// 전사 상태: 완전 (스캔 이미지 판독. 둥근 따옴표 “ ” 는 ASCII " 로, 인쇄체 〉 는 > 로 정규화함)
+// 강의 PDF(CH06-02_VarR_lec.txt)와 차이: 교재는 getVarR, voltage_mV 를 loop() 안 지역변수(int)로 선언, 주석 "1초 지연"
+
+const int varRPin= 0; // 가변저항과 연결된 핀 번호 변수 정의
+
+void setup() {
+  Serial.begin(115200); //통신속도 설정
+}
+
+void loop() {
+  int getVarR= analogRead(varRPin); //아날로그 입력핀에서 AD값 읽음
+  int voltage_mV= getVarR*3300/1023; // mV 단위로 전압값 환산
+
+  Serial.print("ADC 값 : "+(String)getVarR+" ===> ");
+  Serial.println("input voltage : "+(String)voltage_mV+" mV");
+
+  delay(1000); // 1초 지연
+}

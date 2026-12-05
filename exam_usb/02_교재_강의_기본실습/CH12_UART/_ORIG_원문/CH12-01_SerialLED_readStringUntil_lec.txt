@@ -1,0 +1,28 @@
+// [원본 코드 원문] 출처: [12주] 사물인터넷및실습_시리얼통신_BT.pdf p.21 ([실습 1] 시리얼 모니터를 이용하여 LED 제어, 폴링 + readStringUntil)
+// 전사 상태: 완전 (_text/[12주]...txt 와 기호 대조 완료. 원문 '₩n' 은 한글 글꼴의 백슬래시 → '\n' 으로 표기)
+String StringPayload=""; // 시리얼 모니터로 부터 받은 문자열을 저장하는 변수
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT); // 온보드 LED 출력설정
+  digitalWrite(LED_BUILTIN, HIGH); // LED 끄기
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void LEDCtrl() {
+  if (StringPayload.indexOf("LED ON")>-1) { // 문자열 내에 LED ON이 있다면
+    digitalWrite(LED_BUILTIN, LOW); // LED 켜기
+  }
+  else if (StringPayload.indexOf("LED OFF")>-1) { // 문자열 내에 LED OFF가 있다면
+    digitalWrite(LED_BUILTIN, HIGH); // LED 끄기
+  }
+}
+
+void loop() {
+  if(Serial.available()) { //수신 버퍼에 수신 데이터가 있는지 확인
+    StringPayload = Serial.readStringUntil('\n'); // 수신버퍼에서 '\n' 까지 문자열을 읽어 '\n' 문자전 까지 문자열 변수에 저장
+
+    Serial.println(" 입력 명령 :"+StringPayload);
+    LEDCtrl();
+    StringPayload=""; // 문자열 초기화
+  }
+}

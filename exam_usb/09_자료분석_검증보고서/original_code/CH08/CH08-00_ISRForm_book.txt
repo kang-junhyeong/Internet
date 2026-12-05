@@ -1,0 +1,22 @@
+// [원본 코드 원문] 출처: 교재 8장 8.2 하드웨어 인터럽트 처리 함수들 p.216~217 (PDF p224~p225)
+// 전사 상태: 완전 (문법 템플릿, 단독 실행 코드 아님)
+// 참고: 강의 PDF p.10은 "ICACHE_RAM_ATTR void ISR 이름 () {" 형태 → CH08-00_ISRForm_lec.txt
+
+// --- p.216 attachInterrupt() 표 제목(원문 그대로, 소문자 i) ---
+void attachinterrupt(digitalPinToInterrupt(pin), ISR, mode)
+
+// --- p.217 호출되는 ISR 형태 ---
+void IRAM_ATTR ISR이름 () {
+
+    [인터럽트 처리 프로그램]
+
+}
+
+// --- p.217 detachInterrupt() 표 제목(원문 그대로, 소문자 i) ---
+void detachinterrupt(digitalPinToInterrupt(pin))
+
+// --- p.217 interrupts() 표 ---
+void interrupts()
+
+// --- p.217 noInterrupts() 표 ---
+void noInterrupts()

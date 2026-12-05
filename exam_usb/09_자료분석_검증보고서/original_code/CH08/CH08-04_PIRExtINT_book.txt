@@ -1,0 +1,22 @@
+// [원본 코드 원문] 출처: 교재 8장 8.3 [실험 8-2] NodeMCU 디바이스 프로그램 ESP8266_PIR_ExtINT p.220 (PDF p228), 회로 [그림 8.6] p.218
+// 전사 상태: 완전
+// 강의 p.17과 차이: ISR 속성이 "void IRAM_ATTR" (강의는 "ICACHE_RAM_ATTR void"), "motionSensorPin= 2;" 공백
+
+const int motionSensorPin= 2; // D4 PIR 센서가 연결된 핀 번호 정의
+
+// 하드웨어 ISR (움직임 감지)
+void IRAM_ATTR detectsMovement() {
+  Serial.println(" 움직임 감지!!!");
+}
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+
+  // 하드웨어 ISR (RISING 모드)
+  attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, RISING);
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+}

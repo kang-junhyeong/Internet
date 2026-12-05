@@ -1,0 +1,24 @@
+#include <SoftwareSerial.h>   // 소프트웨어 시리얼 (코어 내장)
+SoftwareSerial Serial2(RxPin, TxPin);       // 보드 간 UART용
+
+// 통신 초기화: 보드 간 UART
+void initComm() {
+  Serial2.begin(UART_BAUD);
+  pinUse(RxPin, "UART RX");
+  pinUse(TxPin, "UART TX");
+  Serial.println("통신: UART(SoftwareSerial) " + String(UART_BAUD) + "bps");
+}
+
+// 한 줄 송신: 상대 보드로 (줄 끝 \r\n)
+void commSend(String msg) {
+  Serial2.println(msg);
+  Serial.println("[송신] " + msg);
+}
+
+// 한 줄 수신: 상대 보드에서 '\n'까지 읽어 반환, 없으면 ""
+String commReceive() {
+  if (!Serial2.available()) return "";
+  String line = Serial2.readStringUntil('\n');
+  line.trim();                              // '\r' 제거
+  return line;
+}

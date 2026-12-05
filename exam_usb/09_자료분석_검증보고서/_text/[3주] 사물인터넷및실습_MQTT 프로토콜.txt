@@ -1,0 +1,1016 @@
+[MQTT   
+   MQTT  ]
+  MQTT
+                      mqtt.org
+
+                                                                                                                                                                2
+1. MQTT 
+  MQTT(Message Queueing Telemetry Transport)  IBM 1999
+
+ , 2016  
+   MQTT TCP/IP    -(Publish-Subscribe)
+
+    (M2M: Machine to Machine) 
+ (IoT: Internet of Things)     
+ 
+
+             
+      
+
+   Facebook Messenger MQTT 
+
+                                                                                                                                                                                                     3
+2. MQTT  
+
+    :     (follow)
+ ,     (tweet)  
+   .      
+ (follow)     .
+
+  MQTT       .  
+  (follow)   (subscribe)   (tweet)  
+(publish)   . , MQTT   
+   ,    
+       .    
+       .
+
+                                                                                                                                                                                                     4
+2. MQTT                 (Follow)     
+    :                    (Tweet)
+
+                      
+
+  MQTT  :
+
+(Client)                (Subscribe)  (Client)
+                         (Publish)
+                                                                                                  5
+           (Follow)    
+            (Tweet)
+
+          (a)  
+
+(Client)  (Subscribe)  (Client)
+           (Publish)
+
+          (b) MQTT 
+
+                                 6
+3. MQTT   
+
+ (client)
+
+- MQTT   
+-  (publish,  ),  (subscribe,  )    
+- ,       
+
+ (Broker)
+
+-    ()
+- MQTT   ()      
+
+  ()   
+-  MQTT     ActiveMQ, Apollo, IBM Message Sight,
+
+  JoramMQ, Mosquitto, RabbitMQ, Solace Message Routers   .
+-  Mosquitto  . Mosquitto MQTT     
+
+  MQTT  .
+
+                                                                                                                                                                                                                  7
+ (topic) (payload)
+
+- MQTT     .
+-  (Topic) (payload)  .
+- (topic)  ( )    .
+-  (/)   
+- ()   1      26     
+
+      : myhome/firstFloor/livingRoom/temperature
+     : 26
+
+  (publish)
+-  MQTT  (+)  
+
+-    
+
+  (publisher)
+
+- MQTT    
+
+  (subscribe)
+-       
+
+-    
+
+  (subscriber)
+
+-                                                 8
+   MQTT  
+ MQTT 
+
+-  MQTT () "test.mosquitto.org" 
+- Mosquitto () MQTT     1883 
+
+   . (  8883  )
+- () "mqtt-dashboard.com", "iot.eclipse.org"     MQTT
+
+     .
+
+ MQTT 
+
+- ESP8266 NodeMCU     MQTT 
+
+
+                                                                                                                                                                                                       9
+4. MQTT 
+
+ (Subscriber) 
+ (Topic)  
+  
+ (Publisher)  
+(topic)   
+ (broker) 
+ 
+ MQTT   
+     
+   
+
+                                                                                                                                                                                                                            10
+ QoS (Quality of Service)
+
+           
+
+ 3 QoS 
+-  0 (At most once) :   (Fire and Forget), 
+ .   .
+-  1 (At least once) :      
+ ,    .
+-  2 (Exactly once) :       
+(4  )  .  
+
+          
+ 
+
+                                                                                                                                                                                                          11
+· MQTT Control Packet 
+
+                        Flags   Fixed Header (Control field + Length)
+                               Variable Header
+                                Payload
+
+                               Client to Server
+                               Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+
+                                                                                                                          12
+· MQTT Control Packet 
+
+                        Flags   Fixed Header (Control field + Length)
+                               Variable Header
+                                Payload
+
+                               Client to Server
+                               Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server or Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+                               Server to Client
+                               Client to Server
+
+                                                                                                                          13
+· CONNECT Control Packet
+
+                                                                ClientID
+
+Fixed Header              Variable Header                       Payload
+
+                                           0x04 : version3.1.1           Will  
+                                           0x05 : version5                
+                                                                           
+                                                                          
+                                                                          
+                                                                          
+
+- Keep Alive :      ( )                    -      ,  
+-       PINGREQ                                 (1)   (0) 
+- PINGREQ      ,  
+Will                                       - 1:   (     )  
+                                           - 0:    (     )
+
+                                                                                                                                           14
+· CONNECT Control Packet
+
+Fixed Header              Variable Header            ClientID
+                                           Payload
+
+- Keep Alive :      ( )                    -      ,  
+-       PINGREQ                                 (1)   (0) 
+- PINGREQ      ,  
+Will                                       - 1:   (     )  
+                                           - 0:    (     )
+
+                                                                                                                                           15
+· CONNACK Control Packet                                                                                                                  2 : Flags, Return code
+                                                                                                                                          NO Payload
+                                        0 0 1 0 0 00 0
+                                                                                                                                                                                         16
+                                                                                                                                   Flags
+
+                                                                                                                        <Return code >
+
+  SP(Session Present)  :       
+  SP = 1:      . ,  
+          .
+  SP = 0:        . ,
+        .
+    MQTT     
+   .          
+   .
+· SUBSCRIBE Control Packet
+
+                                         1 0 0 0 0 01 0
+
+                                                                                                                                     Flags
+
+                                                                                                                                            2 : Packet Id
+                                                                                                                                            Topic Name, Qos
+
+                                                                                                                                                             17
+· SUBACK Control Packet
+
+                                      1 0 0 1 0 00 0
+
+                                                                                                                                 Flags
+
+                                                                                                                                        2 : Packet Id
+                                                                                                                                        1 : Return code
+
+                                                                                                                                        Allowed return codes:
+                                                                                                                                        0x00 - Success - Maximum QoS 0
+                                                                                                                                        0x01 - Success - Maximum QoS 1
+                                                                                                                                        0x02 - Success - Maximum QoS 2
+                                                                                                                                        0x80 - Failure
+
+                                                                                                                                                                                          18
+· PUBLISH Control Packet
+
+                               0 011
+
+                                                                                                                                              Topic Name, Packet Id
+
+                                                                                                                                               Payload(Application message)
+
+                                 · DUP (Duplicate delivery, Bit 3) Flag
+                                   -       
+                                   - 0:   
+                                   - 1:    ()
+
+                                 · QoS (Quality of Service level, Bits 2-1) Flag
+                                   - 00: QoS 0 (   , At most once delivery)
+                                   - 01: QoS 1 (   , At least once delivery)
+                                   - 10: QoS 2 (   , Exactly once delivery)
+                                   - 11:   ( )
+
+                                 · RETAIN (Retain flag, Bit 0) Flag
+                                   -        .
+                                   - 0:   
+                                   - 1:   (      )
+
+                                                                                                                                                                                                                                   19
+· PUBACK Control Packet
+
+                                      0 1 0 0 0 00 0
+
+                                                                                                                                 Flags
+
+                                                                                                                                        2 : Packet Id
+                                                                                                                                         NO Payload
+
+                                                                                                                                        Allowed return codes:
+                                                                                                                                        0x00 - Success - Maximum QoS 0
+                                                                                                                                        0x01 - Success - Maximum QoS 1
+                                                                                                                                        0x02 - Success - Maximum QoS 2
+                                                                                                                                        0x80 - Failure
+
+                                                                                                                                                                                          20
+· PUBREC Control Packet
+
+                                      0 1 0 1 0 00 0
+
+                                                                                                                                 Flags
+
+                                                                                                                                        2 : Packet Id
+                                                                                                                                         NO Payload
+
+                                                                                                                                        Allowed return codes:
+                                                                                                                                        0x00 - Success - Maximum QoS 0
+                                                                                                                                        0x01 - Success - Maximum QoS 1
+                                                                                                                                        0x02 - Success - Maximum QoS 2
+                                                                                                                                        0x80 - Failure
+
+                                                                                                                                                                                          21
+· PUBREL Control Packet
+
+                                      0 1 1 0 0 01 0
+
+                                                                                                                                 Flags
+
+                                                                                                                                        2 : Packet Id
+                                                                                                                                         NO Payload
+
+                                                                                                                                        Allowed return codes:
+                                                                                                                                        0x00 - Success - Maximum QoS 0
+                                                                                                                                        0x01 - Success - Maximum QoS 1
+                                                                                                                                        0x02 - Success - Maximum QoS 2
+                                                                                                                                        0x80 - Failure
+
+                                                                                                                                                                                          22
+· PUBCOMP Control Packet
+
+                                        0 1 1 1 0 00 0
+
+                                                                                                                                   Flags
+
+                                                                                                                                          2 : Packet Id
+                                                                                                                                           NO Payload
+
+                                                                                                                                          Allowed return codes:
+                                                                                                                                          0x00 - Success - Maximum QoS 0
+                                                                                                                                          0x01 - Success - Maximum QoS 1
+                                                                                                                                          0x02 - Success - Maximum QoS 2
+                                                                                                                                          0x80 - Failure
+
+                                                                                                                                                                                            23
+ QoS (Quality of Service)
+
+     QoS 0
+
+     QoS 1
+
+      QoS 2
+
+                                                                                                                                                                                                                           24
+QoS 0         Client A                           Broker  Client B
+
+                        CONNECT (ID=clientA)                     CONNECT (ID=clientB)
+                          CONNACK (code=0)                        CONNACK (code=0)
+
+                         PUBLISH (Topic="Temp",          SUBSCRIBE (Topic="Temp", QoS=0)
+                         QoS=0, Payload="25.3C)                       SUBACK (code=0)
+
+                                                                 PUBLISH (Topic="Temp",
+                                                                 QoS=0, Payload="25.3C)
+
+                                                                                          25
+              Client A                           Broker  Client B
+
+QoS 1
+
+- PUBACK                CONNECT (ID=clientA)                    CONNECT (ID=clientB)
+                          CONNACK (code=0)                        CONNACK (code=0)
+-    
+                         PUBLISH (Topic="Temp",          SUBSCRIBE (Topic="Temp", QoS=1)
+                          QoS=1, PacketId=1234,                      SUBACK (code=1)
+
+                               Payload="25.3C)                  PUBLISH (Topic="Temp",
+                        PUBACK (PacketId=1234)                   QoS=1, PacketId=1234,
+
+                                                                      Payload="25.3C)
+                                                                  PUBACK (PacketId=1234)
+
+                                                                                          26
+                Client A                                     Broker                           Client B
+
+         QoS 2                      CONNECT (ID=clientA)                      CONNECT (ID=clientB)
+                                      CONNACK (code=0)                        CONNACK (code=0)
+- 4   
+                                     PUBLISH (Topic="Temp",          SUBSCRIBE (Topic="Temp", QoS=2)
+                                      QoS=2, PacketId=1234,                      SUBACK (code=2)
+
+                                           Payload="25.3C)            PUBLISH (Topic="Temp",
+                                     PUBREC (PacketId=1234)            QoS=2, PacketId=1234,
+                                     PUBREL (PacketId=1234)
+                                    PUBCOMP (PacketId=1234)                 Payload="25.3C)
+                                                                      PUBREC (PacketId=1234)
+
+                                                                      PUBREL (PacketId=1234)
+
+                                                                     PUBCOMP (PacketId=1234)
+
+                                                                                                        27
+5. PubSubClient 
+ PubSubClient  
+- NodeMCU MQTT   , NodeMCU MQTT   
+ PubSubClient  . (    
+MQTT  )
+-      PubSubClient  "PubSubClient
+by Nick O'Leary"       
+
+                                                                                                                                                                                                                28
+ PubSubClient.h
+-   MQTT    /  
+
+   . , ESP8266 NodeMCU  MQTT   
+   
+
+ PubSubClient.h   
+
+PubSubClient (client)
+
+  MQTT   
+
+  client                           
+
+      .
+
+() WiFiClient espClient; // WiFi    TCP    
+
+PubSubClient client(espClient);
+
+                                             29
+boolean client.connect (clientID, [username, password], [willTopic, willQoS, willRetain, willMessage], [cleanSession])
+
+     
+
+   clientID                     ID
+
+   username                  . NULL       .
+
+   password                 . NULL   .
+
+   boolean                 false -  
+                           true -  
+
+void client.disconnect ()
+
+     
+
+   void
+
+   void
+
+                                                                                                                        30
+boolean client.publish (topic, payload, [length], [retained])
+
+       
+
+   topic                                     
+
+   payload                                   
+   length                                    
+
+   retained                                  (true : , false:)
+
+   boolean                                  false -  
+                                            true -  
+
+boolean client.subscribe (topic, [qos])
+
+            
+
+          topic                           
+
+          boolean                        false -   
+                                         true -   
+
+                                                                31
+boolean client.loop ()
+
+         
+
+   void
+
+   boolean                   false -      
+                             true -    
+
+boolean client.connected ()
+
+       
+
+   void
+
+   boolean                   false -    
+                             true -   
+
+                                            32
+int client.state ()
+
+                     .         
+
+
+                      .
+
+ void
+
+-4                   MQTT_CONNECTION_TIMEOUT
+
+-3                   MQTT_CONNECTION_LOST
+
+-2                   MQTT_CONNECT_FAILED
+
+-1                   MQTT_DISCONNECTED
+
+                  0  MQTT_CONNECTED
+                     MQTT_CONNECT_BAD_PROTOCOL
+
+                  1
+
+2                    MQTT_CONNECT_BAD_CLIENT_ID
+
+3                    MQTT_CONNECT_UNAVAILABLE
+
+4                    MQTT_CONNECT_BAD_CREDENTIALS
+
+5                    MQTT_CONNECT_UNAUTHORIZED
+
+                                                   33
+PubSubClient* client.setCallback (callback)
+
+            
+
+   callback               
+                      
+
+   PubSubClient*   ,   
+
+    
+
+          .
+
+void callback(const char[] topic, byte* payload, unsigned int length)
+- topic : const char[] -  
+- payload : byte[] -  
+- length : unsigned int -   
+
+                                                                       34
+MQTT   
+ NodeMCU   
+
+                                                                                                                                                                 35
+   (HW/SW)
+
+         1. 
+
+            MQTT   ESP8266 NodeMCU  
+           MQTT      
+
+         2. MQTT 
+
+          MQTT 
+             MQTT  "test.mosquito.org"  ( "mqtt-
+
+         dashboard.com")
+
+          MQTT 
+            NodeMCU   MQTT    
+            MQTT dashboard App  (  Play  "mqtt
+
+         dashboard"   )      
+
+                                                                                                                                                                                                                    36
+1. MQTT dashboard App 
+ Play  "mqtt dashboard"   
+
+                                                                                                                                                                                                              37
+2.  widget 
+
+                                                                                                                                                                                                                    38
+   (HW/SW)
+
+  3. MQTT 
+   MQTT    
+
+   · NodeMCU    ()  NodeMCU  () .
+   · NodeMCU   : NodeMCU    2   nodeMCU/Text  
+  hello world # MQTT    2 1 
+   ·    :      nodeMCU/Text   
+     
+
+                                                                                                                                                                                                                    39
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU  
+                const char* ssid = "**********"; //WiFi  
+                const char* password = "**********"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* outTopicText = "nodeMCU/Text"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                unsigned long lastTime = 0; // millis()      
+                char publishPayload[50]; //      (char)
+                int value = 0; // 2     
+
+                void setup() {
+                  Serial.begin(115200); //  
+                  setup_wifi(); // wifi  
+                  client.setServer(mqtt_server, 1883); // MQTT    
+
+                }
+
+                                                                         40
+   (HW/SW)
+
+     NodeMCU  
+
+                                              void loop() {
+                                                if (!client.connected()) { //     
+                                                  reconnect(); //     
+                                                }
+                                                client.loop(); //      
+
+                                                if (millis() - lastTime > 2000) { // 2  
+                                                  lastTime = millis(); //   
+                                                  ++value; //  
+
+                                                  String msgString="hello world "+(String)value;
+                                                  publishMessage("text",msgString); //  
+                                                }
+                                              }
+
+                                              void publishMessage(String topicKind, String message) {
+
+                                                  message.toCharArray(publishPayload,message.length()+1);
+                                                  Serial.print("Publish message: ");
+                                                  Serial.println(publishPayload);
+
+                                                  if (topicKind == "text" ) {
+                                                      client.publish(outTopicText, publishPayload); //  (   )
+
+                                                  }
+                                              }
+
+                                                                                                                                                                                                                          41
+   (HW/SW)
+
+void setup_wifi() {                                 void reconnect() {
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA                    while (!client.connected()) { //     
+  WiFi.begin(ssid, password); // WiFi                  Serial.print("Attempting MQTT connection...");
+  Serial.println("");                                  Serial.println(mqtt_server);
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi                        //   ID 
+  while (WiFi.status() != WL_CONNECTED) { //           String clientId = "ESP8266Client-"; //  Id
+     delay(500);                                       clientId += String(random(0xffff), HEX); //  Id   
+     Serial.print(".");
+  }                                                    if (client.connect(clientId.c_str())) { //   
+  Serial.println("");
+  Serial.print("WiFi connected to ");                    Serial.print("connected to");
+  Serial.println(ssid); // WiFi                          Serial.println(mqtt_server);
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP   IP     } else {
+                                                         Serial.print("failed, rc=");
+                                                         Serial.print(client.state()); //      
+}
+                                                    
+                                                         Serial.println(" try again in 5 seconds");
+                                                         delay(5000); //   5 
+
+                                                       }
+                                                      }
+                                                    }
+
+                                                    42
+   (HW/SW)
+
+       MQTT Dashboard  
+
+            · Text Widget   
+
+                                                                                                                                                                                                                          43
+   (HW/SW)
+
+ Text widget
+·     
+
+              option                        
+                                  
+Name    MQTT enable               enable
+MQTT                              mosquitto.org
+        MQTT connection           nodeMCU/Text
+Design                            20
+        Subscribe to topic
+                                  disable
+                      Font size
+
+        Text Value Color
+
+                      Font style
+
+        Unit          Show unit
+
+                                                 44
+       (HW/SW)
+
+4. MQTT  (Will  )
+ MQTT    
+
+· NodeMCU    ()  NodeMCU  () .
+· NodeMCU   : NodeMCU    2   nodeMCU/Text  
+hello world # MQTT    2 1 
+ ·    :      nodeMCU/Text   
+   
+
+ ·   NodeMCU  (,    ) Will  
+    (CONNECT) Will   
+ ·      Will     Will  
+  .
+
+                                                                                                                                                                                                                           45
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU  
+                const char* ssid = "**********"; //WiFi  
+                const char* password = "**********"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* outTopicText = "nodeMCU/Text"; //   
+
+                // Will  
+                const char* willTopic = "nodeMCU/Text";
+                const int willQos = 1;
+                const boolean willRetain = true;
+                const char* willMessage = "Client disconnected abnormally (nodeMCU status offline)";
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                unsigned long lastTime = 0; // millis()      
+                char publishPayload[50]; //      (char)
+                int value = 0; // 2     
+
+                void setup() {
+                  Serial.begin(115200); //  
+                  setup_wifi(); // wifi  
+                  client.setServer(mqtt_server, 1883); // MQTT    
+                  client.setKeepAlive(20); // Keep-alive  20 
+
+                }
+
+                                                                                                                                                              46
+   (HW/SW)
+
+     NodeMCU  
+
+                                              void loop() {
+                                                if (!client.connected()) { //     
+                                                  reconnect(); //     
+                                                }
+                                                client.loop(); //      
+
+                                                if (millis() - lastTime > 2000) { // 2  
+                                                  lastTime = millis(); //   
+                                                  ++value; //  
+
+                                                  String msgString="hello world "+(String)value;
+                                                  publishMessage("text",msgString); //  
+                                                }
+                                              }
+
+                                              void publishMessage(String topicKind, String message) {
+
+                                                  message.toCharArray(publishPayload,message.length()+1);
+                                                  Serial.print("Publish message: ");
+                                                  Serial.println(publishPayload);
+
+                                                  if (topicKind == "text" ) {
+                                                      client.publish(outTopicText, publishPayload); //  (   )
+
+                                                  }
+                                              }
+
+                                                                                                                                                                                                                          47
+   (HW/SW)
+
+                                            void setup_wifi() {
+                                               delay(10); // 10ms 
+                                               WiFi.mode(WIFI_STA); // WiFi STA 
+                                               WiFi.begin(ssid, password); // WiFi  
+                                               Serial.println("");
+                                               Serial.print("Connecting to ");
+                                               Serial.println(ssid); // WiFi   
+                                               while (WiFi.status() != WL_CONNECTED) { //   
+                                                  delay(500);
+                                                  Serial.print(".");
+                                               }
+                                               Serial.println("");
+                                               Serial.print("WiFi connected to ");
+                                               Serial.println(ssid); // WiFi   
+                                               Serial.print("IP address: ");
+                                               Serial.println(WiFi.localIP()); //DHCP  ESP   IP
+
+                                            
+                                            }
+
+                                                                                                                                                                                                                          48
+   (HW/SW)
+
+    void reconnect() {
+
+      while (!client.connected()) { //     
+        Serial.print("Attempting MQTT connection...");
+        Serial.println(mqtt_server);
+
+        //   ID 
+        String clientId = "ESP8266Client-"; //  Id
+        clientId += String(random(0xffff), HEX); //  Id   
+
+        Serial.print("ClientID :");
+        Serial.println(clientId);
+
+        if (client.connect(clientId.c_str(), willTopic,willQos,willRetain,willMessage)) { //   
+
+          Serial.print("connected to");
+          Serial.println(mqtt_server);
+
+        } else {
+          Serial.print("failed, rc=");
+          Serial.print(client.state()); //       
+          Serial.println(" try again in 5 seconds");
+          delay(5000); //   5 
+
+        }
+
+      }
+    }
+
+                                                                                                                                                                                                                          49
+   (HW/SW)
+
+       MQTT Dashboard  
+
+          · Text Widget   Will   
+          ·      
+
+                                                                                                                                                                                                                          50
+[ ]
+
+                                                                                                                                                         51
+QoS 0  Client A                          Broker  Client B
+
+                 CONNECT (ID=clientA)                    CONNECT (ID=clientB)  
+                                                          CONNACK (code=0)  
+
+                   CONNACK (code=0)              SUBSCRIBE (Topic="Temp", QoS=0)    
+                                                              SUBACK (code=0)  
+
+                                                         PUBLISH (Topic="Temp",
+                                                         QoS=0, Payload="25.3C)
+                                                       
+                 PUBLISH (Topic="Temp",
+                 QoS=0, Payload="25.3C)
+
+                          
+
+                                                                                      52
+QoS 1  Client A                                                       Client B
+
+                 CONNECT (ID=clientA)  
+                   CONNACK (code=0)  
+
+                                                     CONNECT (ID=clientB)  
+                                                       CONNACK (code=0)  
+
+                                              SUBSCRIBE (Topic="Temp", QoS=1)    
+                                                       SUBACK (code=1)  
+
+- PUBACK         PUBLISH (Topic="Temp",
+                  QoS=1, PacketId=1234,  
+  
+                       Payload="25.3C)
+ 
+
+-   
+
+
+
+-      PUBACK    PUBACK (PacketId=1234)
+
+   QoS 1                                  OK  PUBLISH (Topic="Temp",
+                                               QoS=1, PacketId=1234,
+                        QoS 1                                                
+                                                    Payload="25.3C)     
+ 
+                                
+                                              PUBACK (PacketId=1234)
+                                                                     OK
+                                                                                                                                      53
+QoS 2          Client A                                                     Client B
+
+                         CONNECT (ID=clientA)       CONNECT (ID=clientB)  
+                          CONNACK (code=0)          CONNACK (code=0)  
+
+- 4   (4 way)            PUBLISH (Topic="Temp",                   SUBSCRIBE (Topic="Temp", QoS=2)    
+                          QoS=2, PacketId=1234,                                SUBACK (code=2)  
+ 
+                               Payload="25.3C)    
+
+                         PUBREC (PacketId=1234)    
+
+                         PUBREL (PacketId=1234)   
+
+                         PUBCOMP (PacketId=1234)   PUBLISH (Topic="Temp",
+                                                    QoS=2, PacketId=1234,
+
+                                                         Payload="25.3C)
+
+                                                   PUBREC (PacketId=1234)
+
+                                                    PUBREL (PacketId=1234)
+
+                                                   PUBCOMP (PacketId=1234)
+
+                                                                                                       54
+5. PubSubClient 
+
+ PubSubClient 
+- PubSubClient  MQTT    MQTT  , 
+
+       , MQTT       C++ 
+-  (TCP/IP)        
+ 
+· MQTT 3.1.1  
+· QoS 0 (At most once)  (QoS 1, 2  )
+· QoS 0  QoS 1  
+·  256   (,  )
+·    :  WiFiClient (Wi-Fi   ), EthernetClient ( LAN
+ TCP )  TCP/IP       
+·       
+·    IoT    
+
+                                                                                                                                                                                                     55
+ PubSubClient  
+- ESP32    MQTT       C++ 
+PubSubClient  .
+-      PubSubClient  "PubSubClient by Nick O'Leary"  
+    
+
+                                                                                                                                                                                                       56
+ PubSubClient.h   
+
+PubSubClient (client)
+
+  MQTT   
+
+  client                 
+
+() WiFiClient espClient; // Wi-Fi   TCP    ( )
+
+PubSubClient client(espClient); //  TCP   MQTT   
+
+                         WiFiClient 
+
+   espClient   TCP     TCP
+            MQTT   
+
+                                                   57
+6.   MQTT dashboard IoT MQTT Panel App 
+
+ IoT MQTT Panel  
+·   IoT MQTT Panel  MQTT  
+· Play  "iot mqtt panel"   
+
+                                                                                                                                                                                                     58
+ MQTT Dashboard(IoT MQTT Panel)  
+
+                                                                                                                                                                                                         59
+2) Connection  :      
+                                                                                                                                                                                                         60
+61
+3)    :     Text Log  
+                                                                                                                                                                                                         62
+4) Text Log    5)  
+
+                     63
+6) LED   Switch   7) Switch 
+
+                              64
+8)      
+
+          65
+

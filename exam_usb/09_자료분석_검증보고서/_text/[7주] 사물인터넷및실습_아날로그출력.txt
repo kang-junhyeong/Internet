@@ -1,0 +1,512 @@
+[MQTT   
+   NodeMCU   ]
+       - NodeMCU PWM 
+PWM   
+
+                                                                                                                                                2
+1.   
+
+    NodeMCU GPIO  D0~D8    
+analogWrite()     
+
+void analogWrite(pinNum, value)
+
+                     (PWM ) 
+
+
+                   
+
+  pinNum    
+  value   0~1023  : PWM     
+
+  void    
+
+                                 3
+2. - (DAC : Digital-Analog Converter)
+
+ LED        HIGH(3.3V)  LOW(0V)    
+ (, 2.5V)     - (DAC : Digital-Analog Converter)
+
+  ESP8266 NodeMCU DAC   
+
+    -                                                          
+       (ADC)                                                        MCU 
+
+2.5V
+
+                                                 -
+                                                      (DAC)
+
+                                                                          4
+3. PWM (Pulse Width Modulation)
+
+ ESP8266 NodeMCU  DAC        
+     PWM  . PWM Pulse Width Modulation  
+   .
+
+    -                             
+       (ADC)                           MCU 
+
+         ?
+            (PWM) 
+
+    analogWrite(pinNum, value)
+
+                                             5
+ PWM   1  HIGH(3.3V)    LOW(0V)    
+            
+   1  T  HIGH(3.3V)   Ton   (duty cycle)  
+ % .
+
+      3.3V
+
+          (%)=Ton/T × 100 [%]
+
+                                                                                                                                                                                                              6
+4. ESP8266 NodeMCU PWM 
+
+ NodeMCU GPIO      analogWrite()     
+ NodeMCU GPIO  D0~D8  I/O PWM 
+    PWM    
+ PWM   10  , 0~1023   1023 100%   
+  ESP8266 PWM  1kHz .
+
+void analogWrite(pinNum, value)
+
+       (PWM )    
+
+   pinNum     (D0~D8)
+
+   value   0~1023  : PWM     
+           1023 100%  
+
+   void    
+
+                                       7
+5. PWM  LED  
+
+ PWM   LED  
+ LED  HIGH LOW     LED       
+       .
+   50 % LED  50 %   0 LED     
+100 LED    .      .
+
+                                                                                                                                                                                                                     8
+6. (Servo) 
+
+         ()   
+ ,           
+    PWM     
+   SG90      
+
+                                                                             ·  : 
+                                                                             ·  :  (5V)
+                                                                             ·  :     (PWM )
+
+ ·  0~180   
+ · 20ms   PWM     
+ · , ,     
+
+                                                                                                                                                                                                                     9
+ SG90 (Servo)  
+
+ 20ms   PWM  HIGH     
+ HIGH  0.5ms  LOW  19.5ms    0 
+ HIGH  1.45ms  LOW  18.55ms    90 
+ HIGH  2.4ms  LOW  17.6ms     180  ,   
+HIGH  
+
+                                                  0.5ms=500us
+
+1.45ms=1450us
+
+2.4ms=2400us
+
+               17.6ms
+
+1.9ms
+=1900us
+
+                                                               10
+ (Servo)  
+
+  IDE       Servo    
+  Servo.h     
+
+     #include <Servo.h> //   
+
+Servo 
+
+ () myServo  
+   Servo myServo; // myServo  
+
+`  Servo   
+
+myServo.attach(servoPin, min, max)
+
+   servoPin    
+
+   myServo                          Servo  
+                                        
+   servoPin                         0 180   microsecond  
+   min, max ()                      
+                                    
+   void
+myServo.write(angle)                Servo  
+                                    0º ~ 180º   
+                                    
+
+   myServo
+
+   angle
+
+   void
+
+                                                           11
+   
+
+ 
+
+Int map(value, fromLow, fromHigh, toLow, toHigh)
+
+                            
+
+
+                     fromLow fromHigh   toLow toHigh    (     )
+
+   value               
+   fromLow, fromHIGH    ( ,  )
+   toLow, toHigh        ( ,  )
+   int                 
+
+() analogRead()   adcRValue  0~1023   0~180    
+
+  adcRValue=analogRead(varR); //      
+  pwmValue=map(adcRValue,0,1023,0,180); //    0~180 
+
+                                                                 12
+NodeMCU PWM
+ LED  
+
+                                                                                                                                                          13
+   (HW/SW)
+
+        1. 
+
+               ESP8266 NodeMCU  LED  PWM  LED   
+             
+
+2. 
+
+NodeMCU  SG90    LED  10k   220 
+
+     1  1        1    1  1
+
+                                                  14
+   (HW/SW)
+
+   3. [ 1] ESP8266 NodeMCU     LED  
+
+             LED  
+            0 1023   1023 0   
+         LED     LED  
+          LED D5(GPIO14)    
+
+      H/W 
+
+                                                                                                                                                                                                                    15
+   (HW/SW)
+
+        NodeMCU  
+
+                        const int ledPin = 14; // D5 LED    
+
+                        void setup() {
+                           analogWriteRange(1023); // analogWriteResolution(10) 10 
+
+                        }
+
+                        void loop() {
+                          // LED  
+                          for(int dutyCycle = 0; dutyCycle < 1024; dutyCycle++){ //  
+                            analogWrite(ledPin, dutyCycle); // PWM LED  
+                            delay(1); // 1ms 
+                          }
+                          delay(1000); // 1000ms 
+
+                          // LED  
+                          for(int dutyCycle = 1023; dutyCycle >= 0; dutyCycle--){ //  
+
+                            analogWrite(ledPin, dutyCycle); // PWM LED  
+                            delay(1); // 1ms 
+                          }
+                          delay(1000); // 1000ms 
+                        }
+
+                                                                                                                                                                                                                  16
+   (HW/SW)
+
+  4. [ 2]   LED  
+
+           LED  
+        10k    
+
+            ADC (0~1023)  PWM    LED  
+          LED D5(GPIO14)    
+      H/W 
+
+                                                                                                                                                                                                                    17
+   (HW/SW)
+
+        NodeMCU  
+
+                        const int varRPin = 0; //     
+                        const int ledPin = 14; // D5 LED    
+                        int getVarR = 0; // ADC 
+                        void setup() {
+
+                          analogWriteRange(1023); // analogWriteResolution(10) 10 
+                          Serial.begin(115200); // 
+                        }
+                        void loop() {
+                          getVarR = analogRead(varRPin); //  AD 
+                          analogWrite(ledPin, getVarR); // PWM LED  
+                          Serial.println("AD, PWM   = "+(String)getVarR);
+                        }
+
+                                                                                                                                                                                                                  18
+   (HW/SW)
+
+  5. [ 3]     (   )
+
+          10k    
+            ADC (0~1023)    (0~180) 
+                    HIGH LOW 
+          
+
+      H/W 
+
+                                                                                                                                                                                                                    19
+     (HW/SW)  const int servoPin=13; // D7      
+              const int varRPin =0; //     
+ NodeMCU  
+              int adcRValue; //   ADC    
+
+              void setup() {
+                pinMode(servoPin, OUTPUT); // servo  
+                Serial.begin(115200); //  
+
+              }
+
+              void loop() {
+
+                adcRValue=analogRead(varRPin); //  0    
+                Serial.println("ADC  : "+(String)adcRValue);
+
+                //  
+                int highValue=map(adcRValue,0,1023,0,1900); //   0~1900 (us)
+                digitalWrite(servoPin, HIGH);
+                delayMicroseconds(500); //0.5ms=500us
+                delayMicroseconds(highValue); //0~1.9ms(0~1900us)
+                digitalWrite(servoPin, LOW);
+                delayMicroseconds(1900-highValue); //1.9ms~0(1900us~0)
+                delayMicroseconds(600); //0.6ms=600us
+                delay(17); //17ms
+              }
+
+                                                                                                                                                                   20
+   (HW/SW)
+
+ 6. [ 4]     (  )
+
+          10k    
+            ADC (0~1023)    (0~180) 
+               
+
+      H/W 
+
+                                                                                                                                                                                                                    21
+     (HW/SW)  #include <Servo.h> //  
+
+ NodeMCU      Servo myServo; // myServo  
+              const int servoPin=13; // D7      
+              const int varRPin =0; //     
+
+              int adcRValue; //   ADC    
+              int pos=0; //     
+
+              void setup() {
+                pinMode(servoPin, OUTPUT); // servo  
+                myServo.attach(servoPin,500,2400); // servoPin   
+                Serial.begin(115200); //  
+
+              }
+
+              void loop() {
+                adcRValue=analogRead(varRPin); //  0    
+                Serial.println("ADC  : "+(String)adcRValue);
+
+                //  
+                pos=map(adcRValue,0,1023,0,180); //  0~180 
+                myServo.write(pos);
+                delay(10); //   
+              }
+
+                                                                   22
+MQTT   NodeMCU
+PWM  LED  
+
+                                                                                                                                                           23
+   (HW/SW)
+
+          1. 
+
+               ESP8266 NodeMCU   LED  MQTT  
+                 
+
+               [ 1] H/W  
+
+           2. MQTT 
+
+             MQTT 
+                MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+             MQTT 
+               NodeMCU     
+
+                                                                                                                                                                                                                    24
+   (HW/SW)
+
+ 3. MQTT 
+
+  MQTT    
+ ·    : MQTT   NodeMCU  LED     
+    PWM            
+ "nodeMCU/pwmLED"  .
+ · NodeMCU   : NodeMCU   "nodeMCU/pwmLED"    
+  PWM    LED   
+
+                                                                                                                                                                                                                    25
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU  
+                const int ledPin = 14; // D5 LED    
+
+                const char* ssid = "**********"; //WiFi  
+                const char* password = "**********"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* inTopic = "nodeMCU/pwmLED"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                void setup() {
+                  pinMode(ledPin, OUTPUT); // ledPin  
+                  digitalWrite(ledPin,LOW); // led 
+                  analogWriteRange(1023); // ,analogWriteResolution(10) 10 
+
+                  Serial.begin(115200); //  
+                  setup_wifi(); // wifi  
+                  client.setServer(mqtt_server, 1883); // MQTT    
+                  client.setCallback(callback); // (subscribe)       
+                }
+
+                void loop() {
+
+                   if (!client.connected()) { //     
+
+                      reconnect(); //     
+
+                   }
+
+                   client.loop(); //      
+
+                }                                                            26
+   (HW/SW)
+
+void setup_wifi() {                              void callback(char* topic, byte* payload, unsigned int length) {
+  delay(10); // 10ms                               Serial.print("Message arrived [");
+  WiFi.mode(WIFI_STA); // WiFi STA                 Serial.print(topic);
+  WiFi.begin(ssid, password); // WiFi              Serial.print("] ");
+  Serial.println("");                              for (int i = 0; i < length; i++) { //   
+  Serial.print("Connecting to ");                   Serial.print((char)payload[i]);
+  Serial.println(ssid); // WiFi                    }
+  while (WiFi.status() != WL_CONNECTED) { //       Serial.println();
+     delay(500);
+     Serial.print(".");                            if((String)topic == inTopic) { //  
+  }                                                 String stringPayload="";
+  Serial.println("");                               for (int i = 0; i < length; i++) { //   
+  Serial.print("WiFi connected to ");                 stringPayload += (char)payload[i];
+  Serial.println(ssid); // WiFi                     }
+  Serial.print("IP address: ");                     int value= stringPayload.toInt(); // PWM   
+  Serial.println(WiFi.localIP()); //DHCP  ESP       analogWrite(ledPin, value); // PWM   LED  
+
+IP                                                  Serial.println("value : "+(String)value);
+}                                                  }
+                                                 }
+
+                                                                                                                   27
+   (HW/SW)
+
+                                              void reconnect() {
+
+                                                while (!client.connected()) { //     
+                                                  Serial.print("Attempting MQTT connection...");
+                                                  Serial.println(mqtt_server);
+
+                                                  //   ID 
+                                                  String clientId = "ESP8266Client-"; //  Id
+                                                  clientId += String(random(0xffff), HEX); //  Id   
+
+                                                  if (client.connect(clientId.c_str())) { //   
+
+                                                    Serial.print("connected to");
+                                                    Serial.println(mqtt_server);
+
+                                                    client.subscribe(inTopic); //   
+
+                                                  } else {
+                                                    Serial.print("failed, rc=");
+                                                    Serial.print(client.state()); //       
+                                                    Serial.println(" try again in 5 seconds");
+                                                    delay(5000); //   5 
+
+                                                  }
+                                                }
+                                              }
+
+                                                                                                                                                                                                                          28
+   (HW/SW)
+
+         MQTT Dashboard  
+                  · PWM     Slider widget  
+
+ Slider Widget
+·     
+
+Name               option                               
+Min Value                                    pwm 10
+Max Value  MQTT enable                       0
+Min Step   MQTT connection                   1023
+MQTT       Publish to topic                  1
+                                             enable
+Design                                       mosquitto.org
+                                             nodeMCU/pwmLED
+
+           Orientation                       Horozontally
+
+           Show icons                        enable
+           Show scale                        enable
+
+                                             Number of major divisions 5
+
+                                                                          29
+   (HW/SW)
+
+         MQTT Dashboard   (Slider Widget)
+
+                                                                                                                                                                                                                          30
+

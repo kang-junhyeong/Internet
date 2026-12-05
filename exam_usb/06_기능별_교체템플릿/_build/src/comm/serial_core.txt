@@ -1,0 +1,17 @@
+// 통신 초기화: 시리얼 모니터 (Serial.begin은 setup에서 이미 실행)
+void initComm() {
+  Serial.println("통신: 시리얼 모니터 115200bps");
+}
+
+// 한 줄 송신: 시리얼 모니터에 출력
+void commSend(String msg) {
+  Serial.println(msg);
+}
+
+// 한 줄 수신: 시리얼 모니터에서 '\n'까지 읽어 반환, 없으면 ""
+String commReceive() {
+  if (!Serial.available()) return "";
+  String line = Serial.readStringUntil('\n');
+  line.trim();                              // "Both NL & CR"의 '\r' 제거
+  return line;
+}

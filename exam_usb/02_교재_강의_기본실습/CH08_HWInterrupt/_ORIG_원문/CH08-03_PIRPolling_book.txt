@@ -1,0 +1,20 @@
+// [원본 코드 원문] 출처: 교재 8장 8.3 [실험 8-1] NodeMCU 디바이스 프로그램 ESP8266_PIR_Polling p.219 (PDF p227), 회로 [그림 8.6] p.218 (PDF p226)
+// 전사 상태: 완전
+// 강의 p.15와 차이: 공백만 다름("motionSensorPin= 2;"). 문자열은 동일하게 앞에 공백 포함 " 움직임 감지!!!"
+
+const int motionSensorPin= 2; // D4 PIR 센서가 연결된 핀 번호 정의
+boolean lastPirStatus=LOW; //이전 PIR 상태
+boolean currentPirStatus=LOW; //현재 PIR 상태
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+  currentPirStatus=digitalRead(motionSensorPin); //현재 PIR 센서 상태 읽음
+  if(lastPirStatus==LOW && currentPirStatus==HIGH) { //움직임 감지 (LOW to HIGH)
+    Serial.println(" 움직임 감지!!!");
+  }
+  lastPirStatus=currentPirStatus; //이전 PIR 상태를 현재 PIR 상태로 변경
+}

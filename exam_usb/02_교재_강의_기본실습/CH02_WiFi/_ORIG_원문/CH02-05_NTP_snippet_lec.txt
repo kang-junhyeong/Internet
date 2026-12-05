@@ -1,0 +1,25 @@
+// [원본 코드 원문 - 부분 코드] 출처: [2주] 사물인터넷및실습_ESP8266 NodeMCU.pdf p.49~50 ("4. NTP" 2) ③ 항목)
+// 전사 상태: 완전 (조각 코드만 존재. 완성 스케치 아님. 슬라이드 본문은 "ESP32"로 서술)
+// 전사 규칙: p.49의 “pool.ntp.org” 둥근 따옴표는 " 로 옮김.
+
+// --- p.49: configTime() 사용법 ---
+configTime(gmtOffset_sec, daylightOffset_sec, ntpServer); // 서버로부터 현재 시간을 받아오도록 설정하는 함수
+gmtOffset_sec = 9 * 60 * 60; // 시간 옵셋 값 : UTC/GMT+9(국제 표준시와 9시간 차이). 시차를 초 단위로 입력
+daylightOffset_sec = 0; // 썸머 타임을 사용하는 경우 옵셋 값
+ntpServer = "pool.ntp.org";
+
+// --- p.50: 시스템 시계를 이용하여 현재 시간 가져오기 ---
+time_t rawtime = time(nullptr); // 현재 시간을 초 단위(time_t)로 반환
+struct tm *timeinfo = localtime(&rawtime); // 초 단위로 저장된 시간을 사람이 읽을 수 있는 형식(년, 월, 일 등)의 구조체(struct tm)로 변환
+
+struct tm {
+int tm_sec; // 초 (0-59)
+int tm_min; // 분 (0-59)
+int tm_hour; // 시 (0-23)
+int tm_mday; // 일 (1-31)
+int tm_mon; // 월 (0-11, 0 = 1월)
+int tm_year; // 연도 (1900년부터의 연도 차이
+int tm_wday; // 요일 (0-6, 0 = 일요일)
+int tm_yday; // 1년 중 날짜 (0-365)
+int tm_isdst; // 썸머타임 여부 (양수=적용, 0=미적용, 음수=정보 없음)
+};

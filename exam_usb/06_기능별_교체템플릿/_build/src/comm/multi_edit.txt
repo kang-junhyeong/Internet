@@ -1,0 +1,16 @@
+// ===== [시험 수정 구간: 통신] =====  통신 = 시리얼 모니터 + 두 번째 채널 1개 (둘 다 같은 processFrame, 답은 명령이 온 쪽으로)
+#define CH2_TYPE     3         // 두 번째 채널: 1 = UART(보드 간 SoftwareSerial)  2 = 블루투스 HC-06  3 = LoRa RYLR896
+#define SEND_PREFIX  '>'       // 시리얼 모니터에서 '>'로 시작하면 두 번째 채널(상대)로 전달 (예: >@GET#TEMP!), 아니면 이 보드에서 처리
+#define UART_BAUD    9600      // (CH2_TYPE 1) 두 보드 동일
+#define BT_BAUD      9600      // (CH2_TYPE 2) HC-06 공장값 9600 / 교재 38400 / 과제 13주 57600
+#define BT_TIMEOUT   300       // (CH2_TYPE 2) 줄바꿈 없는 앱 대비 300ms
+#define MY_ADDRESS   116       // (CH2_TYPE 3) 내 LoRa 주소
+#define PEER_ADDRESS 115       // (CH2_TYPE 3) 상대 LoRa 주소
+#define NETWORK_ID   6         // (CH2_TYPE 3) 두 보드 동일
+#define RxPin        12        // D6(GPIO12) ← 상대 TX / HC-06 TXD / LoRa TXD
+#if CH2_TYPE == 2
+#define TxPin        13        // D7(GPIO13) → HC-06 RXD (교재 13장)
+#else
+#define TxPin        14        // D5(GPIO14) → 상대 RX / LoRa RXD
+#endif
+// ===== [수정 구간 끝] =====

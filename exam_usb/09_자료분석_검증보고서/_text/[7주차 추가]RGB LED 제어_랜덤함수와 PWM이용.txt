@@ -1,0 +1,57 @@
+< 1> RGB LED   
+
+ random(256)   : 0~255   
+ random(256)   Red  0~255   
+ random(256)   Green    0~255 
+ random(256)   Blue    0~255 
+ randomSeed(seed)   :    
+
+    - seed :     (unsigned long)
+
+const int rLedPin = 5; // D1 3 LED   LED     
+const int gLedPin = 4; // D2 3 LED   LED     
+const int bLedPin = 0; // D3 3 LED   LED     
+
+int rValue, gValue, bValue;
+
+unsigned long lastTime; //millis()      
+
+void setup() {
+
+analogWriteRange(255); // ,analogWriteResolution(8) 8 
+
+pinMode(rLedPin, OUTPUT); // rLED  
+pinMode(gLedPin, OUTPUT); // gLED  
+pinMode(bLedPin, OUTPUT); // bLED  
+
+digitalWrite(rLedPin, LOW);  //rLED LOW (rLED )
+digitalWrite(gLedPin, LOW);  //gLED LOW (gLED )
+digitalWrite(bLedPin, LOW);  //bLED LOW (bLED )
+
+Serial.begin(115200); //  ,  
+
+   randomSeed(analogRead(A0));
+}
+
+void loop() {
+
+if(millis()-lastTime>500) { //millis()     0.5
+   lastTime=millis(); //   
+
+Serial.println("\n======================");
+
+                                - 1 -
+      rValue = random(256); //0~255
+      Serial.print("RGB : "+(String)rValue);
+      analogWrite(rLedPin, rValue);
+      gValue = random(256); //0~255
+      Serial.print(" "+(String)gValue);
+      analogWrite(gLedPin, gValue);
+      bValue = random(256); //0~255
+      Serial.println(" "+(String)bValue);
+      analogWrite(bLedPin, bValue);
+   }
+}
+
+                                                            - 2 -
+

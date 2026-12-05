@@ -1,0 +1,41 @@
+#include <SoftwareSerial.h>   // 소프트웨어 시리얼 (코어 내장)
+SoftwareSerial Serial3(RxPin, TxPin);       // HC-06용 (교재 변수명 Serial3)
+String btBuffer = "";                       // 블루투스 수신 글자 모음
+unsigned long btLastTime = 0;               // 마지막 글자 받은 시간
+
+// 통신 초기화: HC-06
+void initComm() {
+  Serial3.begin(BT_BAUD);
+  pinUse(RxPin, "BT RX");
+  pinUse(TxPin, "BT TX");
+  Serial.println("통신: 블루투스 HC-06 " + String(BT_BAUD) + "bps");
+}
+
+// 한 줄 송신: 폰(블루투스)으로
+void commSend(String msg) {
+  Serial3.println(msg);
+  Serial.println("[송신] " + msg);
+}
+
+// 한 줄 수신: '\n' 또는 프레임 끝 문자(@...!) 또는 BT_TIMEOUT 경과 시 한 줄 반환, 없으면 ""
+// (폰 앱은 줄바꿈 없이 보내는 경우가 많아 교재 13-3처럼 끝 문자로도 끊음)
+String commReceive() {
+  bool done = false;
+  while (Serial3.available() && !done) {
+    char c = Serial3.read();
+    btLastTime = millis();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      if (btBuffer.length() > 0) done = true;
+      continue;
+    }
+    btBuffer += c;
+    if (c == FRAME_END && btBuffer.length() > 1 && btBuffer.charAt(0) == FRAME_START) done = true;  // 프레임 완성
+  }
+  if (btBuffer.length() > 0 && millis() - btLastTime > BT_TIMEOUT) done = true;  // 줄바꿈 없이 끝난 경우
+  if (!done) return "";
+  String line = btBuffer;
+  btBuffer = "";
+  line.trim();
+  return line;
+}

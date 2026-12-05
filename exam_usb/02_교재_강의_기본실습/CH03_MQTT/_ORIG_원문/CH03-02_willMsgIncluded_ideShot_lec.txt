@@ -1,0 +1,23 @@
+// [원본 코드 원문] 출처: [3주] 사물인터넷및실습_MQTT 프로토콜.pdf p.28 및 p.56 (PubSubClient 설치 화면 캡처 속 Arduino IDE 2.3.2 편집창)
+//                  / 교재 3장 [그림 3.16] p.86 (PDF p094) 에도 같은 캡처(흐림)
+// 전사 상태: 일부 (캡처에 보이는 1~14행만. 15행 이후는 화면 밖이라 없음). p.28을 4000px로 재렌더링해 확대 판독.
+// 스케치 파일명(탭): nodeMCU_mqtt_Text_willMsgIncluded.ino   보드: NodeMCU 1.0 (ESP-12E Module), COM10
+// 시리얼 모니터(115200 baud, Both NL & CR) 출력: "Publish message: hello world 575" ~ "Publish message: hello world 579"
+// !! 교수님 실제 파일은 슬라이드 본문 코드와 다름: test.mosquitto.org 줄이 주석 처리되고 mqtt-dashboard.com 사용,
+//    willTopic 을 "nodeMCU/status" 로 둔 줄이 주석 처리되어 보임(14행). 실제 SSID/비번이 찍혀 있었으나 저장소 공개 대비 ***(가림) 처리함(2026-12-05).
+
+#include <ESP8266WiFi.h> // ESP8266WiFi 라이브러리 삽입
+#include <PubSubClient.h> // MQTT로 Pub/Sub를 하는 라이브러리 삽입
+
+const char* ssid = "**********(가림)"; //WiFi 네트워크 이름
+const char* password =  "**********(가림)"; // WiFi 네트워크 비번
+
+//const char* mqtt_server = "test.mosquitto.org"; //mqtt 브로커
+const char* mqtt_server = "mqtt-dashboard.com"; //mqtt 브로커
+
+// 토픽설정-----------------------
+const char* outTopicText = "nodeMCU/Text"; // 클라이언트 발행 토픽
+
+// Will 메시지 설정
+//const char* willTopic = "nodeMCU/status";
+/* 판독불가: 15행 이후는 캡처 범위 밖 */

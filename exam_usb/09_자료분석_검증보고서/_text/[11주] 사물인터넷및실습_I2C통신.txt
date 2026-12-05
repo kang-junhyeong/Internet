@@ -1,0 +1,907 @@
+  [MQTT   
+NodeMCU I2C    ]
+
+    - NodeMCU I2C  
+         I2C  LCD 
+I2C 
+
+                                                                                                                         2
+1. I2C  ( TWI )
+
+ I2C  IC( )    1980     
+ 
+ 2  , DATA(SDA)  CLOCK(SCL)      TWI(Two Wire
+Serial Interface) 
+       (Master) ,     
+  (Slave) 
+         
+ I2C     : 1  3      7
+   .   7    .
+
+Master  SCL
+        SDA
+
+             Slave 1  Slave 2  Slave 3
+
+                                               3
+2.   
+
+ SDA SCL 2      (Start Condition) 
+(Stop Condition)   
+ :   ` '  SCL  High , SDA
+ High Low     
+ :   ` '  SCL  High , SDA 
+ Low High     
+
+                                                SDA
+
+       
+
+  SCL
+
+                                                     4
+3.   
+
+ SDA SCL 2           
+         .
+
+           
+
+         (Start Condition)  
+         7  R/W  `0'(1bit) 
+              ACK(LOW `0') 
+        ACK    Register Address(  )   
+        ACK  
+         ACK     
+          ACK  (Stop Condition) 
+
+                                                                                                                                                                                                          5
+      
+
+  (Start Condition)  
+  7  R/W  `0'(1bit) 
+       ACK(LOW `0') 
+ ACK    Register Address(  ,  )  
+  ACK  
+   ACK  (Stop Condition) 
+  (Start Condition)  
+  7  R/W  `1'(1bit) 
+       ACK(LOW `0') 
+  ACK    
+      ACK 
+  (Stop Condition) 
+
+                                                                                                                                                                                                             6
+4. ESP8266 NodeMCU I2C  
+
+ GPIO                     
+
+D1  GPIO5 SCL (I2C)
+
+D2  GPIO4 SDA (I2C)
+
+                            7
+5. BH1750FVI  
+
+ BH1750FVI        
+
+                                                                   · GND : 
+                                                                   · ADD : HIGH  LOW   
+                                                                   · SDA : NodeMCU SDA(D2, GPIO4) 
+                                                                   · SCL : NodeMCU SCL(D1, GPIO5) 
+                                                                   · VCC : 3.3V
+
+             · I2C  
+             · ADD    2  I2C  
+
+              - ADD  HIGH   7    : 1011100 (0x5C)
+              - ADD  LOW   7    : 0100011 (0x23)
+             ·  resolution(0~65535 lux)   
+             · 16   (  0x00 0x00)
+             · 6  . "continuously H-resolution mode"  1 lux resolution 
+
+                                                                                                                                                                                                              8
+1lx 2  
+                                                     9
+6. Wire 
+
+ Wire  I2C/TWI      .
+
+void Wire.begin(address)
+
+   Wire  (I2C   ).    I2C  
+
+   address                7  .
+                              I2C  
+
+   void                   
+
+void Wire.beginTransmission(address)
+
+                               . write()   
+
+
+                           endTransmission()      
+
+   address                7  .
+                              I2C  
+
+   void                   
+
+                                                    10
+byte Wire.write(value)
+
+byte Wire.write(string)
+
+byte Wire.write(data, length)
+
+                         ()
+
+
+                          
+
+   Value                         1  
+
+   string                           
+   data                             
+
+   length                          
+
+   byte                             
+
+byte Wire.endTransmission()
+
+byte Wire.endTransmission(stop)
+
+           beginTransmission()   write()      
+
+           stop                  true :    stop   I2C  
+                                 false :    restart   I2C    
+
+                                 0: 
+
+                                 1:       
+
+           byte                  2:    NACK 
+
+                                 3:    NACK 
+
+                                 4:  
+
+                                                               11
+byte Wire.requestFrom(address, quantity)
+
+byte Wire.requestFrom(address, quantity, stop)
+
+                       .  available() read() 
+
+
+                   .
+
+  address   7  
+
+  quantity    
+  stop      true :    stop   I2C  
+            false :    restart   I2C    
+
+  byte         
+
+                                                12
+byte Wire.available()
+
+                        requestFrom()         
+
+
+                         .       
+
+                  void  
+
+                  byte       
+
+byte Wire.read()
+
+                  available()          
+
+                  void  
+
+                  byte   
+
+                                                13
+7.  LCD
+
+        LCD
+      - LCD Liquid Crystal Display       
+
+           ((MCU)       
+
+      - LCD        
+        :         
+         :          
+
+              
+
+      - LCD     
+   LCD
+-  16  16×2(16×2)  LCD 
+- MCU LCD  : 4 , 8  
+-   5×8       8   
+
+      
+
+1  16
+ 1) I2C  LCD
+
+ I2C   LCD
+- I2C    I2C LCD     
+- 7    : 0100111 (0x27)
+
+                                                                                  · GND : 
+                                                                                  · VCC : 3.3V
+                                                                                  · SDA : NodeMCU SDA(D2, GPIO4) 
+                                                                                  · SCL : NodeMCU SCL(D1, GPIO5) 
+2)LiquidCrystal_I2C  
+-  I2C  LCD   
+-      LiquidCrystal_I2C     
+
+
+                                                                                                                                                                                                                       17
+3) LiquidCrystal_I2C   
+   - LiquidCrystal_I2C.h    
+
+      #include <LiquidCrystal_I2C.h> //LiquidCrystal_I2C  
+      LiquidCrystal_I2C lcd( 7  ,  ,   ); // LiquidCrystal_I2C   
+      () LiquidCrystal_I2C lcd(0x27, 16, 2); // LCD  0x27 , 16x2   
+
+(0,0)  -  -  -  -  -  -  (7,0)  -  -  -  -  -  -  -  (15,0)
+
+(0,1)  -  -  -  -  -  -  (7,1)  -  -  -  -  -  -  -  (15,1)
+void lcd.init()
+
+  LCD  (LCD  ,   () )
+
+  lcd            LiquidCrystal_I2C  
+
+ void            
+
+  void           
+void lcd.clear(void)
+
+   LCD     () 
+
+   lcd                LiquidCrystal_I2C  
+
+   void               
+
+   void               
+
+void lcd.home()
+
+      
+
+   lcd                LiquidCrystal_I2C  
+
+   void               
+
+   void               
+
+                      KOREATECH
+void lcd.setCursor(col, row)
+
+                           .    
+
+                       lcd     LiquidCrystal_I2C  
+
+                   col         () (   0~   15)
+                               () (   0,    1)
+
+                   row
+
+                       void    
+
+· lcd.setCursor(4,0);          · lcd.setCursor(4,0);
+
+byte lcd.print(data)
+
+byte lcd.print(data, BASE)
+
+                       LCD  
+
+                       lcd     LiquidCrystal_I2C  
+                                (char, byte, int, long, string, String )
+                       data     , 2(BIN) 10(DEC) 8(OCT) 16(HEX)
+                       BASE      
+
+                       byte                       KOREATECH
+
+· String dispMsg="KOREATECH";
+· lcd.print(dispMsg);
+void lcd.scrollDisplayRight(void)
+
+         (   )
+
+   lcd                             LiquidCrystal_I2C  
+
+   void                            
+
+   void                            
+
+· for(i=0;i<4;i++)                   KOREATECH
+     lcd.scrollDisplayRight();       12345
+
+                                                                  KOREATECH
+                                                                   12345
+
+void lcd.scrollDisplayLeft(void)
+
+         (   )
+
+   lcd                             LiquidCrystal_I2C  
+
+   void                            
+
+   void                            
+
+· for(i=0;i<6;i++)                   REATECHRE
+      lcd.scrollDisplayLeft();       345
+byte lcd.write(data)  LCD       LiquidCrystal_I2C  
+                      lcd        
+                      data        
+                      byte
+ 
+
+void lcd.cursor()                          void lcd.noCursor()
+
+    .                                                 
+
+   lcd                LiquidCrystal_I2C              lcd        LiquidCrystal_I2C  
+
+ void                                       void                
+
+   void                                      void               
+
+byte lcd.createChar(num, data)
+
+                       . 8 5X8      ID 0~7 .
+
+
+                          ID(0~7)  write()  
+
+   lcd                                     LiquidCrystal_I2C  
+
+   num                                       ID(0~7)
+   data                                      
+
+   void                                    
+4)  
+
+ - LCD 8   ()  
+ -   5 × 8   8 byte  
+
+ - setup()  createChar()   byte  0~7   ID 
+       lcd.createChar(0, UpArrow); //    ID 0  
+
+ -      ID(0~7)  write()  
+       lcd.write((byte)0); //  ID 0      (byte)  
+NodeMCU I2C 
+   I2C
+ LCD 
+
+                                                                                                                                                   25
+   (HW/SW)
+
+        1. 
+
+              ESP8266 NodeMCU      I2C     I2C
+            LCD    
+
+         2. 
+
+NodeMCU  Micro 5pin USB  BH1750FVI      I2C  LCD
+                                     1        1
+1  1
+
+                                                  26
+   (HW/SW)
+
+     3. [ 1] I2C   BH1750FVI      
+       
+
+              I2C   BH1750FVI    5      
+              BH1750FVI     ADD  (HIGH  LOW)    
+              ADD LOW     "0100011" 16 0x23 
+                     
+
+                7  0x23 0()     "continuously H-resolution
+             mode"  0x10 
+               7  0x23 1()     2   
+               2   : (firstByte*256+secondByte)/1.2
+
+                                                                                                                                                                                                                     27
+   (HW/SW)
+
+         H/W 
+
+                                                                                                                                                                                                                    28
+   (HW/SW)  #include <Wire.h> //I2C  
+
+ NodeMCU    unsigned long lastTime = 0; // millis()      
+
+            byte lightSensorAddress = 0x23; //7  (0x00100011)
+
+            byte lightSensorCmd = 0x10; //continously H-resolution mode 
+
+            byte numReadByte;        //       
+
+            byte firstByte, secondByte; //   2   
+
+            void setup() {
+
+               Serial.begin(115200); //    ,  
+
+               Wire.begin();         //I2C  
+
+            }
+
+            void loop() {
+
+               if (millis() - lastTime > 2000) { // 2  
+
+               lastTime = millis();  //   
+
+               //Serial.println("H resolution mode"); //    
+               //  0x23 0()    
+               Wire.beginTransmission(lightSensorAddress);
+               Wire.write(lightSensorCmd); //"continously H-resolution mode"   
+               Wire.endTransmission(); //write()     
+
+               numReadByte = 2;      //      
+
+               Wire.requestFrom(lightSensorAddress, numReadByte); //      
+
+               while (Wire.available() < 2) //2 
+
+               ;
+
+               firstByte = Wire.read(); //    
+
+               secondByte = Wire.read(); //    
+
+               float lux = (firstByte * 256 + secondByte) / 1.2; //   
+
+                Serial.println(lux); //     
+              }
+            }
+
+                                                                                                                                                                      29
+   (HW/SW)
+
+        
+       -       
+
+                                                                                                                                                                                                                          30
+   (HW/SW)
+
+     4. [ 2] LCD  
+
+              I2C   LCD    1 1  0~100  
+              LCD   
+
+We l  c o me  I 2C  L CD
+0
+
+ I2C LCD 7  "0100111" 16 0x27 
+
+                                         31
+   (HW/SW)
+
+         H/W 
+
+                                                                                                                                                                                                                    32
+   (HW/SW)
+
+ NodeMCU  
+
+#include <LiquidCrystal_I2C.h> //LCD  
+
+int lcdColumns = 16; //  
+int lcdRows = 2; //  
+
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows); //  
+
+int numValue=0; //    
+String InitMessage="Welcome I2C LCD"; // 
+
+void setup() {
+  lcd.init(); // lcd 
+  lcd.backlight(); //  
+  lcd.print(InitMessage); //  
+
+}
+
+void loop() {
+
+   lcd.setCursor(0,1); //  2 1 
+
+   lcd.print(numValue); // 
+
+   delay(1000); // 1 
+
+   if(++numValue == 101) { //  101  
+
+      numValue=0; //  0 
+
+      lcd.setCursor(0,1); //  2 1 
+
+      lcd.print("  "); //2  
+
+   }
+
+}
+
+                                                        33
+5. [ 3] I2C   BH1750FVI     
+I2C LCD 
+
+      I2C   BH1750FVI    5    LCD 
+      BH1750FVI   7  ADD LOW   ,  "0100011" 16 0x23 
+             
+
+   7  0x23 0()     "continuously H-resolution
+
+mode"  0x10 
+  7  0x23 1()     2   
+  2   : (firstByte*256+secondByte)/1.2
+ I2C LCD 7  "0100111" 16 0x27 
+ LCD   
+
+We l c o me  I 2C  L CD
+
+l ux  ;  500. 23
+
+                                                      34
+   (HW/SW)
+
+         H/W 
+
+                                                                                                                                                                                                                    35
+   (HW/SW)
+
+ NodeMCU  
+
+#include <Wire.h> //I2C  
+#include <LiquidCrystal_I2C.h> //LCD  
+
+int lcdColumns = 16; //  
+int lcdRows = 2; //  
+
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows); //  
+String InitMessage="Welcome I2C LCD"; // 
+
+unsigned long lastTime = 0; // millis()      
+
+byte lightSensorAddress = 0x23; //7  (0x00100011)
+
+byte lightSensorCmd = 0x10; //continously H-resolution mode 
+
+byte numReadByte;  //       
+
+byte firstByte, secondByte; //   2   
+
+                           }
+
+                                                              36
+   (HW/SW)  void setup() {
+
+ NodeMCU    Serial.begin(115200); //    ,  
+
+            Wire.begin();         //I2C  
+
+              lcd.init(); // lcd 
+              lcd.backlight(); //  
+              lcd.print(InitMessage); //  
+            }
+
+            void loop() {
+
+            if (millis() - lastTime > 2000) { // 1  
+
+            lastTime = millis();          //   
+
+            //  0x23 0()    
+            Wire.beginTransmission(lightSensorAddress);
+            Wire.write(lightSensorCmd); //"continously H-resolution mode"   
+            Wire.endTransmission(); //write()     
+
+            numReadByte = 2;               //      
+
+            Wire.requestFrom(lightSensorAddress, numReadByte); //  
+
+                                           //    
+
+            while (Wire.available() < 2)
+
+            ;                     //2 
+
+            firstByte = Wire.read(); //    
+
+            secondByte = Wire.read(); //    
+
+            float lux = (firstByte * 256 + secondByte) / 1.2; //   
+            String luxString="lux : "+(String)lux;
+            Serial.println(luxString); //     
+
+              lcd.setCursor(0,1); //  2 1 
+              lcd.print(luxString); //  
+            }
+
+                                                                                                                                                             37
+   (HW/SW)
+
+     6. [ 4]     LCD 
+
+              I2C   LCD   
+                8 8×5       ()  ()
+                ID 0, 1 
+              1  0~100     ()   () 
+              LCD   
+
+We l c o Me  I 2C  L CD
+0-->
+
+ I2C LCD 7  "0100111" 16 0x27 
+
+                                     38
+   (HW/SW)
+
+         H/W 
+
+                                                                                                                                                                                                                    39
+ NodeMCU  
+
+#include <LiquidCrystal_I2C.h> //LCD                    void setup() {
+                                                          lcd.init(); // lcd 
+int lcdColumns = 16; //                                   lcd.backlight(); //  
+int lcdRows = 2; //                                       lcd.print(InitMessage); //  
+                                                          lcd.createChar(0, UpArrow); //    ID 0 
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows); //      lcd.createChar(1, DownArrow); //    ID 1 
+
+                                                        }
+
+int numValue=0; //                                      void loop() {
+String InitMessage="Welcome I2C LCD"; //                  lcd.setCursor(0,1); //  2 1 
+String numDisplay=""; //" -->"                            numDisplay=(String)numValue+"-->"; // LCD   
+                                                          lcd.print(numDisplay); // " -->" LCD 
+byte UpArrow[]={  //8×5    
+  0b00100,
+  0b01110,                                                 if(numValue%2) lcd.write((byte)1); //    
+  0b11111,                                                 else lcd.write((byte)0); //    
+  0b00100,
+  0b00100,                                                 delay(1000); // 1 
+  0b00100,
+  0b00100,                                                 if(++numValue == 101) { //  101  
+  0b00100};
+                                                              numValue=0; //  0 
+
+                                                              lcd.setCursor(0,1); //  2 1 
+
+byte DownArrow[]={  //8×5                                     lcd.print("  "); //2  
+  0b00100,
+  0b00100,                                                 }
+  0b00100,
+  0b00100,                                              }
+  0b00100,
+  0b11111,
+  0b01110,
+  0b00100};
+
+                                                                                                        40
+MQTT  
+ 
+
+                                                                                                                                                   41
+   (HW/SW)
+
+          1. 
+
+               ESP8266 NodeMCU      I2C  
+            , MQTT   () ,  
+                 
+
+                  H/W  
+
+           2. MQTT 
+
+             MQTT 
+                MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+             MQTT 
+               NodeMCU     
+
+                                                                                                                                                                                                                    42
+   (HW/SW)
+
+ 3. MQTT 
+
+  MQTT    
+ · NodeMCU   : NodeMCU  2    I2C   . , 
+    nodeMCU/light      .
+ ·    :      nodeMCU/light   
+           .
+
+                                                                                                                                                                                                                    43
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU    #include <Wire.h> //I2C  
+
+                const char* ssid = **********"; //WiFi  
+                const char* password = "**********"; // WiFi  
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* outTopic = "nodeMCU/light"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                unsigned long lastTime = 0; // millis()      
+                byte lightSensorAddress=0x23; //7  (0x00100011)
+                byte lightSensorCmd=0x10; //continously H-resolution mode 
+                byte readByte[2]; //       (2)
+                char publishPayload[50]; //      (char)
+
+                void setup() {
+                  Serial.begin(115200); //  
+                  setup_wifi(); // wifi  
+                  client.setServer(mqtt_server, 1883); // MQTT    
+                  Wire.begin(); //I2C  
+
+                }
+
+                                                                            44
+   (HW/SW)
+
+     NodeMCU  
+
+void setup() {
+  Serial.begin(115200); //  
+  setup_wifi(); // wifi  
+  client.setServer(mqtt_server, 1883); // MQTT    
+  Wire.begin(); //I2C  
+
+}
+
+void setup_wifi() {                                 
+  delay(10); // 10ms 
+  WiFi.mode(WIFI_STA); // WiFi STA 
+  WiFi.begin(ssid, password); // WiFi  
+  Serial.println("");
+  Serial.print("Connecting to ");
+  Serial.println(ssid); // WiFi   
+  while (WiFi.status() != WL_CONNECTED) { //   
+     delay(500);
+     Serial.print(".");
+  }
+  Serial.println("");
+  Serial.print("WiFi connected to ");
+  Serial.println(ssid); // WiFi   
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP()); //DHCP  ESP   IP
+
+}
+
+                                                      45
+   (HW/SW)
+
+     NodeMCU  
+
+                                                void loop() {
+                                                  if (!client.connected()) { //     
+                                                    reconnect(); //     
+                                                  }
+                                                  client.loop(); //      
+
+                                                  if (millis() - lastTime > 2000) { // 2  
+                                                    lastTime = millis(); //   
+
+                                                    byte numReadByte=2; //      
+                                                    //        
+                                                    wireSensorCtrl(lightSensorAddress, lightSensorCmd, numReadByte, readByte);
+
+                                                    float lux = (readByte[0]*256 + readByte[1])/1.2; //   
+                                                    Serial.println("illumination value : "+(String)lux); //    
+
+                                                    String strLux=String(lux);
+                                                    strLux.toCharArray(publishPayload, strLux.length());
+                                                    Serial.print("Publish message: ");
+                                                    Serial.println(publishPayload);
+                                                    client.publish(outTopic, publishPayload); //  (   )
+                                                  }
+                                                }
+
+                                                                                                                                                                                                                          46
+void reconnect() {
+  while (!client.connected()) { //     
+    Serial.print("Attempting MQTT connection...");
+    Serial.println(mqtt_server);
+
+    //   ID 
+    String clientId = "ESP8266Client-"; //  Id
+    clientId += String(random(0xffff), HEX); //  Id   
+
+    if (client.connect(clientId.c_str())) { //   
+      Serial.print("connected to");
+      Serial.println(mqtt_server);
+
+    } else {
+      Serial.print("failed, rc=");
+      Serial.print(client.state()); //       
+      Serial.println(" try again in 5 seconds");
+      delay(5000); //   5 
+
+    }
+  }
+}
+
+//         
+void wireSensorCtrl(byte SensorAddress, byte SensorCmd, byte numByte, byte *dataByte) {
+
+  Wire.beginTransmission(SensorAddress); // 7  0()    
+  Wire.write(SensorCmd); //    () 
+  Wire.endTransmission(); //write()      
+
+  Wire.requestFrom(SensorAddress, numByte); //  numByte    
+  int i=0; //      
+  while(Wire.available()) { //     
+
+    *(dataByte+i)=Wire.read(); //    
+    i++; //     1
+  }
+}
+
+                                                                                                                                                                                                   47
+   (HW/SW)
+
+         MQTT Dashboard  
+              ·      Gauge widget Line chart widget   
+               .
+
+                                                                                                                                                                                                                          48
+   (HW/SW)
+
+         MQTT Dashboard  
+
+ Gauge widget                                              Line chart widget
+·                                                         ·     
+
+           option                                                         option                              
+                                                                                                       
+Name                                       0              Name    MQTT enable                          enable
+Min Value                                  300            MQTT                                         mosquitto.org
+Max Value                                  1                      MQTT connection                      nodeMCU/light
+Min Step                                   enable         Design
+MQTT       MQTT enable                     mosquitto.org          Subscribe to topic                   100
+           MQTT connection                 nodeMCU/light                                               ensble
+Design     Subscribe to topic              Half top               Chart           Color
+           Gauge                           < >                                    Points on the chart  enble
+                                           20
+           Text Value          Type                               X axis          Show X axis
+                               Fill color  ensble                 Y axis          Font size
+           Unit                Font size   lux                                    Font color
+                               Color                                              Show Y axis
+                               Font style                                         Font size
+                               Show unit                                          Font color
+                               Unit
+
+                                                                                                                      49
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget)
+
+                                                                                                                                                                                                                          50
+   (HW/SW)
+
+         MQTT Dashboard   (Line chart widget)
+
+                                                                                                                                                                                                                          51
+

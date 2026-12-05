@@ -1,0 +1,60 @@
+// [원본 코드 원문] 출처: [4주] 사물인터넷및실습_디지털출력.pdf p.33~34 ([실습 1] ESP8266 NodeMCU 디바이스에서 3색 RGB LED 제어)
+// 전사 상태: 완전 (PDF 이미지 확대 판독 + _text 대조)
+// 참고: 강의 PDF는 RGBLED_Display()가 loop() 뒤(p.34)에 위치. 출력 문자열 "빨강색","초녹색","파랑색"은 원문 그대로.
+
+const int rLedPin = 5; // D1 3색 LED 중 빨강색 LED와 연결된 핀 번호 변수 정의
+const int gLedPin = 4; // D2 3색 LED 중 초록색 LED와 연결된 핀 번호 변수 정의
+const int bLedPin = 0; // D3 3색 LED 중 파랑색 LED와 연결된 핀 번호 변수 정의
+
+void setup() {
+  pinMode(rLedPin, OUTPUT); // rLED를 출력 설정
+  pinMode(gLedPin, OUTPUT); // gLED를 출력 설정
+  pinMode(bLedPin, OUTPUT); // bLED를 출력 설정
+
+  digitalWrite(rLedPin, LOW); //rLED에 LOW 출력(rLED 끄기)
+  digitalWrite(gLedPin, LOW); //gLED에 LOW 출력(gLED 끄기)
+  digitalWrite(bLedPin, LOW); //bLED에 LOW 출력(bLED 끄기)
+  Serial.begin(115200);
+}
+
+void loop() {
+  for(int i=0;i<5;i++) { //for 문을 이용하여 3색 LED에 순차적으로 HIGH, LOW를 출력
+     RGBLED_Display(i); //RGB LED에 순차적으로 HIGH 출력(0: 꺼짐, 1:빨간색, 2:초록색, 3:파란색, 4:백색)
+    delay(1000); //1000ms 지연
+  }
+}
+
+void RGBLED_Display(int Num){
+  switch (Num) {
+    case 0 :
+      digitalWrite(rLedPin, LOW); //rLED 끄기
+      digitalWrite(gLedPin, LOW); //gLED 끄기
+      digitalWrite(bLedPin, LOW); //bLED 끄기
+      Serial.println("LED 끄기");
+      break;
+    case 1 :
+      digitalWrite(rLedPin, HIGH); //rLED 켜기
+      digitalWrite(gLedPin, LOW); //gLED 끄기
+      digitalWrite(bLedPin, LOW); //bLED 끄기
+      Serial.println("빨강색 LED ON");
+      break;
+    case 2 :
+      digitalWrite(rLedPin, LOW); //rLED 끄기
+      digitalWrite(gLedPin, HIGH); //gLED 켜기
+      digitalWrite(bLedPin, LOW); //bLED 끄기
+      Serial.println("초녹색 LED ON");
+      break;
+    case 3 :
+      digitalWrite(rLedPin, LOW); //rLED 끄기
+      digitalWrite(gLedPin, LOW); //gLED 끄기
+      digitalWrite(bLedPin, HIGH); //bLED 켜기
+      Serial.println("파랑색 LED ON");
+      break;
+    case 4 :
+      digitalWrite(rLedPin, HIGH); //rLED 켜기
+      digitalWrite(gLedPin, HIGH); //gLED 켜기
+      digitalWrite(bLedPin, HIGH); //bLED 켜기
+      Serial.println("백색 LED ON");
+      break;
+  }
+}

@@ -1,0 +1,8 @@
+// ===== [시험 수정 구간: 통신] =====  통신 = LoRa RYLR896 (교재 14장, UART AT 명령) — LORA_PROTOCOL.md §1~3
+#define MY_ADDRESS   {{MY_ADDR}}       // 내 LoRa 주소 (A 게이트웨이=116, B 엔드노드=115, 과제 14주는 1184/1183)
+#define PEER_ADDRESS {{PEER_ADDR}}       // 상대 LoRa 주소
+#define NETWORK_ID   6         // 두 보드 동일
+#define RxPin        12        // D6(GPIO12) ← LoRa TXD   (RC522와 같이 쓰면 0 = D3)
+#define TxPin        14        // D5(GPIO14) → LoRa RXD   (RC522와 같이 쓰면 2 = D4)
+#define LOCAL_TEST   0         // 1: 시리얼 모니터 입력을 상대에게 안 보내고 이 보드에서 직접 처리 (상대 없이 단독 시험)
+// ===== [수정 구간 끝] =====

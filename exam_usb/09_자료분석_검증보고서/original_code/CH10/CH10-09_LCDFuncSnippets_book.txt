@@ -1,0 +1,43 @@
+// [원본 코드 원문] 출처: 교재 10장 10.4절 p.271~276 (PDF p279~284) LiquidCrystal_I2C 함수 표의 예시 코드 조각
+// 전사 상태: 완전 (조각 코드 — 단독 컴파일용 아님). 교재 조판 꺾쇠 〈 〉 → < > 로 옮김.
+// 강의판과 차이: 교재에는 scrollDisplayRight/Left 표가 없고, 대신 write(97)/print(97) 예가 있음.
+
+// ---- p.271 ----
+#include <LiquidCrystal_I2C.h> //LiquidCrystal_I2C 라이브러리 삽입
+
+// ---- p.272: 생성자 ----
+LiquidCrystal_I2C lcd(addr, cols, rows);
+(예) LiquidCrystal_I2C lcd(0x27, 16, 2); // LCD 주소를 0x27로 설정하고, 16x2 크기의 디스플레이를 사용
+
+// ---- p.273: setCursor ----
+(예) lcd.setCursor(4,0);
+
+// ---- p.274: write / print ----
+(예) lcd.setCursor(4,0);
+     lcd.write(97) // 97에 해당하는 문자 a 출력
+(예) lcd.setCursor(4,0);
+     lcd.print(97) // 문자열 97 출력
+
+// ---- p.275: 사용자 정의문자(그림 10.10) ----
+byte UpArrow[]={
+  0b00100,
+  0b01110,
+  0b11111,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b00100,
+  0b00100};
+byte UpArrow[]={
+  0x04,
+  0x0e,
+  0x1f,
+  0x04,
+  0x04,
+  0x04,
+  0x04,
+  0x04};
+
+// ---- p.276 ----
+lcd.createChar(0, UpArrow); // 위쪽 화살표를 정의문자 ID 0에 할당하는 경우
+lcd.write((byte)0); //정의문자 ID 0에 할당된 위쪽 화살표를 출력

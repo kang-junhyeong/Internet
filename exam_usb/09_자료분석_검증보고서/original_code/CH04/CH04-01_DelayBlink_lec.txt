@@ -1,0 +1,23 @@
+// [원본 코드 원문] 출처: [4주] 사물인터넷및실습_디지털출력.pdf p.12 ([실습 1] delay() 함수를 사용하여 LED 깜박임 제어)
+// 전사 상태: 완전 (PDF 이미지 + _text 대조)
+
+const int ledPin=14; //D5 LED에 연결된 핀 번호 정의
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT); // 온보드 LED 출력설정
+  pinMode(ledPin, OUTPUT); // 오프보드 LED 핀 출력설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+      digitalWrite(LED_BUILTIN, LOW);   // 온보드 LED 켬
+      digitalWrite(ledPin, HIGH);   // 오프보드 LED 켬
+      Serial.println("온보드 LED ON, 오프보드 LED ON");
+      delay(2000);
+
+      digitalWrite(LED_BUILTIN, HIGH);  // 온 보드 LED 끔
+      digitalWrite(ledPin, LOW);  // 오프보드 LED 끔
+      Serial.println("온보드 LED OFF, 오프보드 LED OFF");
+      delay(2000);
+}

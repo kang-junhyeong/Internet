@@ -1,0 +1,32 @@
+// [원본 코드 원문] 출처: 교재 8장 8.3 [실험 8-3] NodeMCU 디바이스 프로그램 p.222 (PDF p230), 회로 [그림 8.8] p.221 (PDF p229)
+// 전사 상태: 완전 (교재에는 스케치 파일명 라벨 없음)
+// 강의 p.20과 차이: "void IRAM_ATTR", 문자열 "움직임 감지!!!"(앞 공백 없음)·"출력시간 종료!!!"(띄어쓰기), setup 주석 "(CHANGE 모드)", "// LED 끄기"
+
+const int ledPin= 14; // D5 LED에 연결된 핀 번호 정의
+const int motionSensorPin= 2; // D4 PIR 센서가 연결된 핀 번호 정의
+
+// 하드웨어 ISR (움직임 감지)
+void IRAM_ATTR detectsMovement() {
+  if (digitalRead(motionSensorPin) == HIGH) { // RISING에서 인터럽트 발생
+    Serial.println("움직임 감지!!!");
+    digitalWrite(ledPin, HIGH);
+  }
+  else { // FALLING에서 인터럽트 발생
+    Serial.println("출력시간 종료!!!");
+    digitalWrite(ledPin, LOW);
+  }
+}
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+
+  // 하드웨어 ISR (CHANGE 모드)
+  attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, CHANGE);
+  pinMode(ledPin, OUTPUT); // LED 핀 출력 설정
+  digitalWrite(ledPin, LOW); // LED 끄기
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+
+}

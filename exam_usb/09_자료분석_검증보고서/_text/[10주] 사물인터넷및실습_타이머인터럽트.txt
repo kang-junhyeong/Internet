@@ -1,0 +1,551 @@
+[MQTT  NodeMCU  
+                    ]
+
+       - NodeMCU   
+
+ 
+
+                                                                                                                                                2
+1.    
+
+  :  ( )   ( )    
+            
+  :
+-            
+-     (ISR)     
+       
+
+                                                                                                                                                                                                                                 3
+2. (Timer)
+
+ (timer) :  .             
+
+
+
+
+
+  2560             ESP8266 NodeMCU  
+
+                                      4
+    : delay()           
+             
+           
+
+ () delay()   millis() 
+
+                                 delay ()      [ ]  millis()
+                                                  
+                                     .             
+                                                    
+                                                 .
+
+void loop() {                    void loop() {
+    digitalWrite(ledPin, HIGH);      if(millis()-time>2000) { //millis()     2
+    delay(2000); // 2                time=millis(); //   
+
+}                                    ........
+
+                                 }
+
+                                                                                5
+3. (Timer) 
+
+     
+ ESP8266 NodeMCU     80MHz    
+      (ISR)    
+   .
+ ESP8266     Timer0 Timer1  Timer0 WiFi  
+    Timer1  .
+       3rd party  Ticker  
+   Ticker    .
+
+                                                                                                                                                                                                                      6
+4. Ticker   
+
+1) Ticker   
+
+-      Ticker      
+
+                                                                                                                                                                                                                               7
+2) Ticker    
+
+ Ticker      
+() Ticker timer; // Ticker  
+
+void timer.attach(long period, ISR);
+
+          (ISR)    
+
+   period                                 
+   ISR                                  (ISR)
+   void                               
+
+�  ISR  :
+ICACHE_RAM_ATTR void ISR  () {
+
+      [  ]
+}
+
+                                                                                                                                                                                                                      8
+void timer.attach_ms(long period, ISR);
+
+   ms       (ISR)    
+
+   period                                ms    
+   ISR                                     (ISR)
+   void                                  
+
+void timer.detach(void)
+
+    
+
+   void                  
+
+   void                  
+
+                                                  9
+5.  
+
+   Timer0 WiFi   Timer1   .
+ Ticker    Timer1         
+     .
+    
+
+void timer1_attachInterrupt(ISR)
+
+       (ISR) 
+
+   ISR     (ISR)
+
+   void  
+
+�  ISR  :
+ICACHE_RAM_ATTR void ISR  () {
+
+      [  ]
+}
+
+                                                                                                                                                                                                                   10
+void timer1_enable(uint8_t divider, uint8_t int_type, uint8_t reload);
+
+   timer1 
+
+                           - TIM_DIV1 = 0, //80MHz (1 tick = 1/80 us)
+
+   divider                 - TIM_DIV16 = 1, //5MHz (1 tick = 1/5 us)
+
+                           - TIM_DIV256 = 3 //312.5Khz (1 tick = 3.2us)
+
+   int_type                - TIM_EDGE = 0
+                           - TIM_LEVEL = 1
+
+   reload                  - TIM_SINGLE = 0 //         .
+                           - TIM_LOOP = 1 //      
+
+   void                    
+
+void timer1_disable(void)
+
+            
+
+           void              
+
+           void              
+
+                                                                         11
+void timer1_write(uint32_t ticks)
+
+         
+
+   ticks     (   8388607)
+
+   void   
+
+                                   12
+NodeMCU 
+   
+
+                                                                                                                                                                         13
+   (HW/SW)
+
+          1. 
+
+                 ESP8266 NodeMCU   PIR     Ticker
+                      
+
+2. 
+
+           SEN0171 PIR     LED
+NodeMCU  Micro 5pin USB         220 
+                                    1
+     1  1  1               1
+
+                                                   14
+   (HW/SW)
+
+       3. [ 1] Ticker   LED  
+
+                 LED D5(GPIO14)   
+                 Ticker    2  LED (On-Off)
+               H/W 
+
+                                                                                                                                                                                                                                           15
+#include <Ticker.h> // Ticker  
+const int ledPin = 14; // D5 LED    
+Ticker blinker; // Ticker  
+// Ticker  ISR
+void changeState() {
+
+  digitalWrite(ledPin, !(digitalRead(ledPin))); // ledPin  
+}
+void setup(){
+
+  Serial.begin(115200); //  
+  pinMode(ledPin,OUTPUT); // LED   
+  blinker.attach(2, changeState); //2  ISR    
+}
+void loop(){
+}
+
+                                                                                                                                                                                                                       16
+   (HW/SW)
+
+      4. [ 2] Ticker    
+
+                ESP8266 NodeMCU   PIR      
+                (  LOW HIGH )     RISING( LOW
+                HIGH )  
+                Ticker  1   
+                   Ticker    10  LED .
+
+                H/W 
+
+                                                                                                                                                                                                                                           17
+#include "Ticker.h" // Ticker                void setup() {
+
+const int ledPin = 14; // D5 LED               pinMode(motionSensorPin, INPUT); //PIR   
+const int motionSensorPin = 2; // PIR      
+                                               //   , ISR ,   
+#define timeSeconds 10 // 10                   attachInterrupt(digitalPinToInterrupt(motionSensorPin),
+Ticker timer2; // Ticker                     detectsMovement, RISING);
+volatile int count = 0; // 10   
+boolean motionDetect=false; //                 pinMode(ledPin, OUTPUT); // LED  
+                                               digitalWrite(ledPin, LOW); //LED 
+//      (ISR),                                 Serial.begin(115200); //  
+ICACHE_RAM_ATTR void detectsMovement() {     }
+
+  Serial.println( !!!");                     void loop() {
+  motionDetect=true;                           if(motionDetect) {
+                                                digitalWrite(ledPin, HIGH);
+  // 1                                         }
+  timer2.attach(1, printCounter); // 1         else {
+  count=0; //                                   digitalWrite(ledPin, LOW);
+}                                              }
+
+//    (ISR), 10                              }
+void printCounter() {
+
+  count++;
+  Serial.print("Counter : ");
+  Serial.println(count);
+  if(count==timeSeconds) { // 
+
+   timer2.detach(); //  
+   motionDetect=false; //   
+  }
+}
+
+                                             18
+   (HW/SW)
+
+     5. [ 3]     
+
+            [ 2]   Ticker     
+            , ESP8266 NodeMCU   PIR    
+                    
+           10  LED .
+
+                                                                                                                                                                                                                               19
+ NodeMCU  
+
+                                const int ledPin = 14; // D5 LED    
+                                const int motionSensorPin = 2; // PIR      
+
+                                #define timeSeconds 10 // 10 
+                                volatile int count = 0; // 10   
+                                boolean motionDetect=false; //    
+
+                                //      (ISR),  
+                                ICACHE_RAM_ATTR void detectsMovement() {
+
+                                  Serial.println("MOTION DETECTED!!!");
+                                  motionDetect=true; //  
+
+                                  timer1_enable(TIM_DIV16, TIM_EDGE, TIM_LOOP); // 1 
+                                  timer1_write(5000000); // 1 1    
+                                  count=0; //   
+                                }
+
+                                //    (ISR), 10 
+                                void printCounter() {
+
+                                  count++; //   
+                                  Serial.print("Counter : ");
+                                  Serial.println(count);
+                                  if(count==timeSeconds) { //  
+
+                                    timer1_disable(); //  
+                                    motionDetect=false; //   
+                                  }
+                                }
+
+                                                                                                                                                                                                                                            20
+ NodeMCU  
+
+                    void setup() {
+
+                      pinMode(motionSensorPin, INPUT); //PIR   
+
+                      //   , ISR ,   
+                      attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, RISING);
+
+                      pinMode(ledPin, OUTPUT); // LED  
+                      digitalWrite(ledPin, LOW); //LED 
+                      Serial.begin(115200); //  
+                      timer1_attachInterrupt(printCounter); //  ISR 
+                    }
+
+                    void loop() {
+                      if(motionDetect) {
+                        digitalWrite(ledPin, HIGH);
+                      }
+                      else {
+                        digitalWrite(ledPin, LOW);
+                      }
+
+                    }
+
+                                                                                                                                                                                                                                            21
+MQTT   NodeMCU PIR
+   (NodeMCU
+  )
+
+                                                                                                                                                                                                    22
+   (HW/SW)
+
+                 1. 
+                    ESP8266 NodeMCU   PIR      
+
+                    , MQTT   PIR  ( )
+                  LED (Ticker   1  10  LED )  
+                     
+
+                      [ 2]   
+
+               2. MQTT 
+
+                   MQTT 
+                      MQTT  "test.mosquitto.org"  ( "mqtt-dashboard.com")
+
+                   MQTT 
+                     NodeMCU     
+
+                                                                                                                                                                                                                                       23
+3. MQTT 
+
+� NodeMCU    ()  NodeMCU    () .
+� NodeMCU   : NodeMCU     PIR   
+Ticker  1   .      
+ ,  "nodeMCU/pirState"  " ." . Ticker  
+ LED 1  10 ,   "nodeMCU/ledState"  1 10 
+ . 10   "nodeMCU/pirState"  "10  LED !!!" 
+"nodeMCU/ledState"  0  .
+�    :    "nodeMCU/pirState    
+ .  "nodeMCU/ledState"      LED   
+  PIR   LED  .
+
+                                                                                                                                                                                                                                              24
+   (HW/SW)      #include <ESP8266WiFi.h> // ESP8266WiFi  
+                #include <PubSubClient.h> // MQTT Pub/Sub   
+     NodeMCU    #include <Ticker.h> // Ticker  
+
+                const int ledPin = 14; // D5 LED    
+                const int motionSensorPin = 2; // D4 PIR     
+
+                const char* ssid = "************"; //WiFi   
+                const char* password = "************"; // WiFi   
+
+                const char* mqtt_server = "test.mosquitto.org"; //mqtt 
+
+                // ------------------------
+                const char* outTopicPirState = "nodeMCU/pirState"; //   
+                const char* outTopicLedState = "nodeMCU/ledState"; //   
+
+                WiFiClient espClient;
+                PubSubClient client(espClient); // client  
+
+                char publishPayload[50]; //     
+
+                boolean motionDetection=false; //   
+                boolean timerEnd=false; // 10  
+                boolean timerProgress=false; //   
+
+                #define timeSeconds 10 // 10 
+                Ticker timer2; // Ticker  
+                volatile int count = 0; // 10   
+
+                                                                          25
+   (HW/SW)  void setup() {
+              pinMode(motionSensorPin, INPUT); // PIR   
+
+            //   , ISR ,   
+            attachInterrupt(digitalPinToInterrupt(motionSensorPin), detectsMovement, RISING);
+
+            pinMode(ledPin, OUTPUT); // LED   
+            digitalWrite(ledPin, LOW); // LED off
+            Serial.begin(115200); //  
+
+              setup_wifi(); // wifi  
+              client.setServer(mqtt_server, 1883); // MQTT    
+            }
+
+            void setup_wifi() {                                 
+              delay(10); // 10ms 
+              WiFi.mode(WIFI_STA); // WiFi STA 
+              WiFi.begin(ssid, password); // WiFi  
+              Serial.println("");
+              Serial.print("Connecting to ");
+              Serial.println(ssid); // WiFi   
+              while (WiFi.status() != WL_CONNECTED) { //   
+               delay(500);
+               Serial.print(".");
+              }
+              Serial.println("");
+              Serial.print("WiFi connected to ");
+              Serial.println(ssid); // WiFi   
+              Serial.print("IP address: ");
+              Serial.println(WiFi.localIP()); //DHCP  ESP   IP
+
+            }
+
+                                                                                               26
+   (HW/SW)
+
+                                     //       (ISR),  
+                                     ICACHE_RAM_ATTR void detectsMovement() {
+
+                                       motionDetection=true; //  
+                                       timer2.attach(1, printCounter); // 1  
+                                       count=0; //   
+                                     }
+                                     //    (ISR), 10 
+                                     void printCounter() {
+                                       count++; //   
+                                       if(count==timeSeconds) { // 
+
+                                         timer2.detach(); //  
+                                         timerEnd=true; //  10 
+                                       }
+                                       timerProgress=true; //   
+                                     }
+
+                                                                                                                                                                                                                                              27
+   (HW/SW)
+
+void loop() {                                      void reconnect() {
+  if (!client.connected()) { //     
+   reconnect(); //                                   while (!client.connected()) { //     
+  }                                                   Serial.print("Attempting MQTT connection...");
+  client.loop(); //                                   Serial.println(mqtt_server);
+
+  if(motionDetection) { //                            //   ID 
+   Serial.println("MOTION DETECTED!!!"); //           String clientId = "ESP8266Client-"; //  Id
+   digitalWrite(ledPin, HIGH); // LED                 clientId += String(random(0xffff), HEX); //  Id   
+   publishMessage("pirState"," ."); //  
+   publishMessage("ledState","1"); //                 if (client.connect(clientId.c_str())) { //   
+   motionDetection=false; //                            Serial.print("connected to");
+                                                        Serial.println(mqtt_server);
+  }
+                                                      } else {
+  if(timerProgress) { //                                Serial.print("failed, rc=");
+   Serial.print("Counter : ");                          Serial.print(client.state()); //      
+   Serial.println(count);
+   publishMessage("ledState",String(count)); //    
+   timerProgress=false; //                              Serial.println(" try again in 5 seconds");
+                                                        delay(5000); //   5 
+  }
+                                                      }
+  if(timerEnd) { // 10                               }
+   Serial.println("10  LED  !!!");                 }
+   digitalWrite(ledPin, LOW); // LED 
+   publishMessage("pirState","10  LED ."); //                                                                                                                                  28
+   publishMessage("ledState","0"); //  
+   timerEnd=false; // 10   
+
+  }
+}
+   (HW/SW)
+
+                             void publishMessage(String state, String message) {
+                                 message.toCharArray(publishPayload,message.length()+1);
+                                 Serial.print("Publish message: ");
+                                 Serial.println(publishPayload);
+                                 if (state == "pirState" ) {
+                                     client.publish(outTopicPirState, publishPayload); //  (   )
+                                 }
+                                 else if (state == "ledState" ){
+                                     client.publish(outTopicLedState, publishPayload); //  (   )
+                                 }
+
+                             }
+
+                                                                                                                                                                                                                                              29
+   (HW/SW)
+
+         MQTT Dashboard  
+                  � text widget  PIR    
+                  � gauge widget  LED  
+
+                                                                                                                                                                                                                                              30
+   (HW/SW)
+
+         MQTT Dashboard  
+
+ Text widget                                         Gauge widget
+�                                                   �     
+
+              option                                           option                              
+                                  PIR                                                   LED_10
+Name    MQTT enable               enable            Name                                0
+MQTT                              mosquitto.org     Min Value                           10
+        MQTT connection           nodeMCU/pirState  Max Value                           1
+Design                            20                Min Step                            enable
+        Subscribe to topic                          MQTT       MQTT enable              mosquitto.org
+                                  disable                                               nodeMCU/ledState
+                      Font size                     Design     MQTT connection          Half top
+                                                                                        < >
+        Text Value Color                                       Subscribe to topic       20
+
+                      Font style                               Gauge        Type        disable
+                                                                            Fill color
+
+        Unit          Show unit                                             Font size
+
+                                                               Text Value   Color
+
+                                                                            Font style
+
+                                                               Unit         Show unit
+
+                                                                                                          31
+   (HW/SW)
+
+         MQTT Dashboard   (Text widget)
+
+                                                                                                                                                                                                                                              32
+   (HW/SW)
+
+         MQTT Dashboard   (Gauge widget)
+
+                                                                                                                                                                                                                                              33
+

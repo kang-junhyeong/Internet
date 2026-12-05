@@ -1,0 +1,22 @@
+// [원본 코드 원문] 출처: [9주] 사물인터넷및실습_하드웨어인터럽트.pdf p.15 ([실습 1] 폴링방식, 회로 p.14)
+// 전사 상태: 완전
+// 회로: PIR(SEN0171) 출력 → D4(GPIO2), Vcc → 3V, GND → GND
+// 교재 실험 8-1(ESP8266_PIR_Polling, p.219)과 공백 차이만 있음(교재: "motionSensorPin= 2;") → CH08-03_PIRPolling_book.txt
+// 주의: 원문 시리얼 모니터 캡처(p.15)는 "MOTION DETECTED!!!" 5줄이지만 코드는 " 움직임 감지!!!"를 출력 (캡처와 코드 불일치)
+
+const int motionSensorPin = 2; // D4 PIR 센서가 연결된 핀 번호 정의
+boolean lastPirStatus=LOW; //이전 PIR 상태
+boolean currentPirStatus=LOW; //현재 PIR 상태
+
+void setup() {
+  pinMode(motionSensorPin, INPUT); // PIR 센서를 입력으로 설정
+  Serial.begin(115200); // 통신속도 설정
+}
+
+void loop() {
+  currentPirStatus=digitalRead(motionSensorPin); //현재 PIR 센서 상태 읽음
+  if(lastPirStatus==LOW && currentPirStatus==HIGH) { //움직임 감지 (LOW to HIGH)
+    Serial.println( " 움직임 감지!!!");
+  }
+  lastPirStatus=currentPirStatus; //이전 PIR 상태를 현재 PIR 상태로 변경
+}

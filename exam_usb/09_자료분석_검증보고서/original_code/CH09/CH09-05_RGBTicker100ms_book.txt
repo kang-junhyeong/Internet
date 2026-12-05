@@ -1,0 +1,65 @@
+// [원본 코드 원문] 출처: 교재 9장 실험 9-5 p.247~249 (PDF p255~p257), 스케치명 ESP8266_Ticker_RGBLEDCtrl_100msTimer
+//   (인쇄 글꼴상 "1"이 "I"처럼 보여 "I00msTimer"로도 읽힘 — 100ms로 판단)
+// 전사 상태: 완전 (스캔 이미지 판독. 교재 텍스트 대조본 없음). 강의 PDF에는 없음(교재 전용)
+// 회로: 그림 9.7 (실험 9-4와 동일) R=D1(GPIO5), G=D2(GPIO4), B=D3(GPIO0), 캐소드 공통 COM=GND, 각 220Ω
+
+#include "Ticker.h" // Ticker 라이브러리 삽입
+
+const int rLedPin = 5; // D1 3색 LED 중 빨간색 LED와 연결된 핀 번호 변수 정의
+const int gLedPin = 4; // D2 3색 LED 중 초록색 LED와 연결된 핀 번호 변수 정의
+const int bLedPin = 0; // D3 3색 LED 중 파란색 LED와 연결된 핀 번호 변수 정의
+
+Ticker timer2; // Ticker 객체 생성
+volatile int colorSelect=0; //색 선택을 저장하는 변수 선언
+volatile int intCount=0; //인터럽트 발생 횟수를 저장하는 변수
+
+void IRAM_ATTR colorChange() { // 인터럽트 서비스 루틴
+  intCount++; // 0.1초 마다 인터럽트 횟수 증가
+  if(intCount == 10) { //1초에 도달했는지 확인
+    colorSelect++;  // 색 선택 값 증가
+    if(colorSelect == 4) colorSelect=0; // 4의 배수이면 초기화
+    intCount=0; //인터럽트 횟수를 초기화
+  }
+}
+
+void RGBLED_Display(int Num) {
+  switch (Num) {
+    case 0 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 1 :
+       digitalWrite(rLedPin, HIGH);  //rLED 켜기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 2 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, HIGH);  //gLED 켜기
+       digitalWrite(bLedPin, LOW);  //bLED 끄기
+      break;
+    case 3 :
+       digitalWrite(rLedPin, LOW);  //rLED 끄기
+       digitalWrite(gLedPin, LOW);  //gLED 끄기
+       digitalWrite(bLedPin, HIGH);  //bLED 켜기
+      break;
+  }
+}
+
+void setup() {
+  pinMode(rLedPin, OUTPUT); // rLED를 출력으로 설정
+  pinMode(gLedPin, OUTPUT); // gLED를 출력으로 설정
+  pinMode(bLedPin, OUTPUT); // bLED를 출력으로 설정
+
+  digitalWrite(rLedPin, LOW);  //rLED에 LOW 출력(rLED 끄기)
+  digitalWrite(gLedPin, LOW);  //gLED에 LOW 출력(gLED 끄기)
+  digitalWrite(bLedPin, LOW);  //bLED에 LOW 출력(bLED 끄기)
+
+  timer2.attach_ms(100, colorChange); // 타이머를 0.1초로 설정, 타이머 시작
+}
+
+void loop() {
+   RGBLED_Display(colorSelect); // RGB LED  색 표시
+                                // (0:끄기, 1:빨간색, 2:초록색, 3:파란색)
+}
