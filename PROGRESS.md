@@ -4,7 +4,14 @@
 > 마지막 갱신: 2026-12-07
 
 ## 현재 단계
-**전체 완료 (Stage 0~10)** — 결과 요약 `exam_usb/09_자료분석_검증보고서/FINAL_REPORT.md`. 남은 일: 실제 보드 하드웨어 테스트(VERIFICATION_REPORT §6 우선순위), USB 반입 범위 확인. 수정 시 `bash tools/compile_all.sh <폴더>` → `node tools/check_headers.js` → `node tools/gen_code_index.js` → `node tools/check_guide_paths.js` → git commit/push
+**전체 완료 (Stage 0~10) + 10_주차별_참조 주석 보강** — 결과 요약 `exam_usb/09_자료분석_검증보고서/FINAL_REPORT.md`. 남은 일: 실제 보드 하드웨어 테스트(VERIFICATION_REPORT §6 우선순위), USB 반입 범위 확인. 수정 시 `bash tools/compile_all.sh <폴더>` → `node tools/check_headers.js` → `node tools/gen_code_index.js` → `node tools/check_guide_paths.js` → git commit/push
+
+## 다음 작업
+- 10_주차별_참조 주석 보강 완료 (2026-12-07)
+  - 전체 CH (CH01~CH15, CH14 제외) 패턴 구성표 추가
+  - CH01/CH04/CH05/CH06/CH07/CH08/CH09/CH10 에 5존 조립 가이드 추가
+  - 분리 스케치 생성: CH10_A/_B/_C/_D/_E, CH01_A, CH04_A, CH06_A, CH07_A, CH08_A, CH09_A
+  - 기존 실행 코드 수정 없이 주석만 추가 (컴파일 영향 없음)
 
 ## 단계별 완료 현황
 | 단계 | 상태 | 비고 |

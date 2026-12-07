@@ -1,3 +1,17 @@
+// ==============================================================
+// [CH08 기능 구성표]
+// ┌──────────┬────────────────────────────────────────────────────┬──────────────┐
+// │ 패턴     │ 용도                                               │ 분리파일     │
+// ├──────────┼────────────────────────────────────────────────────┼──────────────┤
+// │ 패턴 A   │ 터치 FALLING 인터럽트 → RGB 순환 (IRAM_ATTR)      │ _A/          │
+// │ 패턴 B   │ PIR RISING 인터럽트 → 플래그 → LED ON (안전방식) │ 없음         │
+// │ 패턴 C   │ 인터럽트 + millis 디바운스 (200ms 무시)            │ 없음         │
+// │ 패턴 D   │ 터치 CHANGE + Timer1 → 누르는 동안 RGB 순환       │ 없음         │
+// └──────────┴────────────────────────────────────────────────────┴──────────────┘
+// 시험 전략: 터치 인터럽트 RGB → 패턴 A  / 플래그 방식 → 패턴 B
+//            디바운스 필요 → 패턴 C  / CHANGE+Timer1 → 패턴 D
+// ==============================================================
+
 // CH08_HWInterrupt.ino — 하드웨어 인터럽트 패턴 참조 (8장)
 // 패턴 A~C: 코드 검토 완료 / 실제 하드웨어 검증 필요
 // 패턴 D [추가]: 10주차 과제 기반 — CHANGE 에지 + Timer1 조합 / 코드 검토 완료 / 실제 하드웨어 검증 필요
@@ -37,6 +51,27 @@
 // ─ RGB LED (캐소드 공통, 220Ω 직렬):
 //     R=D1(GPIO5)  G=D2(GPIO4)  B=D3(GPIO0)
 // =====================================================================
+
+// ============================================================
+// [기능 조립 가이드: 하드웨어 인터럽트]
+// 시험 키워드: "IRAM_ATTR", "attachInterrupt", "FALLING", "volatile", "전방선언"
+//
+// [1. INCLUDE]  없음
+// [2. GLOBAL]   volatile int touchInputNum = 0;  // [필수] volatile
+//               void IRAM_ATTR touchOccur(void);  // [필수] 전방선언
+// [3. FUNCTION] void IRAM_ATTR touchOccur(void) { touchInputNum++; ... }
+//               // [주의] ISR 안에서 Serial·delay·Wire 절대 금지
+// [4. SETUP]    attachInterrupt(digitalPinToInterrupt(pin), touchOccur, FALLING);
+// [5. LOOP]     static int lastNum = -1;
+//               if (touchInputNum != lastNum) { lastNum=touchInputNum; RGBLED_Display(...); }
+//
+// [수정 조건] 모드 변경: FALLING → RISING (PIR), CHANGE (눌림+뗌 모두)
+// [추가 예시] Polling → 인터럽트 전환:
+//   기존 loop()의 digitalRead 조건문 제거
+//   대신 attachInterrupt 추가, ISR에서 플래그 세트, loop에서 처리
+// [주의] ISR 앞에 반드시 전방선언: void IRAM_ATTR 함수명(void);
+//        공유 변수 반드시 volatile / D0(GPIO16) 인터럽트 불가
+// ============================================================
 
 // ================================================================
 // 패턴 A (메인, compilable)
