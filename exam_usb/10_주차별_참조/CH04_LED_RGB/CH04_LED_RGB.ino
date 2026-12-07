@@ -1,96 +1,13 @@
-// ==============================================================
-// [CH04 기능 구성표]
-// ┌──────────┬─────────────────────────────────────────────────┬──────────────┐
-// │ 패턴     │ 용도                                            │ 분리파일     │
-// ├──────────┼─────────────────────────────────────────────────┼──────────────┤
-// │ 패턴 A   │ 시리얼 숫자 0~4 → RGB 색상 제어                │ _A/          │
-// │ 패턴 B   │ "LED ON"/"LED OFF" → 외부 단일 LED 토글        │ _B/          │
-// │ 패턴 C   │ MQTT subscribe → RGB (인터넷 필요, 시험장 불가) │ 없음         │
-// │ 패턴 D   │ millis 2초 주기 LED 블링크 (비차단)             │ _D/          │
-// └──────────┴─────────────────────────────────────────────────┴──────────────┘
-// 시험 전략: RGB 색상 제어 → 패턴 A (RGBLED_Display() 함수 재사용 패턴)
-//            단일 LED 토글 → 패턴 B  / 비차단 블링크 → 패턴 D
-// ==============================================================
-
-// CH04_LED_RGB.ino — LED/RGB 제어 패턴 참조 (4장)
-// 검증 상태: 코드 검토 완료 / 실제 하드웨어 검증 필요
-//
-// [패턴 목록]
-//   A  시리얼 명령 0~4 → RGB LED 색상 제어 (활성)
-//   B  시리얼 "LED ON"/"LED OFF" → 외부 단일 LED 토글
-//   C  MQTT subscribe → RGB 제어 (인터넷 필요 — 시험장 사용 불가)
-//   D  millis() 기반 2초 주기 LED 블링크 (비차단)
-//
-// [시험 조건별 수정 요점]
-//   RGB 핀 교재 기본(D1/D2/D3) 사용 중. LoRa와 함께 쓰면 LCD(D1/D2) 충돌
-//   → LoRa + LCD + RGB 결합 시 RGB를 D7/D8/D3로 이동 (CH14 패턴 H 참조)
-//   단일 LED → RGB: 패턴 B에 RGBLED_Display() 추가
-//   digitalWrite → analogWrite: PWM 밝기 제어 (CH07 패턴 참조)
-//   명령 문자열 "LED ON" → LoRa 수신: rx == "LED ON" 조건문 그대로 사용
-
-// =====================================================================
-// [필기 개념]
-// ─ 디지털 출력: pinMode(핀, OUTPUT) → digitalWrite(핀, HIGH/LOW)
-// ─ 온보드 LED : D4 (GPIO2) — 부논리! LOW=켜짐, HIGH=꺼짐
-//                D0 (GPIO16)도 부논리 온보드 LED
-// ─ 외부 LED   : D5 (GPIO14) — 양논리 (HIGH=켜짐)
-// ─ RGB LED (캐소드 공통, 220Ω 직렬):
-//     R = D1 (GPIO5)
-//     G = D2 (GPIO4)
-//     B = D3 (GPIO0)  ※ D3(GPIO0)은 부팅 스트래핑 핀 — HIGH 필요
-// ─ ESP8266 D-라벨 ↔ GPIO 대응:
-//     D0=16, D1=5, D2=4, D3=0, D4=2, D5=14, D6=12, D7=13, D8=15
-// ─ analogWrite 범위: 코어 2.x 기본 0~1023
-//   (analogWriteRange(1023) 으로 명시 권장)
-// =====================================================================
-
 // ============================================================
-// [기능 조립 가이드: RGB LED 색상 제어]
-// 시험 키워드: "RGB", "RGBLED_Display", "빨강/초록/파랑", "LED 색상"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   #define rLedPin 5  // D1 — [수정] LoRa+LCD 조합: 13(D7)
-//               #define gLedPin 4  // D2 — [수정] LoRa+LCD 조합: 15(D8)
-//               #define bLedPin 0  // D3 — 주의: 부팅 스트래핑 HIGH 필요
-// [3. FUNCTION] void RGBLED_Display(int Num) { switch(Num) ... }
-//               [결합] CH05·CH08·CH14 등에서 그대로 복사 사용
-// [4. SETUP]    pinMode(rLedPin, OUTPUT); ... RGBLED_Display(0);
-// [5. LOOP]     input = readStringUntil('\n'); RGBLED_Display(input.toInt());
-//
-// [주의] LoRa(D5/D6) + LCD(D1/D2) 함께 사용 시 RGB 핀:
-//   R=D7(GPIO13), G=D8(GPIO15), B=D3(GPIO0) — 과제 14주 구성
-// [주의] D8(GPIO15) 부팅 시 LOW 필요 → G를 D8 사용 시 부팅 중 RGB G 켜짐 가능
-// [수정 예시] LoRa 수신 명령으로 색 변경:
-//   if (rx == "RED") RGBLED_Display(1);
-//   else if (rx == "GREEN") RGBLED_Display(2);
-//   else if (rx == "BLUE") RGBLED_Display(3);
+// CH04_LED_RGB — 통합 원본 참조 (기존 패턴 로직 보존)
+// 실기: 아래 독립 패턴 폴더를 먼저 열기.
+// A: RGB, 0~4, 색 선택 → CH04_LED_RGB_A/CH04_LED_RGB_A.ino
+// B: LED ON, LED OFF, 외부 LED → CH04_LED_RGB_B/CH04_LED_RGB_B.ino
+// C: MQTT, RGB 구독 → CH04_LED_RGB_C/CH04_LED_RGB_C.ino
+// D: millis, 블링크, 주기 → CH04_LED_RGB_D/CH04_LED_RGB_D.ino
+// 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
 // ============================================================
 
-// ================================================================
-// 패턴 A (메인, compilable)
-// 용도: 시리얼 명령(0~4)으로 RGB LED 색상 제어
-//       0=끄기 1=빨강 2=초록 3=파랑 4=백색
-//       시리얼 모니터: 115200, Newline
-// ================================================================
-// ================================================================
-// [패턴 A 선택 조건]
-// 이런 문제가 나오면 이 패턴을 선택:
-//   1. "시리얼 입력 숫자로 RGB 색상을 제어하라" (기본 RGB 제어)
-//   2. LoRa 수신 메시지로 RGB 색상 변경하는 B 보드에서 RGBLED_Display() 재사용
-//   3. 터치 카운트에 따라 색 순환 — CH05 패턴 A와 함께 사용
-// 활성화 방법: 현재 활성 상태. 다른 패턴 사용 시 이 setup/loop를 /* */ 로 감싸기
-// 주의: setup() 과 loop() 는 하나만 활성화해야 함
-// [수정 예시] LoRa 수신 명령으로 색 변경:
-//            if (rx == "RED") RGBLED_Display(1);
-//            else if (rx == "GREEN") RGBLED_Display(2);
-// [수정 예시] RGB 핀 D7/D8/D3으로 이동 (LCD+LoRa 함께 사용 시):
-//            #define rLedPin 13  #define gLedPin 15  #define bLedPin 0
-// [추가 예시] PWM 밝기 제어로 전환:
-//            analogWrite(rLedPin, 128) — 0~1023(코어 2.x 기본)
-//            setup에 analogWriteRange(1023) 추가 권장
-// ================================================================
-
-// ===== [시험 수정 구간] =====
 #define rLedPin 5   // R — D1 (GPIO5)
 #define gLedPin 4   // G — D2 (GPIO4)
 #define bLedPin 0   // B — D3 (GPIO0)

@@ -1,0 +1,92 @@
+// ============================================================
+// CH05 / 패턴 A — 터치할 때마다 RGB 색 순환
+// [키워드] 터치, 폴링, RGB, 하강에지
+// [동작] 현재 상태 → 이전 상태 비교 → 카운트/색 변경
+// [배선] 터치 OUT D4; RGB D1/D2/D3(저항), 공통 GND
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: touchSensorPin, rLedPin, gLedPin, bLedPin, lastTouch, currentTouch, touchInputNum
+// FUNCTION: RGBLED_Display
+// SETUP: Serial.begin(115200); pinMode(touchSensorPin, INPUT); pinMode(rLedPin, OUTPUT); pinMode(gLedPin, OUTPUT); pinMode(bLedPin, OUTPUT); RGBLED_Display(0)
+// LOOP: 현재 상태 → 이전 상태 비교 → 카운트/색 변경 (해당 조건문과 처리 부분 복사).
+// [수정] 누름/뗌 조건, 카운트 범위, 색 변경. 인터럽트면 CH08 A.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
+#define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
+#define rLedPin        5  // D1 (GPIO5) — R
+#define gLedPin        4  // D2 (GPIO4) — G
+#define bLedPin        0  // D3 (GPIO0) — B
+// ===== [수정 구간 끝] =====
+
+
+// ===== [3. FUNCTION] =====
+void RGBLED_Display(int Num) {
+  switch (Num) {
+    case 0:
+      digitalWrite(rLedPin, LOW);
+      digitalWrite(gLedPin, LOW);
+      digitalWrite(bLedPin, LOW);
+      Serial.println("LED 끄기");
+      break;
+    case 1:
+      digitalWrite(rLedPin, HIGH);
+      digitalWrite(gLedPin, LOW);
+      digitalWrite(bLedPin, LOW);
+      Serial.println("빨간색 LED ON");
+      break;
+    case 2:
+      digitalWrite(rLedPin, LOW);
+      digitalWrite(gLedPin, HIGH);
+      digitalWrite(bLedPin, LOW);
+      Serial.println("초록색 LED ON");
+      break;
+    case 3:
+      digitalWrite(rLedPin, LOW);
+      digitalWrite(gLedPin, LOW);
+      digitalWrite(bLedPin, HIGH);
+      Serial.println("파란색 LED ON");
+      break;
+    default:
+      break;
+  }
+}
+
+
+// ===== [2. GLOBAL] =====
+boolean lastTouch    = HIGH;  // 이전 터치 상태 (평상시 HIGH)
+boolean currentTouch = HIGH;
+int     touchInputNum = 0;    // 0=끄기 1=빨강 2=초록 3=파랑
+
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  pinMode(touchSensorPin, INPUT);
+  pinMode(rLedPin, OUTPUT);
+  pinMode(gLedPin, OUTPUT);
+  pinMode(bLedPin, OUTPUT);
+  RGBLED_Display(0);  // 초기: 모두 끄기
+  Serial.println("터치 RGB 순환 준비 (폴링, 하강에지)");
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  currentTouch = digitalRead(touchSensorPin);
+
+  // 하강 에지: HIGH→LOW = 터치하는 순간
+  if (lastTouch == HIGH && currentTouch == LOW) {
+    touchInputNum++;
+    if (touchInputNum == 4) touchInputNum = 0;
+    RGBLED_Display(touchInputNum);
+  }
+
+  lastTouch = currentTouch;
+  delay(10);  // 간단한 디바운스
+}

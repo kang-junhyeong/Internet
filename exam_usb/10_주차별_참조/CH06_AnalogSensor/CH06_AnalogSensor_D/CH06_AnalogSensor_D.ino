@@ -1,0 +1,65 @@
+// ============================================================
+// CH06 / 패턴 D — 조도 센서에서 lux 읽기
+// [키워드] BH1750, 조도, I2C
+// [동작] 측정 명령 → 2바이트 수신 → lux 계산
+// [배선] SCL D1 SDA D2 VCC 3.3V GND, ADDR에 따라 주소
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: <Wire.h>
+// GLOBAL: BH1750_ADDR
+// FUNCTION: 추가 없음
+// SETUP: Serial.begin(115200); Wire.begin(); Wire.beginTransmission(BH1750_ADDR); Wire.write(0x01); Wire.endTransmission()
+// LOOP: 측정 명령 → 2바이트 수신 → lux 계산 (해당 조건문과 처리 부분 복사).
+// [수정] 주소/주기 변경. 2바이트 확보 확인 후 계산; LCD는 CH10 C.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+#include <Wire.h>
+
+// ===== [시험 수정 구간] =====
+
+// ===== [2. GLOBAL] =====
+#define BH1750_ADDR 0x23  // ADDR 핀 GND 시 0x23, VCC 시 0x5C
+// ===== [수정 구간 끝] =====
+
+
+// ===== [3. FUNCTION] =====
+// 추가 없음
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();             // SDA=D2(GPIO4), SCL=D1(GPIO5) 기본값
+  Serial.println("BH1750 조도 센서 시작");
+
+  // 전원 ON 명령
+  Wire.beginTransmission(BH1750_ADDR);
+  Wire.write(0x01);         // Power On
+  Wire.endTransmission();
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  // Continuously H-Resolution Mode 명령 전송
+  Wire.beginTransmission(BH1750_ADDR);
+  Wire.write(0x10);         // 1 lx 분해능, 연속 측정 모드
+  Wire.endTransmission();
+  delay(180);               // 측정 완료 대기 (최대 180ms)
+
+  // 2바이트 읽기
+  Wire.requestFrom(BH1750_ADDR, 2);
+  if (Wire.available() == 2) {
+    int   hi  = Wire.read();
+    int   lo  = Wire.read();
+    float lux = (hi * 256 + lo) / 1.2;
+    Serial.print("조도: ");
+    Serial.print(lux, 1);
+    Serial.println(" lx");
+  } else {
+    Serial.println("BH1750 읽기 실패");
+  }
+
+  delay(820); // 총 약 1초 주기
+}

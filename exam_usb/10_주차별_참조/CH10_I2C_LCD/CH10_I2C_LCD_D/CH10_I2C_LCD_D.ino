@@ -1,37 +1,84 @@
-// ================================================================
-// 코드명   : CH10_I2C_LCD_D
-// 용도     : Ticker 1초 주기 count++ → LCD 갱신 (플래그 방식)
-// 원본     : CH10_I2C_LCD.ino 패턴 D
-// 수정할곳 : ticker.attach(1.0) 주기, LCD주소
-// 검증상태 : 코드 검토 완료 / 실제 하드웨어 검증 필요
-// ================================================================
+// ============================================================
+// CH10 / 패턴 D — 1초마다 카운트값 LCD 갱신
+// [키워드] LCD, Ticker, 카운터
+// [동작] Ticker 플래그 → loop 카운트 → LCD
+// [배선] LCD SDA D2 SCL D1 VCC/GND
+// [공통] LCD_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
+// [구성] INCLUDE: "LCD_Common.h", <Ticker.h>
+// GLOBAL: LCD_ADDRESS, ticker, tickFlag, count
+// FUNCTION: onTick
+// SETUP: Serial.begin(115200); lcd.init(); lcd.backlight(); lcd.setCursor(0, 0); ticker.attach(1.0, onTick)
+// LOOP: Ticker 플래그 → loop 카운트 → LCD (해당 조건문과 처리 부분 복사).
+// [수정] 주기/초기값/출력 좌표 변경. 콜백에서 LCD 호출 금지.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
 
-// ============================================================
-// [5존 조립 가이드: Ticker 카운터 + LCD 플래그 방식]
-// 시험 키워드: "Ticker", "1초마다", "count LCD", "플래그"
-//
-// [1. INCLUDE]  #include <Ticker.h>
-//               #include <LiquidCrystal_I2C.h>
-// [2. GLOBAL]   lcd, Ticker ticker, volatile bool tickFlag, int count
-// [3. FUNCTION] void onTick() { tickFlag = true; }
-//               // [주의] 콜백 안에서 lcd.print 직접 금지
-// [4. SETUP]    lcd.init(); lcd.backlight();
-//               ticker.attach(1.0, onTick);  — [수정] 주기(초)
-// [5. LOOP]     if (tickFlag) { tickFlag=false; count++; lcd 갱신; }
-//
-// [수정 조건] 주기 2초: ticker.attach(2.0, onTick)
-//             ms 단위: ticker.attach_ms(500, onTick)
-// [추가 예시] 카운트 대신 센서값:
-//   count++ 제거 → float t = dht.readTemperature(); lcd.print(String(t,1));
-// [주의] volatile bool tickFlag — ISR과 loop 공유 변수는 반드시 volatile
-//        Ticker 콜백에서 lcd·Wire·Serial 금지 → 플래그만 세트
-// ============================================================
+// ===== [2. GLOBAL] =====
+#define LCD_ADDRESS 0x27 // [수정] LCD 주소
+
+// ===== [1. INCLUDE] =====
+#include "LCD_Common.h"
 
 #include <Ticker.h>
-#include <LiquidCrystal_I2C.h>
 
 // ===== [시험 수정 구간] =====
-LiquidCrystal_I2C lcd(0x27, 16, 2);
+// ===== [수정 구간 끝] =====
+
+
+// ===== [2. GLOBAL] =====
+Ticker   ticker;
+volatile bool tickFlag = false; // ISR → loop 신호 플래그
+int count = 0;
+
+
+// ===== [3. FUNCTION] =====
+void onTick() {
+  tickFlag = true; // ISR: 플래그만 세움 (Serial·LCD 호출 금지)
+}
+
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  lcd.init();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print("Counter:");
+
+  ticker.attach(1.0, onTick); // 1초마다 onTick 호출
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  if (tickFlag) {
+    tickFlag = false;
+    count++;
+
+    lcd.setCursor(0, 1);
+    lcd.print("Count: ");
+    lcd.print(count);
+    lcd.print("   "); // 자리수 변화 시 잔상 제거
+
+    Serial.println("Count: " + String(count));
+  }
+}
+
+// ===== [전체 코드: 헤더 없이 별도 스케치로 사용할 때 이 블록만 복사] =====
+/*
+#define LCD_ADDRESS 0x27 // [수정] LCD 주소
+// 공통 코드: 스케치 맨 위에 복사하거나 같은 폴더의 헤더로 사용. setup/loop 없음.
+#include <Arduino.h>
+#include <LiquidCrystal_I2C.h>
+#ifndef LCD_ADDRESS
+#define LCD_ADDRESS 0x27 // [수정] 실제 모듈 주소
+#endif
+LiquidCrystal_I2C lcd(LCD_ADDRESS, 16, 2);
+
+#include <Ticker.h>
+
+// ===== [시험 수정 구간] =====
 // ===== [수정 구간 끝] =====
 
 Ticker   ticker;
@@ -65,3 +112,5 @@ void loop() {
     Serial.println("Count: " + String(count));
   }
 }
+
+*/

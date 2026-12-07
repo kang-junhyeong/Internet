@@ -1,0 +1,50 @@
+// ============================================================
+// CH05 / 패턴 C — 붙음/떨어짐을 시리얼에 표시
+// [키워드] 자석 스위치, 상태 변화
+// [동작] 읽기 → 에지 비교 → 출력 → 이전값 저장
+// [배선] 자석 스위치 신호 D5, GND; 모듈 전원 확인
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: magnetPin, lastMagnet, currentMagnet
+// FUNCTION: 추가 없음
+// SETUP: Serial.begin(115200); pinMode(magnetPin, INPUT)
+// LOOP: 읽기 → 에지 비교 → 출력 → 이전값 저장 (해당 조건문과 처리 부분 복사).
+// [수정] 에지 조건/메시지 변경. 입력 회로에 맞게 pull-up 확인.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
+#define magnetPin 14  // D5 (GPIO14) — 자석스위치
+
+boolean lastMagnet    = HIGH;
+boolean currentMagnet = HIGH;
+
+
+// ===== [3. FUNCTION] =====
+// 추가 없음
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  pinMode(magnetPin, INPUT);
+  Serial.println("자석스위치 모니터링 시작");
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  currentMagnet = digitalRead(magnetPin);
+
+  if (lastMagnet == HIGH && currentMagnet == LOW) {
+    Serial.println("자석 붙음 (닫힘)");
+  } else if (lastMagnet == LOW && currentMagnet == HIGH) {
+    Serial.println("자석 떨어짐 (열림)");
+  }
+
+  lastMagnet = currentMagnet;
+  delay(50);
+}

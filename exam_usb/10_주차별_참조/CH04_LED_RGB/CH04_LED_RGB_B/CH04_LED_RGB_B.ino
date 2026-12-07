@@ -1,0 +1,51 @@
+// ============================================================
+// CH04 / 패턴 B — 문자 명령으로 외부 LED 제어
+// [키워드] LED ON, LED OFF, 외부 LED
+// [동작] 입력 → 명령 비교 → digitalWrite
+// [배선] LED D5-저항-GND
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: ledPin
+// FUNCTION: 추가 없음
+// SETUP: Serial.begin(115200); pinMode(ledPin, OUTPUT); digitalWrite(ledPin, LOW)
+// LOOP: 입력 → 명령 비교 → digitalWrite (해당 조건문과 처리 부분 복사).
+// [수정] 명령 문자열과 핀 변경. LoRa 결합 시 D5 대신 빈 핀 사용.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
+#define ledPin 14  // D5
+
+
+// ===== [3. FUNCTION] =====
+// 추가 없음
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+  Serial.println("LED ON / LED OFF 입력");
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  if (Serial.available() > 0) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    if (cmd == "LED ON") {
+      digitalWrite(ledPin, HIGH);
+      Serial.println("LED 켜짐");
+    } else if (cmd == "LED OFF") {
+      digitalWrite(ledPin, LOW);
+      Serial.println("LED 꺼짐");
+    } else {
+      Serial.println("알 수 없는 명령: " + cmd);
+    }
+  }
+}

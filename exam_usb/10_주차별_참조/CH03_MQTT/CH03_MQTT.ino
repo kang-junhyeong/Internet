@@ -1,70 +1,13 @@
-// ================================================================
-// CH03 MQTT — 주차별 종합 참조
-// 코드명   : CH03_MQTT
-// 기능     : MQTT 발행/구독/콜백/Will 메시지 패턴 모음
-// 장·주차  : 3장 (MQTT 통신)
-// 출처     : 교재 3장 / CH03_02_mqttTextWill 패턴 기반
-// 부품     : ESP8266 NodeMCU, (외부 LED D5, RGB D1/D2/D3 — 선택)
-// 라이브러리: ESP8266WiFi.h, PubSubClient.h
-// 핀       : 외부 LED D5(GPIO14), RGB R=D1(5) G=D2(4) B=D3(0)
-// 시리얼   : 115200 bps
-// 인터넷   : ★ 인터넷 의존 — 시험장에서 WiFi/MQTT 사용 불가 (참고용)
-// 입력 예시: 없음(자동 발행) / 패턴B: 토픽 구독 후 "LED ON" 수신
-// 예상 출력: "발행: hello world 1", "발행: hello world 2", ...
-// 수정할 부분: ssid, password, mqttServer, topic
-// 검증 상태: 코드 검토 완료 / 실제 하드웨어 검증 필요
-// ================================================================
-
-// ----------------------------------------------------------------
-// [필기] MQTT 핵심 개념
-// ----------------------------------------------------------------
-// MQTT = Message Queuing Telemetry Transport
-//   - 경량 발행(Publish)/구독(Subscribe) 메시징 프로토콜
-//   - 브로커(Broker)가 중개: 클라이언트끼리 직접 통신 안 함
-//   - 브로커 예: test.mosquitto.org:1883, broker.hivemq.com:1883
-//   - 토픽(Topic): 계층 구조 "aaa/bbb/ccc" (슬래시로 구분)
-//   - QoS 0=최대한번 / QoS 1=최소한번 / QoS 2=정확히한번
-//   - Retain: 브로커가 마지막 메시지 보관 → 신규 구독자에게 즉시 전달
-//
-// 라이브러리: ESP8266WiFi.h + PubSubClient.h
-//   - WiFiClient espClient;
-//   - PubSubClient client(espClient);
-//
-// 주요 API:
-//   client.setServer(server, 1883)      → 브로커 등록
-//   client.connect(id)                  → 연결 (id는 고유해야 함)
-//   client.connect(id,will_t,qos,ret,msg) → Will 메시지 포함 연결
-//   client.publish(topic, payload)      → 발행 (payload는 char* 사용)
-//   client.subscribe(topic)             → 구독 등록
-//   client.loop()                       → 수신 처리 + 연결 유지 ★ 반드시 호출
-//   client.setCallback(callback)        → 수신 콜백 등록
-//   client.setKeepAlive(20)             → Keep Alive 20초
-//   client.connected()                  → 연결 상태 확인 (bool)
-//   client.disconnect()                 → 연결 해제
-//
-// 클라이언트 ID: 중복 방지 → 랜덤 생성 권장
-//   "ESP8266Client-" + String(random(0xffff), HEX)
-//
-// 콜백 시그니처:
-//   void callback(char* topic, byte* payload, unsigned int length)
-//   payload는 null 종단 없음 → loop로 String 변환 후 사용
-//
-// Will 메시지: 비정상 종료 시 브로커가 대신 발행
-//   client.connect(id, willTopic, qos, retain, willMessage)
-//
-// publish payload: char* 필요 → String.c_str() 또는 toCharArray()
-//   String msg = "hello";
-//   client.publish(topic, msg.c_str());          // c_str() 방법
-//   char buf[50]; msg.toCharArray(buf, 51);       // toCharArray 방법
-//   client.publish(topic, buf);
-//
-// 주의: 시험장은 인터넷 불가 → MQTT 실행 불가 (참고·학습용)
-// ----------------------------------------------------------------
-
-
-// ================================================================
-//  공통 블록 — 모든 MQTT 스케치 맨 위에 복사
-// ================================================================
+// ============================================================
+// CH03_MQTT — 통합 원본 참조 (기존 패턴 로직 보존)
+// 실기: 아래 독립 패턴 폴더를 먼저 열기.
+// A: MQTT, 주기 발행 → CH03_MQTT_A/CH03_MQTT_A.ino
+// B: MQTT, 구독, LED, RGB → CH03_MQTT_B/CH03_MQTT_B.ino
+// C_A: MQTT, 계산기, 식 전송 → CH03_MQTT_C_A/CH03_MQTT_C_A.ino
+// C_B: MQTT, 계산기, 계산 회신 → CH03_MQTT_C_B/CH03_MQTT_C_B.ino
+// D: MQTT, Will, 비정상 종료 → CH03_MQTT_D/CH03_MQTT_D.ino
+// 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// ============================================================
 
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>

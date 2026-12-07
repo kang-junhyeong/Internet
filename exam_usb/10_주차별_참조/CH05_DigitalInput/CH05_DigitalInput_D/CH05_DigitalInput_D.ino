@@ -1,0 +1,60 @@
+// ============================================================
+// CH05 / 패턴 D — 누를 때마다 LED 켜짐/꺼짐 토글
+// [키워드] 터치 토글, 디바운스
+// [동작] 에지 확인 → 시간 확인 → 상태 반전
+// [배선] 터치 OUT D4, LED D5-저항-GND
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: touchPin, ledPin, lastTouchState, currentTouchState, ledToggle, lastDebounceTime, debounceDelay
+// FUNCTION: 추가 없음
+// SETUP: Serial.begin(115200); pinMode(touchPin, INPUT); pinMode(ledPin, OUTPUT); digitalWrite(ledPin, LOW)
+// LOOP: 에지 확인 → 시간 확인 → 상태 반전 (해당 조건문과 처리 부분 복사).
+// [수정] debounceDelay, 핀, 에지 수정.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
+#define touchPin 2   // D4 — 터치스위치 (LOW=터치됨)
+#define ledPin  14   // D5 — 외부 LED
+
+boolean lastTouchState    = HIGH;
+boolean currentTouchState = HIGH;
+boolean ledToggle         = false;
+unsigned long lastDebounceTime = 0;
+const unsigned long debounceDelay = 20;  // 20ms 디바운스
+
+
+// ===== [3. FUNCTION] =====
+// 추가 없음
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  pinMode(touchPin, INPUT);
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+  Serial.println("터치 토글 준비");
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  currentTouchState = digitalRead(touchPin);
+
+  // 하강 에지 감지 + millis 디바운스
+  if (lastTouchState == HIGH && currentTouchState == LOW) {
+    if (millis() - lastDebounceTime > debounceDelay) {
+      lastDebounceTime = millis();
+      ledToggle = !ledToggle;
+      digitalWrite(ledPin, ledToggle ? HIGH : LOW);
+      Serial.println(ledToggle ? "LED ON" : "LED OFF");
+    }
+  }
+
+  lastTouchState = currentTouchState;
+  delay(10);
+}

@@ -1,0 +1,53 @@
+// ============================================================
+// CH04 / 패턴 D — 2초마다 외부/온보드 LED 반전
+// [키워드] millis, 블링크, 주기
+// [동작] 시간 확인 → 상태 반전 → 출력
+// [배선] 외부 LED D5-저항-GND, 온보드 D4
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: extLedPin, builtinLed, prevMillis, interval, ledState
+// FUNCTION: 추가 없음
+// SETUP: Serial.begin(115200); pinMode(extLedPin, OUTPUT); pinMode(builtinLed, OUTPUT); digitalWrite(extLedPin, LOW); digitalWrite(builtinLed, HIGH)
+// LOOP: 시간 확인 → 상태 반전 → 출력 (해당 조건문과 처리 부분 복사).
+// [수정] interval 변경. 온보드 LED는 부논리.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
+// ============================================================
+
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
+#define extLedPin 14  // D5 — 외부 LED (양논리)
+#define builtinLed 2  // D4 — 온보드 LED (부논리)
+
+unsigned long prevMillis = 0;
+const long    interval   = 2000; // 2초
+bool          ledState   = false;
+
+
+// ===== [3. FUNCTION] =====
+// 추가 없음
+
+// ===== [4. SETUP] =====
+void setup() {
+  Serial.begin(115200);
+  pinMode(extLedPin, OUTPUT);
+  pinMode(builtinLed, OUTPUT);
+  digitalWrite(extLedPin, LOW);
+  digitalWrite(builtinLed, HIGH); // 부논리 — 초기 꺼짐
+}
+
+
+// ===== [5. LOOP] =====
+void loop() {
+  unsigned long now = millis();
+  if (now - prevMillis >= interval) {
+    prevMillis = now;
+    ledState = !ledState;
+    digitalWrite(extLedPin, ledState ? HIGH : LOW);
+    digitalWrite(builtinLed, ledState ? LOW : HIGH); // 부논리 반전
+    Serial.println(ledState ? "LED ON" : "LED OFF");
+  }
+  // ← 여기서 다른 작업(센서 읽기 등) 병행 가능
+}

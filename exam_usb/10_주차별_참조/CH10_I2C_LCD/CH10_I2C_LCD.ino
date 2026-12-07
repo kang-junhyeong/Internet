@@ -1,113 +1,14 @@
-// ==============================================================
-// [CH10 기능 구성표]
-// ┌──────────┬──────────────────────────────────────────────┬──────────────┐
-// │ 패턴     │ 용도                                         │ 분리파일     │
-// ├──────────┼──────────────────────────────────────────────┼──────────────┤
-// │ 패턴 A   │ 시리얼 "열 행 문자열" (0-based) → LCD 출력  │ _A/          │
-// │ 패턴 B   │ DHT22 온습도 2초 주기 갱신 → LCD            │ _B/          │
-// │ 패턴 C   │ BH1750 조도 raw Wire → LCD                   │ _C/          │
-// │ 패턴 D   │ Ticker 1초 count++ → LCD (플래그 방식)       │ _D/          │
-// │ 패턴 E   │ 시리얼 "문자열 행 열" (1-based) → LCD        │ _E/          │
-// └──────────┴──────────────────────────────────────────────┴──────────────┘
-// 시험 전략: LoRa 수신값 LCD 출력 → 패턴 A 또는 E 활성화
-//            DHT+LCD 주기 갱신   → 패턴 B
-//            Ticker 카운터 LCD   → 패턴 D
-// ==============================================================
-
-// CH10_I2C_LCD.ino — I2C LCD 제어 패턴 참조 (10장)
-// 패턴 A~D: 코드 검토 완료 / 실제 하드웨어 검증 필요
-// 패턴 E [추가]: 11주차 과제 기반 — "문자열 행 열" 1-based 파싱 + GetLight/GetTemp/GetHumi / 코드 검토 완료 / 실제 하드웨어 검증 필요
-//
-// [패턴 목록]
-//   A  시리얼 입력 "열 행 문자열" → LCD 출력 (0-based, 활성)
-//   B  DHT22 온습도 → LCD 2초 주기 갱신
-//   C  BH1750 조도 → LCD 출력 (raw Wire)
-//   D  Ticker 1초마다 count++ → LCD 갱신 (플래그 방식)
-//   E  시리얼 입력 "문자열 행 열" → LCD 출력 (1-based, 11주 과제 형식)
-//
-// [시험 조건별 수정 요점]
-//   LCD 주소 모를 때  → 0x27 먼저, 안 되면 0x3F 로 변경
-//   온도 → 습도       → dht.readTemperature() → dht.readHumidity()
-//   갱신 주기 변경    → interval 변수 수정 (패턴 B/D)
-//   LCD에 센서값 표시 → lcd.print(String(value, 1)) 사용
-//   Serial 출력 → LCD → lcd.setCursor() + lcd.print() 로 대체
-//   열·행 순서 주의   → setCursor(col, row) 에서 col=0~15, row=0~1
-
-// =====================================================================
-// [필기 개념]
-// ─ I2C 핀: SCL=D1(GPIO5), SDA=D2(GPIO4)
-//   Wire.begin() 호출 시 위 핀이 기본값으로 사용됨
-//
-// ─ LCD I2C 주소: 0x27 (일반적) / 안 되면 0x3F 시도
-//   모듈 크기: 16x2 (16컬럼, 2행)
-//   라이브러리: LiquidCrystal_I2C
-//     lcd.init()       — 초기화
-//     lcd.backlight()  — 백라이트 ON
-//     lcd.noBacklight()— 백라이트 OFF
-//     lcd.setCursor(col, row)  — col 0~15, row 0~1
-//     lcd.print("text")
-//     lcd.clear()      — 화면 지우기
-//
-// ─ BH1750 조도 센서 I2C 주소: 0x23 (raw Wire, CH06 참조)
-//
-// ─ I2C 스캐너 (주소 모를 때):
-//     Wire.beginTransmission(addr);
-//     if (Wire.endTransmission() == 0) → 장치 발견
-//     addr 0x01~0x7F 순서로 반복 스캔
-//
-// ─ ESP8266 D-라벨 ↔ GPIO:
-//     D1=5(SCL), D2=4(SDA), D7=13(DHT22)
-// =====================================================================
-
 // ============================================================
-// [기능 조립 가이드: I2C LCD 기본 출력]
-// 시험 키워드: "LCD에 출력", "setCursor", "lcd.print", "지정 위치에 표시"
-//
-// [1. INCLUDE]  #include <LiquidCrystal_I2C.h>
-//               (DHT 함께: #include "DHT.h")
-//               (BH1750 함께: #include <Wire.h>)
-// [2. GLOBAL]   LiquidCrystal_I2C lcd(0x27, 16, 2);
-//               // [수정] 주소 모를 때: 0x27 먼저, 안 되면 0x3F
-// [3. FUNCTION] 없음 (패턴 A 기본) / DHT는 dht 객체 추가
-// [4. SETUP]    lcd.init();
-//               lcd.backlight();
-//               lcd.setCursor(0, 0);
-//               lcd.print("초기 메시지");
-// [5. LOOP]     lcd.setCursor(col, row);  // col=0~15, row=0~1
-//               lcd.print(value);
-//               // [주의] 자리수 변할 때 잔상: lcd.print("    ") 으로 덮어씀
-//
-// [필수] lcd.init() + lcd.backlight() 는 setup() 에 반드시 포함
-// [수정 조건] 주소 → 0x27 or 0x3F / DHT 핀 → DHTPin 수정
-// [주의] I2C: SCL=D1(GPIO5), SDA=D2(GPIO4) — LoRa(D5/D6) 충돌 없음
-//        LCD+LoRa+RGB 동시: RGB R=D7(GPIO13) G=D8(GPIO15) B=D3(GPIO0) 로 이동
-// [결합] LoRa 수신값 LCD 출력: +RCV 처리 조건문 내부에
-//        lcd.clear(); lcd.setCursor(0,0); lcd.print(loraData);
+// CH10_I2C_LCD — 통합 원본 참조 (기존 패턴 로직 보존)
+// 실기: 아래 독립 패턴 폴더를 먼저 열기.
+// A: LCD, 열 행 문자열, 0-based → CH10_I2C_LCD_A/CH10_I2C_LCD_A.ino
+// B: LCD, DHT22, 2초 → CH10_I2C_LCD_B/CH10_I2C_LCD_B.ino
+// C: LCD, BH1750, 조도 → CH10_I2C_LCD_C/CH10_I2C_LCD_C.ino
+// D: LCD, Ticker, 카운터 → CH10_I2C_LCD_D/CH10_I2C_LCD_D.ino
+// E: LCD, 문자열 행 열, GetTemp, GetHumi, GetLight → CH10_I2C_LCD_E/CH10_I2C_LCD_E.ino
+// 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
 // ============================================================
 
-// ================================================================
-// 패턴 A (메인, compilable)
-// 용도: 시리얼 입력 "열 행 문자열" 형식으로 LCD에 텍스트 표시
-//       입력 예: "0 0 Hello World"  → (0,0)에 "Hello World"
-//               "5 1 IoT"          → (5,1)에 "IoT"
-//       시리얼 모니터: 115200, Newline
-// ================================================================
-// ================================================================
-// [패턴 A 선택 조건]
-// 이런 문제가 나오면 이 패턴을 선택:
-//   1. "시리얼 입력을 받아 LCD 지정 위치에 출력하라"
-//   2. "열 행 문자열 형식으로 LCD에 텍스트를 표시하라" (0-based)
-//   3. LoRa/MQTT 수신 메시지를 LCD에 출력하는 기반 코드
-// 활성화 방법: 현재 활성 상태. 다른 패턴 사용 시 이 setup/loop를 /* */ 로 감싸기
-// 주의: setup() 과 loop() 는 하나만 활성화해야 함
-// [수정 예시] LoRa 수신 메시지 LCD 출력:
-//            String rx = loraReceive();
-//            if (rx.length() > 0) { lcd.clear(); lcd.setCursor(0,0); lcd.print(rx); }
-// [수정 예시] 2행에 카운트 표시:
-//            lcd.setCursor(0,1); lcd.print("Count: " + String(count));
-// ================================================================
-
-// ===== [시험 수정 구간] =====
 #include <LiquidCrystal_I2C.h>
 LiquidCrystal_I2C lcd(0x27, 16, 2); // 주소 0x27, 16컬럼 2행
 // ===== [수정 구간 끝] =====

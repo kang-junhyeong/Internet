@@ -1,88 +1,13 @@
-// ==============================================================
-// [CH08 기능 구성표]
-// ┌──────────┬────────────────────────────────────────────────────┬──────────────┐
-// │ 패턴     │ 용도                                               │ 분리파일     │
-// ├──────────┼────────────────────────────────────────────────────┼──────────────┤
-// │ 패턴 A   │ 터치 FALLING 인터럽트 → RGB 순환 (IRAM_ATTR)      │ _A/          │
-// │ 패턴 B   │ PIR RISING 인터럽트 → 플래그 → LED ON (안전방식) │ 없음         │
-// │ 패턴 C   │ 인터럽트 + millis 디바운스 (200ms 무시)            │ 없음         │
-// │ 패턴 D   │ 터치 CHANGE + Timer1 → 누르는 동안 RGB 순환       │ 없음         │
-// └──────────┴────────────────────────────────────────────────────┴──────────────┘
-// 시험 전략: 터치 인터럽트 RGB → 패턴 A  / 플래그 방식 → 패턴 B
-//            디바운스 필요 → 패턴 C  / CHANGE+Timer1 → 패턴 D
-// ==============================================================
-
-// CH08_HWInterrupt.ino — 하드웨어 인터럽트 패턴 참조 (8장)
-// 패턴 A~C: 코드 검토 완료 / 실제 하드웨어 검증 필요
-// 패턴 D [추가]: 10주차 과제 기반 — CHANGE 에지 + Timer1 조합 / 코드 검토 완료 / 실제 하드웨어 검증 필요
-
-// =====================================================================
-// [필기 개념]
-//
-// ─ attachInterrupt(digitalPinToInterrupt(pin), ISR, mode)
-//     mode: RISING (LOW→HIGH), FALLING (HIGH→LOW), CHANGE (변화 시)
-//     예: attachInterrupt(digitalPinToInterrupt(2), myISR, FALLING);
-//
-// ─ detachInterrupt(digitalPinToInterrupt(pin))  // 인터럽트 해제
-//
-// ─ ISR 작성 규칙:
-//     1. 함수 앞에 반드시 IRAM_ATTR 붙이기
-//        → ISR은 IRAM(내부 RAM)에 적재해야 Flash 접근 중에도 호출 가능
-//     2. 공유 변수는 volatile 선언
-//        → 컴파일러 최적화로 변수가 캐시되는 것을 방지
-//     3. ISR 안에서 delay(), Wire, Serial.print() 사용 금지
-//        (원본 강의 코드에는 Serial 있으나 실제로는 불안정 → 플래그 방식 권장)
-//     4. ISR은 최대한 짧게 (플래그만 세트하고 loop에서 처리)
-//
-// ─ 전방선언 필수:
-//     IRAM_ATTR 붙은 ISR은 attachInterrupt보다 앞에 선언해야 함
-//     예: void IRAM_ATTR myISR(void);  // ← 함수 정의 전에 이 줄 추가
-//
-// ─ 인터럽트 가능 핀:
-//     D1~D8 모두 가능
-//     D0 (GPIO16): 인터럽트 불가
-//     D3 (GPIO0), D4 (GPIO2): 부팅 스트래핑 핀 — 사용 주의
-//
-// ─ 터치스위치: 평상시 HIGH, 터치=LOW → FALLING 인터럽트
-// ─ PIR: 평상시 LOW, 감지=HIGH → RISING 인터럽트
-//
-// ─ ESP8266 D-라벨 ↔ GPIO:
-//     D0=16, D1=5, D2=4, D3=0, D4=2, D5=14, D6=12, D7=13, D8=15
-// ─ RGB LED (캐소드 공통, 220Ω 직렬):
-//     R=D1(GPIO5)  G=D2(GPIO4)  B=D3(GPIO0)
-// =====================================================================
-
 // ============================================================
-// [기능 조립 가이드: 하드웨어 인터럽트]
-// 시험 키워드: "IRAM_ATTR", "attachInterrupt", "FALLING", "volatile", "전방선언"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   volatile int touchInputNum = 0;  // [필수] volatile
-//               void IRAM_ATTR touchOccur(void);  // [필수] 전방선언
-// [3. FUNCTION] void IRAM_ATTR touchOccur(void) { touchInputNum++; ... }
-//               // [주의] ISR 안에서 Serial·delay·Wire 절대 금지
-// [4. SETUP]    attachInterrupt(digitalPinToInterrupt(pin), touchOccur, FALLING);
-// [5. LOOP]     static int lastNum = -1;
-//               if (touchInputNum != lastNum) { lastNum=touchInputNum; RGBLED_Display(...); }
-//
-// [수정 조건] 모드 변경: FALLING → RISING (PIR), CHANGE (눌림+뗌 모두)
-// [추가 예시] Polling → 인터럽트 전환:
-//   기존 loop()의 digitalRead 조건문 제거
-//   대신 attachInterrupt 추가, ISR에서 플래그 세트, loop에서 처리
-// [주의] ISR 앞에 반드시 전방선언: void IRAM_ATTR 함수명(void);
-//        공유 변수 반드시 volatile / D0(GPIO16) 인터럽트 불가
+// CH08_HWInterrupt — 통합 원본 참조 (기존 패턴 로직 보존)
+// 실기: 아래 독립 패턴 폴더를 먼저 열기.
+// A: 터치, FALLING, 인터럽트, RGB → CH08_HWInterrupt_A/CH08_HWInterrupt_A.ino
+// B: PIR, RISING, 인터럽트 → CH08_HWInterrupt_B/CH08_HWInterrupt_B.ino
+// C: 디바운스, 카운트, 인터럽트 → CH08_HWInterrupt_C/CH08_HWInterrupt_C.ino
+// D: CHANGE, Timer1, 누르는 동안 → CH08_HWInterrupt_D/CH08_HWInterrupt_D.ino
+// 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
 // ============================================================
 
-// ================================================================
-// 패턴 A (메인, compilable)
-// 용도: 터치스위치 FALLING 인터럽트 → RGB LED 순환
-//       끄기→빨강→초록→파랑→끄기 (touchInputNum 0→1→2→3→0)
-//       IRAM_ATTR ISR, volatile 변수, 전방선언 포함
-// 부품: 터치스위치 D4(GPIO2), RGB R=D1(GPIO5) G=D2(GPIO4) B=D3(GPIO0)
-// 시리얼: 115200
-// ================================================================
-
-// ===== [시험 수정 구간] =====
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
 #define rLedPin        5  // D1 (GPIO5) — R
 #define gLedPin        4  // D2 (GPIO4) — G

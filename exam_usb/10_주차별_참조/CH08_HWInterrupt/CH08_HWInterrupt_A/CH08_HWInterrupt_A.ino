@@ -1,32 +1,23 @@
-// ================================================================
-// 코드명   : CH08_HWInterrupt_A
-// 용도     : 터치스위치 FALLING 인터럽트 → RGB LED 순환
-//             IRAM_ATTR ISR, volatile 변수, 전방선언 포함
-// 원본     : CH08_HWInterrupt.ino 패턴 A
-// 수정할곳 : touchSensorPin(2), RGB 핀 (#define), 순환 범위
-// 검증상태 : 코드 검토 완료 / 실제 하드웨어 검증 필요
-// ================================================================
-
 // ============================================================
-// [5존 조립 가이드: 하드웨어 인터럽트 (안전한 플래그 방식)]
-// 시험 키워드: "IRAM_ATTR", "FALLING", "volatile", "전방선언", "RGB 순환"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   volatile int touchInputNum = 0;  // [필수] volatile
-//               void IRAM_ATTR touchOccur(void);  // [필수] 전방선언
-// [3. FUNCTION] void IRAM_ATTR touchOccur(void) { touchInputNum++; if==4→0; }
-//               // [주의] Serial·delay·Wire 절대 금지
-// [4. SETUP]    attachInterrupt(digitalPinToInterrupt(pin), touchOccur, FALLING);
-// [5. LOOP]     static int lastNum = -1;
-//               if (touchInputNum != lastNum) { lastNum=touchInputNum; RGBLED_Display(); }
-//
-// [수정 조건] FALLING → RISING (PIR), CHANGE (눌림+뗌)
-// [연동 수정] RGB 핀을 D7/D8/D3으로 이동 시:
-//   #define rLedPin 13  #define gLedPin 15  #define bLedPin 0
-// [주의] 반드시 전방선언 → void IRAM_ATTR touchOccur(void); (attachInterrupt 전에)
+// CH08 / 패턴 A — 터치 인터럽트로 RGB 색 순환
+// [키워드] 터치, FALLING, 인터럽트, RGB
+// [동작] ISR 카운트 → loop 변화 확인 → RGB
+// [배선] 터치 D4, RGB D1/D2/D3(저항), 공통 GND
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: touchSensorPin, rLedPin, gLedPin, bLedPin, touchInputNum
+// FUNCTION: touchOccur, RGBLED_Display
+// SETUP: Serial.begin(115200); pinMode(touchSensorPin, INPUT); pinMode(rLedPin, OUTPUT); pinMode(gLedPin, OUTPUT); pinMode(bLedPin, OUTPUT); RGBLED_Display(0); attachInterrupt(...)
+// LOOP: ISR 카운트 → loop 변화 확인 → RGB (해당 조건문과 처리 부분 복사).
+// [수정] 에지/색 매핑 수정. ISR에서는 카운트만.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
 
-// ===== [시험 수정 구간] =====
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
 #define rLedPin        5  // D1 (GPIO5) — R
 #define gLedPin        4  // D2 (GPIO4) — G
@@ -38,6 +29,8 @@ volatile int touchInputNum = 0;  // ISR과 loop 공유 → volatile 필수
 // 전방선언: IRAM_ATTR ISR은 attachInterrupt 호출 전에 선언 필요
 void IRAM_ATTR touchOccur(void);
 
+
+// ===== [3. FUNCTION] =====
 void IRAM_ATTR touchOccur(void) {
   touchInputNum++;
   if (touchInputNum == 4) touchInputNum = 0;
@@ -75,6 +68,8 @@ void RGBLED_Display(int Num) {
   }
 }
 
+
+// ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
   pinMode(touchSensorPin, INPUT);
@@ -87,6 +82,8 @@ void setup() {
   Serial.println("터치 인터럽트 RGB 순환 준비");
 }
 
+
+// ===== [5. LOOP] =====
 void loop() {
   static int lastNum = -1;
   if (touchInputNum != lastNum) {

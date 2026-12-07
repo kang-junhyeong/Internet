@@ -1,37 +1,27 @@
-// ================================================================
-// 코드명   : CH01_Serial_A
-// 용도     : 시리얼 사칙연산 계산기 (12+34, 5*3, 10/2, 7-1)
-// 원본     : CH01_Serial.ino 패턴 A
-// 수정할곳 : 없음 (그대로 사용 가능) / LoRa B보드에서 calculate() 복사 활용
-// 검증상태 : 코드 검토 완료 / 실제 하드웨어 검증 필요
-// ================================================================
-
 // ============================================================
-// [5존 조립 가이드: 사칙연산 계산기]
-// 시험 키워드: "계산기", "사칙연산", "String 파싱", "연산자 위치"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   String calcError = "";
-//               bool isOp(char c), int findOperator(String), String calculate(String)
-// [3. FUNCTION] findOperator() — 연산자 위치 / calculate() — 연산 결과 반환
-//               [결합] CH14 LoRa 계산기 B보드에서 그대로 복사 사용
-// [4. SETUP]    Serial.begin(115200);
-// [5. LOOP]     input = readStringUntil('\n'); input.trim();
-//               result = calculate(input);
-//               if (calcError == "") → 결과 출력 / else → 오류 출력
-//
-// [수정 예시] LoRa 수신 식 계산 → 회신:
-//   String result = calculate(loraExpr);
-//   String reply = (calcError=="") ? "RES="+result : "ERR="+calcError;
-//   loraSend(PEER_ADDR, reply);
-// [수정 예시] 프레임 "@CMD#VAL!" 파싱:
-//   int at=rx.indexOf('@'); int hash=rx.indexOf('#'); int ex=rx.indexOf('!');
-//   String cmd=rx.substring(at+1,hash); String val=rx.substring(hash+1,ex);
+// CH01 / 패턴 A — 12+34를 입력하면 계산 결과 출력
+// [키워드] 사칙연산, 계산식
+// [동작] 입력 → calculate → 결과/오류 출력
+// [배선] USB만
+// [공통] 없음 — 아래 코드만 사용
+// [구성] INCLUDE: 추가 없음
+// GLOBAL: calcError
+// FUNCTION: isOp, findOperator, calculate
+// SETUP: Serial.begin(115200)
+// LOOP: 입력 → calculate → 결과/오류 출력 (해당 조건문과 처리 부분 복사).
+// [수정] 연산 종류는 calculate 내부, 출력은 loop 결과 분기. LoRa 계산은 CH14 G 우선.
+// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
 
-// ----- 계산기 함수 (여기부터 복사) -----
+// ===== [1. INCLUDE] =====
+// 추가 없음
+
+// ===== [2. GLOBAL] =====
 String calcError = "";  // 오류 코드 저장 ("" = 정상, "FORMAT", "DIV0")
 
+
+// ===== [3. FUNCTION] =====
 bool isOp(char c) { return c=='+' || c=='-' || c=='*' || c=='/'; }
 
 // 연산자 위치 탐색: 첫 번째 숫자/소수점 다음에 오는 연산자
@@ -85,6 +75,8 @@ String calculate(String expr) {
 }
 // ----- 계산기 함수 끝 -----
 
+
+// ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
   Serial.println("===========================");
@@ -94,6 +86,8 @@ void setup() {
   Serial.println("===========================");
 }
 
+
+// ===== [5. LOOP] =====
 void loop() {
   if (Serial.available() > 0) {
     // ===== [시험 수정 구간: 입력 처리] =====
