@@ -1,7 +1,7 @@
 # PROGRESS.md — 진행 상황
 
 > 재개 방법: 새 세션에서 `PROJECT_PROMPT.md` 부록 A의 재개 프롬프트를 입력하거나, "CLAUDE.md, WORK_PLAN.md, PROGRESS.md, COVERAGE_MATRIX.md 읽고 이어서 진행해"라고 입력.
-> 마지막 갱신: 2026-12-06
+> 마지막 갱신: 2026-12-07
 
 ## 현재 단계
 **전체 완료 (Stage 0~10)** — 결과 요약 `exam_usb/09_자료분석_검증보고서/FINAL_REPORT.md`. 남은 일: 실제 보드 하드웨어 테스트(VERIFICATION_REPORT §6 우선순위), USB 반입 범위 확인. 수정 시 `bash tools/compile_all.sh <폴더>` → `node tools/check_headers.js` → `node tools/gen_code_index.js` → `node tools/check_guide_paths.js` → git commit/push
@@ -96,6 +96,11 @@
 - 교재 텍스트 레이어 없음 → 교재 코드는 이미지 판독만 (기호 대조 불가 표시됨)
 
 ## 다음 작업
-1. Stage 2: 장별 기본 실습 스케치 작성 (`exam_usb/02_교재_강의_기본실습/CHxx_*/`) — 원본(`_ORIG`)은 원문 그대로 보관, 수정본은 컴파일 가능하게
-2. Stage 3: 과제 10건 완성 코드
-3. Stage 4: LoRa 집중 대비
+1. [완료 2026-12-07] 10_주차별_참조 CH14_LoRa 주석 보강 + 패턴 분리 스케치 작성
+   - CH14_LoRa.ino: 파일 상단 기능 구성표(A~M), LoRa 공통 블록 5존 조립 가이드,
+     패턴 A~M 각각 5존 조립 가이드 추가 (컴파일 영향 없는 // 주석 형태)
+   - 분리 스케치: CH14_LoRa_A~I/ 9개 폴더, 단독 업로드 가능 (.ino 파일 각 1개)
+   - 컴파일 검증: arduino-cli 미설치(macOS 환경) → "환경 부족으로 컴파일 미실시"
+2. 10_주차별_참조 나머지 CH (2순위~15순위) 주석 보강 + 패턴 분리 스케치 작성
+   - 2순위: CH10_I2C_LCD → 3순위: CH01_Serial → ... (우선순위 목록대로)
+3. (이미 완료된 Stage 2~10은 그대로 유지)
