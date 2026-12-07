@@ -1,47 +1,61 @@
 // CH14_LoRa_B.ino — [패턴 B: 주기 송신 엔드노드 (단방향 송신)]
-// 원본: CH14_LoRa.ino 패턴 B
-// 활성화 방법: 이 파일 그대로 열어서 업로드
-// 수정할 곳: [시험 수정 구간] 검색 — interval, 메시지 내용
-// 검증 상태: 코드 검토 완료 / 실제 하드웨어 검증 필요
-//
-// 용도: 2초마다 "Welcome to Koreatech N" 게이트웨이로 전송 (단방향 송신)
-//       수신 측에는 CH14_LoRa_C.ino (패턴 C) 업로드
-// 시리얼 속도: 115200
+// 사용법: LoRa_Common.ino 를 이 폴더에 복사 → 폴더째 Arduino IDE로 열기 → 업로드
+//         (단독 사용: 맨 아래 [전체 코드] 주석 참조)
+// 쌍: 수신 측에 CH14_LoRa_C.ino (패턴 C) 업로드
+// 시리얼: 115200
 // 인터넷 의존: 없음
 // 부품: RYLR896 LoRa 모듈
 // 핀: RxPin=D6(GPIO12), TxPin=D5(GPIO14)
 //
-// ============================================================
-// [기능 조립 가이드: 주기 송신 엔드노드]
-// 시험 키워드: "주기적으로 전송", "일정 간격마다", "카운터 증가 전송"
+// 원본: CH14_LoRa.ino 패턴 B
+// 수정할 곳: [시험 수정 구간] 검색 — interval, 메시지 내용, MY_ADDRESS, PEER_ADDRESS
+// 검증 상태: 코드 검토 완료 / 실제 하드웨어 검증 필요
 //
-// [1. INCLUDE]  #include <SoftwareSerial.h>
-// [2. GLOBAL]   공통 블록 + unsigned long interval, int value, unsigned long lastTime
-// [3. FUNCTION] loraSetup(), loraSend()
-// [4. SETUP]    loraSetup();
-// [5. LOOP]
-//   if (millis() - lastTime > interval) {
-//     lastTime = millis(); value++;
-//     loraSend(PEER_ADDRESS, "메시지" + String(value));
-//   }
-//
-// [수정 조건] interval(주기), 메시지 내용, MY_ADDRESS, PEER_ADDRESS
-// [결합] DHT22 주기 전송:
-//   INCLUDE: #include "DHT.h"
-//   GLOBAL:  DHT dht(13, DHT22);
-//   SETUP:   dht.begin();
-//   LOOP message: "TEMP:" + String(dht.readTemperature(), 1)
-// A 보드 역할: 없음
-// B 보드 역할: 이 보드 (엔드노드 115) → 패턴 C 올라간 보드(게이트웨이 116)로 전송
-// ============================================================
+// === 공통(LoRa_Common.ino) 위에 추가되는 코드 ===
+// [추가 GLOBAL]   unsigned long interval, int value, unsigned long lastTime
+// [추가 FUNCTION] 없음
+
+// ===== [시험 수정 구간: 주기·주소] =====
+// MY_ADDRESS / PEER_ADDRESS / NETWORK_ID 는 LoRa_Common.ino 의 [시험 수정 구간] 에서 수정
+// (기본값: MY_ADDRESS=115, PEER_ADDRESS=116, NETWORK_ID=6)
+unsigned long interval = 2000;    // [수정] 전송 주기(ms). 2000=2초, 5000=5초
+// ===== [수정 구간 끝] =====
+
+int value = 0;
+unsigned long lastTime = 0;
+
+void setup() {
+  Serial.begin(115200);
+  loraSetup();              // LoRa_Common.ino 의 함수 호출
+}
+
+void loop() {
+  if (millis() - lastTime > interval) {
+    lastTime = millis();
+    value++;
+    // ===== [시험 수정 구간: 메시지 내용] =====
+    String message = "Welcome to Koreatech " + String(value);
+    // [수정 예시] DHT 온도 전송: message = "TEMP:" + String(dht.readTemperature(),1)
+    // [수정 예시] 카운트만: message = String(value)
+    // ===== [수정 구간 끝] =====
+    loraSend(PEER_ADDRESS, message);
+  }
+}
+
+// ================================================================
+// [전체 코드 — LoRa_Common.ino 없이 단독 사용 시 이 블록을 별도 .ino 파일로 저장]
+// ================================================================
+/*
+// CH14_LoRa_B_STANDALONE.ino — 패턴 B 단독 완성 코드
+// 시리얼: 115200 / 부품: RYLR896 / 핀: D6(GPIO12)←LoRa TXD, D5(GPIO14)→LoRa RXD
 
 #include <SoftwareSerial.h>
 
 // ===== [시험 수정 구간] =====
-#define MY_ADDRESS   115    // [수정] 이 보드 주소 (엔드노드)
-#define PEER_ADDRESS 116    // [수정] 게이트웨이 주소 (수신 측)
-#define NETWORK_ID   6      // [수정] 두 보드 동일 (분반별 6·7·8)
-unsigned long interval = 2000;    // [수정] 전송 주기(ms). 2000=2초, 5000=5초
+#define MY_ADDRESS   115
+#define PEER_ADDRESS 116
+#define NETWORK_ID   6
+unsigned long interval = 2000;    // [수정] 전송 주기(ms)
 // ===== [수정 구간 끝] =====
 
 #define RxPin 12
@@ -51,6 +65,7 @@ SoftwareSerial Serial2(RxPin, TxPin);
 String rcvString = "";
 int rxAddress = 0;
 int rxRSSI    = 0;
+int rxSNR     = 0;
 
 String sendData(String command, const int timeout, boolean debug) {
   String response = "";
@@ -96,6 +111,7 @@ String loraReceive() {
   int c3 = c2 + 1 + len;
   int c4 = rcvString.indexOf(',', c3 + 1);
   rxRSSI = rcvString.substring(c3 + 1, c4).toInt();
+  rxSNR  = rcvString.substring(c4 + 1).toInt();
   data.trim();
   return data;
 }
@@ -120,3 +136,4 @@ void loop() {
     loraSend(PEER_ADDRESS, message);
   }
 }
+*/
