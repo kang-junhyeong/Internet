@@ -1,0 +1,76 @@
+① 출력 부품 (LED · 모터 · 디스플레이)
+온보드 LED : LED_BUILTIN = 2 (D4)
+배선: 보드 내장 (별도 배선 없음).
+동작 논리: 부논리(Active LOW) → digitalWrite(LED_BUILTIN, LOW)일 때 켜짐, HIGH일 때 꺼짐.
+
+단일 외부 LED : ledPin = 14 (D5)
+배선: 긴 다리(+, Anode) → 220Ω 저항 → D5(GPIO14) / 짧은 다리(-, Cathode) → GND (pinMode(ledPin, OUTPUT)).
+동작 논리: 정논리(Active HIGH) → HIGH 켜짐, LOW 꺼짐. PWM 밝기 제어 시 analogWriteRange(1023) 후 analogWrite(ledPin, 0~1023).
+
+3색 RGB LED (캐소드 공통형) : rLedPin = 5 (D1), gLedPin = 4 (D2), bLedPin = 0 (D3)
+다리 구분 (가장 긴 다리가 공통 핀 COM): R — COM(가장 긴 다리) — G — B.
+배선: COM → GND / R, G, B 각 다리에 220Ω 저항 3개 직렬 연결 후 D1, D2, D3 연결.
+동작 논리: 캐소드 공통형은 정논리 (HIGH 켜짐). (애노드 공통형일 경우에만 COM → 3.3V, 부논리).
+
+서보모터 (SG90) : servoPin = 13 (D7)
+선 색깔 배선: 오렌지(신호/Control) → D7(GPIO13) / 빨강(전원) → 3.3V (힘이 부족하거나 리셋되면 V2 보드 VIN 4.7V 사용, 사양은 5V) / 갈색·검정(GND) → GND.
+설정: #include <Servo.h> → myServo.attach(13, 500, 2400); → myServo.write(0~180); (펄스폭 0°=500us, 90°=1450us, 180°=2400us, 주기 20ms).
+
+I2C 문자 LCD (16×2) : SCL = 5 (D1), SDA = 4 (D2) / I2C 주소: 0x27
+배선: GND → GND, SDA → D2(GPIO4), SCL → D1(GPIO5).
+전원(VCC) 실전 팁: 교재 회로도에는 3V로 표기되어 있으나, 실제 5V용 LCD는 3.3V에서 글자나 검정 네모 블록이 안 보일 수 있음 → V2 보드(CP2102)의 VIN(4.7V)에 연결하고, 뒷면 파란색 가변저항을 드라이버로 돌려 명암 조절.
+설정: LiquidCrystal_I2C lcd(0x27, 16, 2); → lcd.init(); lcd.backlight();.
+
+② 입력·센서 부품 (디지털 · 아날로그 · I2C)
+터치센서 (IM120710023) : touchSensorPin = 2 (D4) (깊은 수면 외부 깨우기 시 S → RST)
+배선: S(출력) → D4(GPIO2), V(전원) → 3.3V, G(회로도 표기 R) → GND.
+동작 논리: 터치 없을 때 HIGH, 터치 시 LOW (Active LOW).
+감지 조건: 폴링 시 lastTouch == HIGH && currentTouch == LOW / 인터럽트 시 FALLING (수면모드 외부 깨우기는 손 뗄 때 RISING에서 재부팅).
+
+PIR 동작감지 센서 (SEN0171) : motionSensorPin = 2 (D4)
+배선: 출력(D) → D4(GPIO2), Vcc → 3.3V, GND → GND.
+동작 논리: 움직임 감지 시 HIGH 출력 (약 2.3~3초 유지, 무한 반복 트리거), 종료 시 LOW.
+인터럽트: 감지 시작만 쓸 때 RISING, 시작+종료 다 쓸 때 CHANGE 후 ISR 내부에서 digitalRead()로 HIGH/LOW 구분.
+
+자석스위치 (리드스위치) : doorPin = 14 (D5)
+배선: 3.3V → 220Ω 풀업 저항 → D5와 스위치 한쪽 연결 / 스위치 반대쪽 → GND.
+동작 논리: 자석 붙으면 LOW(닫힘), 떨어지면 HIGH(열림).
+
+TMP36 온도센서 (아날로그) : tmp36TempPin = 0 (A0)
+방향 기준 (평평한 면이 앞면을 향하도록 봤을 때 왼쪽부터 1-2-3번):1번(좌) = Vcc (3.3V) / 2번(중) = 출력 (A0) / 3번(우) = GND.
+환산 공식: float voltage = analogRead(0) * 3.3 / 1023.0; → float tempC = voltage * 100 - 50;.
+
+10kΩ 가변저항 (아날로그) : varRPin = 0 (A0)
+배선: 1번(좌) = 3.3V, 2번(가운데) = 출력 (A0), 3번(우) = GND (1번·3번은 서로 바뀌어도 회전 방향만 반전).
+환산 공식: voltage_mV = adc * 3300 / 1023; / PWM·서보 연동 시 map(adc, 0, 1023, 0, 180).
+
+DHT22 (DHT11) 온습도 센서 (디지털) : DHTPin = 12 (D6)
+방향 기준 (구멍 뚫린 격자 면을 앞면으로 봤을 때 왼쪽부터 1-2-3-4번):1번 = 전원 (3.3V) / 2번 = 출력 (D6) / 3번 = NC (연결 없음) / 4번 = GND.
+설정: #include "DHT.h", #define DHTType DHT22, DHT dht(12, DHT22);, dht.begin();. 최소 2초 간격으로 읽고 isnan(h) || isnan(t) 에러 체크.
+
+BH1750FVI 조도센서 (I2C) : SCL = 5 (D1), SDA = 4 (D2) / I2C 주소: 0x23
+배선: VCC → 3.3V, GND → GND, SCL → D1(GPIO5), SDA → D2(GPIO4), ADD → GND(LOW) 연결 시 주소 0x23 (3.3V(HIGH) 연결 시 0x5C).
+명령 및 공식: 0x10(Continuously H-Res Mode) 전송 후 2바이트 수신 → lux = (firstByte * 256 + secondByte) / 1.2;.
+
+③ 무선 통신 · 수면모드 모듈
+LoRa 모듈 (RYLR896) : RxPin = 12 (D6), TxPin = 14 (D5) (SoftwareSerial Serial2(12, 14))
+핀 배열 (안테나 반대편 1~6번) 및 교차 연결:
+VDD → 3.3V (절대 5V/VIN 연결 금지!)
+NRST → 연결 안 함(Active LOW 리셋 핀)
+TXD → NodeMCU RxPin = D6 (GPIO12) (교차 연결)
+RXD → NodeMCU TxPin = D5 (GPIO14) (교차 연결)
+NC → 연결 안 함 / GND → GND
+기본 통신: 115200 bps, 모든 AT 명령 끝에 \r\n 필수 (시리얼 모니터 Both NL & CR).
+
+블루투스 모듈 (HC-06) : RxPin = 12 (D6), TxPin = 13 (D7) (SoftwareSerial Serial3(12, 13))
+교차 연결:
+VCC → 3.3V (교재 기준 3.3V, 스펙 3.6~6V라 전원 불안정 시 V2 VIN 가능) / GND → GND
+TX → NodeMCU RxPin = D6 (GPIO12) (교차 연결)
+RX → NodeMCU TxPin = D7 (GPIO13) (교차 연결)
+STATE, EN → 연결 안 함
+기본 통신: 초기 보드레이트 9600 bps, 초기 PIN 1234, 이름 HC-06.
+
+깊은 수면모드 (Deep-Sleep)
+타이머 깨우기: D0 (GPIO16) ↔ RST 직접 연결.
+ESP.deepSleep(초 * 1000000UL); (깨어나면 setup()부터 완전히 재부팅).
+외부 깨우기: 터치센서 S → RST, V → 3.3V, G → GND. ESP.deepSleep(0);.   

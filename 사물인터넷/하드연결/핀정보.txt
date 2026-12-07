@@ -1,0 +1,40 @@
+1. ESP8266 NodeMCU 전체 핀맵 (보드 라벨 ↔ GPIO)
+보드 라벨  |  GPIO 번호  |  기본 기능 / 교재 주 용도  |  인터럽트  |  PWM  |  실전 주의사항
+D0 > GPIO 16
+Deep-Sleep 타이머 깨우기(WAKE), attachInterrupt() 사용 불가. 수면모드 시 RST와 연결, 인터럽트 불가(X), PWM 가능 
+
+D1 > GPIO 5
+I2C SCL (LCD, 조도센서), RGB-R, 가장 안전한 범용 핀 (부팅 간섭 없음) , 인터럽트 가능, PWM 가능
+
+D2 > GPIO 4
+I2C SDA (LCD, 조도센서), RGB-G, 가장 안전한 범용 핀 (부팅 간섭 없음), 인터럽트 가능, PWM 가능
+
+D3 > GPIO 0
+FLASH 버튼 연결, RGB-B, 부팅 시 LOW면 업로드 모드 진입 (입력 센서 비추천) , 인터럽트 가능, PWM 가능
+
+D4 > GPIO 2
+온보드 LED(LED_BUILTIN), PIR, 터치, 부팅 시 HIGH 필요, 온보드 LED(부논리)와 연동됨, 인터럽트 가능, PWM 가능
+
+D5 > GPIO 14
+외부 LED, LoRa TX, 자석스위치, 안전한 범용 핀 (SPI SCLK) , 인터럽트 가능, PWM 가능
+
+D6 > GPIO 12
+LoRa/BT RX, DHT22, 안전한 범용 핀 (SPI MISO), 인터럽트 가능, PWM 가능
+
+D7 > GPIO 13
+BT TX, 서보모터(SG90), 안전한 범용 핀 (SPI MOSI) , 인터럽트 가능, PWM 가능
+
+D8 > GPIO 15
+SPI CS, 부팅 시 LOW 필요(내부 풀다운). 평소 HIGH인 센서 연결 금지 , 인터럽트 가능, PWM 가능
+
+A0 > ADC 0
+아날로그 입력 전용 (TMP36, 가변저항), 10비트(0~1023), 0~3.3V. 보드에 딱 1개뿐, 인터럽트 불가, PWM 불가
+
+TX / RX > GPIO 1 / 3
+USB 시리얼 모니터·업로드 전용(UART0), 센서/LED 연결 금지 (업로드 실패)
+
+S2~CMD > GPIO 6~11
+내부 플래시 메모리 전용, 절대 사용 불가
+
+3V / VIN
+전원 핀, 3V: 3.3V 출력 VIN: USB 연결 시 V2(CP2102)=4.7V, V3(CH340)=1.4V, 5V 모듈(LCD 등) 구동 시 V2 보드의 VIN 사용 가능

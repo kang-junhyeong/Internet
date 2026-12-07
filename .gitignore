@@ -10,3 +10,5 @@
 *.tmp
 .DS_Store
 Thumbs.db
+# USB 백업 압축본 (120MB, GitHub 한도 초과)
+exam_usb.zip
