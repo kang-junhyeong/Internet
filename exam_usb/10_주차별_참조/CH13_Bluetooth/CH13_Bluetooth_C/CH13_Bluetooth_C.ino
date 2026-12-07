@@ -3,6 +3,13 @@
 // [키워드] Bluetooth, AT, HC-06 설정
 // [동작] Serial 입력 → Serial3 전송 → 응답 출력
 // [배선] HC-06 TXD D6 RXD D7 GND 공통, 모듈 전원 확인
+// [물리적 배선 — HC-06 Bluetooth 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC → 3.3V (또는 5V, 모듈 사양 확인)
+//   GND → GND
+//   TXD → D6(GPIO12)  ← NodeMCU RxPin (교차 연결)
+//   RXD → D7(GPIO13)  → NodeMCU TxPin (교차 연결)
+// [주의] LoRa D6과 충돌; 시험에서 LoRa 사용 시 BT 미연결
 // [공통] Bluetooth_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "Bluetooth_Common.h"
 // GLOBAL: RxPin, TxPin, BT_BAUD

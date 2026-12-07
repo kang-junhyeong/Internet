@@ -2,7 +2,21 @@
 // CH05 / 패턴 A — 터치할 때마다 RGB 색 순환
 // [키워드] 터치, 폴링, RGB, 하강에지
 // [동작] 현재 상태 → 이전 상태 비교 → 카운트/색 변경
-// [배선] 터치 OUT D4; RGB D1/D2/D3(저항), 공통 GND
+// [배선] 터치 OUT D4; RGB D7/D8/D0(저항), 공통 GND
+// [물리적 배선 — 터치센서 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC → 3.3V
+//   GND → GND
+//   OUT → D4(GPIO2)
+// 출력: 터치=HIGH, 비터치=LOW (모듈마다 다를 수 있음)
+// [물리적 배선 — RGB LED 5mm 공통음극]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+// 가장 긴 다리를 왼쪽에서 2번째로 놓을 때 (일반적 R-GND-G-B 배열):
+//   1번(R 양극)          → 220Ω 저항 → D7(GPIO13)
+//   2번(GND, 가장 긴 다리) → GND
+//   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
+//   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
+// [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: touchSensorPin, rLedPin, gLedPin, bLedPin, lastTouch, currentTouch, touchInputNum
@@ -19,9 +33,9 @@
 
 // ===== [2. GLOBAL] =====
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
-#define rLedPin        5  // D1 (GPIO5) — R
-#define gLedPin        4  // D2 (GPIO4) — G
-#define bLedPin        0  // D3 (GPIO0) — B
+#define rLedPin       13  // D7 (GPIO13) — R
+#define gLedPin       15  // D8 (GPIO15) — G
+#define bLedPin       16  // D0 (GPIO16) — B
 // ===== [수정 구간 끝] =====
 
 

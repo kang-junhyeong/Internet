@@ -3,6 +3,16 @@
 // [키워드] NFC, RFID, UID, 읽기/쓰기/지우기
 // [동작] 초기화 → 메뉴/태그 확인 → 인증 → 읽기/쓰기
 // [배선] RC522 SS D8 SCK D5 MOSI D7 MISO D6 RST D0, 3.3V/GND
+// [물리적 배선 — RC522 RFID 모듈]
+// 모듈 기판 핀 레이블 기준 (5V 절대 금지 — 3.3V 전용):
+//   3.3V → 3.3V
+//   RST  → D0(GPIO16)
+//   GND  → GND
+//   IRQ  → 연결 안 함
+//   MISO → D6(GPIO12)
+//   MOSI → D7(GPIO13)
+//   SCK  → D5(GPIO14)
+//   NSS  → D8(GPIO15)
 // [공통] NFC_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "NFC_Common.h"
 // GLOBAL: SS_PIN, RST_PIN, WRITE_BLOCK, writeData, key

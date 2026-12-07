@@ -4,9 +4,9 @@
 #pragma once
 #include <Arduino.h>
 #ifndef rLedPin
-#define rLedPin 5
-#define gLedPin 4
-#define bLedPin 0
+#define rLedPin 13  // D7 (GPIO13)
+#define gLedPin 15  // D8 (GPIO15)
+#define bLedPin 16  // D0 (GPIO16)
 #endif
 void RGBLED_Display(int Num) {
   switch (Num) {

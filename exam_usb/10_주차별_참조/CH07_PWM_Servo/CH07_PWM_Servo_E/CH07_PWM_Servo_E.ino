@@ -3,6 +3,12 @@
 // [키워드] 서보, 반복, 각도 순환
 // [동작] 각도 배열 → 순서대로 write → 대기
 // [배선] 서보 신호 D7, 별도 적정 전원 및 공통 GND
+// [물리적 배선 — 서보모터 (SG90)]
+// 커넥터 케이블 색상 기준:
+//   갈색(또는 검정)  → GND
+//   빨강            → 5V (NodeMCU VIN 또는 외부 5V)
+//   주황(또는 노랑)  → D7(GPIO13)
+// [주의] RGB R=D7과 충돌; 서보 사용 시 RGB R 미연결
 // [공통] Servo_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "Servo_Common.h"
 // GLOBAL: SERVO_PIN, stepDelay

@@ -197,7 +197,7 @@ void loop() {
 //  용도: 게이트웨이 명령 수신 → "DHT" 온습도 회신 / "LED ON·OFF" LED 제어
 //  이 보드: MY_ADDRESS=115  /  게이트웨이: PEER_ADDRESS=116
 //  추가 include: #include "DHT.h"
-//  추가 핀: DHT22 → D7(GPIO13), 온보드 LED → D4(GPIO2, LOW=켜짐)
+//  추가 핀: DHT22 → D4(GPIO2), 온보드 LED → D4(GPIO2, LOW=켜짐)
 // ================================================================
 
 // 키워드: "양방향 B 보드", "명령 수신 처리", "DHT 온습도 회신", "LED 원격 제어"
@@ -205,7 +205,7 @@ void loop() {
 // [수정] rx == 명령 문자열 / DHT 핀 번호(GPIO) / 응답 메시지 형식
 /*
 #include "DHT.h"
-DHT dht(13, DHT22);   // D7, [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
+DHT dht(2, DHT22);    // D4(GPIO2) — 표준 배선. [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
 
 void setup() {
   Serial.begin(115200);

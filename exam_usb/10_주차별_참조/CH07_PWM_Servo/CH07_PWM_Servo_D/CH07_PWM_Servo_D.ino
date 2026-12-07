@@ -2,7 +2,16 @@
 // CH07 / 패턴 D — 255,0,128 입력으로 RGB 밝기 제어
 // [키워드] RGB PWM, 콤마, 0~255
 // [동작] 입력 → 콤마 파싱 → 범위 제한 → PWM
-// [배선] RGB D1/D2/D3(저항), 공통 GND
+// [배선] RGB D7/D8/D0(저항), 공통 GND
+// [물리적 배선 — RGB LED 5mm 공통음극]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+// 가장 긴 다리를 왼쪽에서 2번째로 놓을 때 (일반적 R-GND-G-B 배열):
+//   1번(R 양극)          → 220Ω 저항 → D7(GPIO13)
+//   2번(GND, 가장 긴 다리) → GND
+//   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
+//   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
+// [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
+// [주의] 서보 D7과 RGB R=D7 충돌. 서보+RGB 동시 사용 시 RGB R 핀 변경 필요
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: rLedPin, gLedPin, bLedPin
@@ -20,9 +29,10 @@
 // 추가 없음
 
 // ===== [2. GLOBAL] =====
-#define rLedPin 5   // D1 (GPIO5)
-#define gLedPin 4   // D2 (GPIO4)
-#define bLedPin 0   // D3 (GPIO0)
+// [주의] 서보 D7과 RGB R=D7 충돌. 서보+RGB 동시 사용 시 RGB R 핀 변경 필요
+#define rLedPin 13  // D7 (GPIO13) — 서보와 충돌 주의
+#define gLedPin 15  // D8 (GPIO15)
+#define bLedPin 16  // D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 

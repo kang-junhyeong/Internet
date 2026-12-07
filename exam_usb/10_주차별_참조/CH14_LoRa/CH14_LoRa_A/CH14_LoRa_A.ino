@@ -3,6 +3,15 @@
 // [키워드] LoRa, AT, 초기 설정 확인
 // [동작] USB 입력 → LoRa 전달 → 응답 출력
 // [배선] LoRa VDD 3V3 GND GND TXD D6 RXD D5
+// [물리적 배선 — LoRa RYLR896]
+// 모듈 기판 핀 레이블 기준 (안테나 반대쪽에 핀 배치):
+//   VDD  → 3.3V
+//   RXD  → D5(GPIO14)  ← NodeMCU TxPin (교차 연결)
+//   TXD  → D6(GPIO12)  → NodeMCU RxPin (교차 연결)
+//   GND  → GND
+//   NRST → 연결 안 함
+//   NC   → 연결 안 함
+// 보드 A(게이트웨이)·B(엔드노드) 모두 동일하게 연결
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <SoftwareSerial.h>
 // GLOBAL: RxPin, TxPin, Serial2

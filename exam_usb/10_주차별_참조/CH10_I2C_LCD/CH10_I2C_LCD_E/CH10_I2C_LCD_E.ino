@@ -2,7 +2,28 @@
 // CH10 / 패턴 E — 문자/센서 값을 1-based 좌표에 표시
 // [키워드] LCD, 문자열 행 열, GetTemp, GetHumi, GetLight
 // [동작] 입력 → 명령/행/열 파싱 → 센서 또는 문자 출력
-// [배선] LCD/BH1750 D1/D2; DHT22 D7; 공통 GND
+// [배선] LCD/BH1750 D1/D2; DHT22 D4; 공통 GND
+// [물리적 배선 — I2C LCD 16×2 (주소 0x27)]
+// 뒷면 I2C 어댑터의 4핀 커넥터, 왼쪽부터:
+//   GND → GND
+//   VCC → 5V (NodeMCU VIN 또는 외부 5V) ← 3.3V 불가한 경우 있음
+//   SDA → D2(GPIO4)
+//   SCL → D1(GPIO5)
+// [주의] 대부분의 I2C LCD 모듈은 5V 필요; SDA/SCL은 3.3V 신호 허용
+// [물리적 배선 — BH1750 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC  → 3.3V
+//   GND  → GND
+//   SCL  → D1(GPIO5)
+//   SDA  → D2(GPIO4)
+//   ADDR → GND (I2C 주소 0x23) / VCC이면 0x5C
+// [물리적 배선 — DHT22 단품 4핀]
+// 격자무늬 센서 면이 나를 바라보도록 세울 때, 왼쪽부터:
+//   1번(VCC)  → 3.3V + 10kΩ 풀업 저항(VCC↔DATA 사이)
+//   2번(DATA) → D4(GPIO2)
+//   3번(NC)   → 연결 안 함
+//   4번(GND)  → GND
+// 모듈형(3핀)이면: 모듈 레이블(VCC / DATA / GND) 기준으로 연결
 // [공통] LCD_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LCD_Common.h", <Wire.h>, "DHT.h"
 // GLOBAL: LCD_ADDRESS, DHTPin, DHTType, BH1750_ADDR, dht
@@ -26,7 +47,7 @@
 // ===== [시험 수정 구간] =====
 
 // ===== [2. GLOBAL] =====
-const int DHTPin  = 13;   // D7 (GPIO13) — [수정] D6=12
+const int DHTPin  = 2;    // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define DHTType DHT22
 #define BH1750_ADDR 0x23  // [수정] ADDR핀 VCC → 0x5C
 // ===== [수정 구간 끝] =====
@@ -121,7 +142,7 @@ LiquidCrystal_I2C lcd(LCD_ADDRESS, 16, 2);
 #include "DHT.h"
 
 // ===== [시험 수정 구간] =====
-const int DHTPin  = 13;   // D7 (GPIO13) — [수정] D6=12
+const int DHTPin  = 2;    // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define DHTType DHT22
 #define BH1750_ADDR 0x23  // [수정] ADDR핀 VCC → 0x5C
 // ===== [수정 구간 끝] =====

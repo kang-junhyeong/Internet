@@ -3,6 +3,20 @@
 // [키워드] LCD, BH1750, 조도
 // [동작] 측정 명령 → 2바이트 확인 → LCD
 // [배선] LCD/BH1750 SDA D2 SCL D1 공통 GND, 주소 다르게
+// [물리적 배선 — I2C LCD 16×2 (주소 0x27)]
+// 뒷면 I2C 어댑터의 4핀 커넥터, 왼쪽부터:
+//   GND → GND
+//   VCC → 5V (NodeMCU VIN 또는 외부 5V) ← 3.3V 불가한 경우 있음
+//   SDA → D2(GPIO4)
+//   SCL → D1(GPIO5)
+// [주의] 대부분의 I2C LCD 모듈은 5V 필요; SDA/SCL은 3.3V 신호 허용
+// [물리적 배선 — BH1750 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC  → 3.3V
+//   GND  → GND
+//   SCL  → D1(GPIO5)
+//   SDA  → D2(GPIO4)
+//   ADDR → GND (I2C 주소 0x23) / VCC이면 0x5C
 // [공통] LCD_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LCD_Common.h", <Wire.h>
 // GLOBAL: LCD_ADDRESS, BH1750_ADDR

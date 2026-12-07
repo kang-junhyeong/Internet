@@ -3,6 +3,11 @@
 // [키워드] UART, 보드간, 수신
 // [동작] Serial2 수신 → trim → 출력
 // [배선] A D5→B D6, A D6←B D5, GND 공통
+// [물리적 배선 — 보드 간 UART 직결]
+// 보드 A(B_A.ino)와 보드 B(이 파일) 간 점퍼선 연결:
+//   보드 A D5(GPIO14/TxPin) → 보드 B D6(GPIO12/RxPin)
+//   보드 A D6(GPIO12/RxPin) ← 보드 B D5(GPIO14/TxPin)
+//   보드 A GND              — 보드 B GND  (반드시 공통 GND)
 // [공통] UART_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 보레이트/핀은 헤더 또는 #include 앞에서 변경.
 // [구성] INCLUDE: "UART_Common.h"
 // GLOBAL: 추가 없음 (공통 선언만 사용하거나 지역변수 사용)

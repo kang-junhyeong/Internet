@@ -2,7 +2,17 @@
 // CH15 / 패턴 D — RTC에 카운트를 남겨 재부팅 후 유지
 // [키워드] Deep Sleep, RTC 메모리, 센서
 // [동작] RTC 읽기 → 측정/카운트 → RTC 쓰기 → sleep
-// [배선] DHT22 DATA D7; D0→RST, 공통 GND
+// [배선] DHT22 DATA D4; D0→RST, 공통 GND
+// [주의] D0은 DeepSleep 복귀용(D0↔RST), RGB B 사용 불가
+// [물리적 배선 — DHT22 단품 4핀]
+// 격자무늬 센서 면이 나를 바라보도록 세울 때, 왼쪽부터:
+//   1번(VCC)  → 3.3V + 10kΩ 풀업 저항(VCC↔DATA 사이)
+//   2번(DATA) → D4(GPIO2)
+//   3번(NC)   → 연결 안 함
+//   4번(GND)  → GND
+// 모듈형(3핀)이면: 모듈 레이블(VCC / DATA / GND) 기준으로 연결
+// [물리적 배선 — Deep Sleep 시간 깨우기 배선]
+//   D0(GPIO16) → RST 핀  (업로드 후 연결; 업로드 중에는 반드시 분리)
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: "DHT.h"
 // GLOBAL: DHTPin, ledPin, SLEEP_US, dht
@@ -20,7 +30,8 @@
 // ===== [시험 수정 구간] =====
 
 // ===== [2. GLOBAL] =====
-#define DHTPin  13     // D7
+// [주의] D0은 DeepSleep 복귀용(D0↔RST), RGB B 사용 불가
+#define DHTPin  2      // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define ledPin  14     // D5
 #define SLEEP_US 40000000UL  // 40초
 // ===== [수정 구간 끝] =====

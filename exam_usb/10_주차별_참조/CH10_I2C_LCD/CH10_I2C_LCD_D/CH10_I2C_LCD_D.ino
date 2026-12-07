@@ -3,6 +3,13 @@
 // [키워드] LCD, Ticker, 카운터
 // [동작] Ticker 플래그 → loop 카운트 → LCD
 // [배선] LCD SDA D2 SCL D1 VCC/GND
+// [물리적 배선 — I2C LCD 16×2 (주소 0x27)]
+// 뒷면 I2C 어댑터의 4핀 커넥터, 왼쪽부터:
+//   GND → GND
+//   VCC → 5V (NodeMCU VIN 또는 외부 5V) ← 3.3V 불가한 경우 있음
+//   SDA → D2(GPIO4)
+//   SCL → D1(GPIO5)
+// [주의] 대부분의 I2C LCD 모듈은 5V 필요; SDA/SCL은 3.3V 신호 허용
 // [공통] LCD_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LCD_Common.h", <Ticker.h>
 // GLOBAL: LCD_ADDRESS, ticker, tickFlag, count

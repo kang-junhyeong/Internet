@@ -3,6 +3,11 @@
 // [키워드] LED ON, LED OFF, 외부 LED
 // [동작] 입력 → 명령 비교 → digitalWrite
 // [배선] LED D5-저항-GND
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: ledPin

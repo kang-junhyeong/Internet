@@ -2,7 +2,14 @@
 // CH06 / 패턴 A — 2초마다 온습도 측정 및 출력
 // [키워드] DHT22, 온도, 습도, 2초
 // [동작] 시간 확인 → 센서 측정 → isnan → 출력
-// [배선] DHT22 DATA D7, VCC 3.3V/GND, 필요 시 풀업
+// [배선] DHT22 DATA D4, VCC 3.3V/GND, 필요 시 풀업(10kΩ)
+// [물리적 배선 — DHT22 단품 4핀]
+// 격자무늬 센서 면이 나를 바라보도록 세울 때, 왼쪽부터:
+//   1번(VCC)  → 3.3V + 10kΩ 풀업 저항(VCC↔DATA 사이)
+//   2번(DATA) → D4(GPIO2)
+//   3번(NC)   → 연결 안 함
+//   4번(GND)  → GND
+// 모듈형(3핀)이면: 모듈 레이블(VCC / DATA / GND) 기준으로 연결
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: "DHT.h"
 // GLOBAL: DHTPin, DHTType, dht, prevMillis, interval
@@ -18,7 +25,7 @@
 #include "DHT.h"
 
 // ===== [2. GLOBAL] =====
-const int DHTPin = 13;    // D7 (교재 기준) — [수정] D6=12
+const int DHTPin = 2;     // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define DHTType DHT22
 // ===== [수정 구간 끝] =====
 

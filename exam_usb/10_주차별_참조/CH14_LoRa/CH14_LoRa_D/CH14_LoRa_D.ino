@@ -2,7 +2,23 @@
 // CH14 / 패턴 D — DHT 명령이면 온습도 회신, LED 명령이면 제어
 // [키워드] LoRa, 요청 응답, DHT, LED
 // [동작] 수신 → 명령 비교 → 측정/LED → 필요 시 응답
-// [배선] LoRa TXD D6 RXD D5 3V3/GND; DHT22 D7; 온보드 LED
+// [배선] LoRa TXD D6 RXD D5 3V3/GND; DHT22 D4; 온보드 LED
+// [물리적 배선 — LoRa RYLR896]
+// 모듈 기판 핀 레이블 기준 (안테나 반대쪽에 핀 배치):
+//   VDD  → 3.3V
+//   RXD  → D5(GPIO14)  ← NodeMCU TxPin (교차 연결)
+//   TXD  → D6(GPIO12)  → NodeMCU RxPin (교차 연결)
+//   GND  → GND
+//   NRST → 연결 안 함
+//   NC   → 연결 안 함
+// 보드 A(게이트웨이)·B(엔드노드) 모두 동일하게 연결
+// [물리적 배선 — DHT22 단품 4핀]
+// 격자무늬 센서 면이 나를 바라보도록 세울 때, 왼쪽부터:
+//   1번(VCC)  → 3.3V + 10kΩ 풀업 저항(VCC↔DATA 사이)
+//   2번(DATA) → D4(GPIO2)
+//   3번(NC)   → 연결 안 함
+//   4번(GND)  → GND
+// 모듈형(3핀)이면: 모듈 레이블(VCC / DATA / GND) 기준으로 연결
 // [공통] LoRa_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LoRa_Common.h", "DHT.h"
 // GLOBAL: DHT 객체; 주소 3개
@@ -27,7 +43,7 @@
 
 
 // ===== [2. GLOBAL] =====
-DHT dht(13, DHT22);   // D7(GPIO13). [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
+DHT dht(2, DHT22);    // D4(GPIO2) — 표준 배선. [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
 
 
 // ===== [3. FUNCTION] =====
@@ -160,7 +176,7 @@ String loraReceive() {
 
 #include "DHT.h"
 
-DHT dht(13, DHT22);   // D7(GPIO13). [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
+DHT dht(2, DHT22);    // D4(GPIO2) — 표준 배선. [수정] DHT11 쓰면 DHT11 / 핀 변경 시 GPIO 번호로
 
 void setup() {
   Serial.begin(115200);

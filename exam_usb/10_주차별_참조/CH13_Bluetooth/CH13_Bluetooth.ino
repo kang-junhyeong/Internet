@@ -14,9 +14,10 @@
 #define TxPin       13   // D7 (GPIO13) → HC-06 RXD
 #define BT_BAUD   38400  // 과제 13주: 57600으로 변경
 #define ledPin      14   // D5 — 외부 LED
-#define rLedPin      5   // D1 — R
-#define gLedPin      4   // D2 — G
-#define bLedPin      0   // D3 — B
+// [주의] BT 사용 시 D6/D7이 HC-06용. LoRa 없을 때만 사용 가능
+#define rLedPin     13   // D7 — R  [주의] HC-06 TxPin과 충돌(D7 겹침), LoRa 없을 때만
+#define gLedPin     15   // D8 — G
+#define bLedPin     16   // D0 — B
 // ===== [수정 구간 끝] =====
 
 SoftwareSerial Serial3(RxPin, TxPin);
@@ -110,7 +111,7 @@ void loop() {
 // 패턴 B (비활성)
 // 용도: !CMD@VAL# 프레임 (과제 13주 형식)
 //       LED ON/OFF, RGB, GET TMP 처리
-// 부품: HC-06 D6/D7, 외부LED D5, RGB R=D1 G=D2 B=D3, TMP36 A0
+// 부품: HC-06 D6/D7, 외부LED D5, RGB R=D7 G=D8 B=D0, TMP36 A0
 // 시리얼: 115200  / BT: 57600 (과제 기준)
 // ================================================================
 /*
@@ -121,9 +122,10 @@ void loop() {
 #define TxPin     13     // D7 — HC-06 RXD
 #define BT_BAUD 57600    // 과제 13주 기준
 #define ledPin    14     // D5 — 외부 LED
-#define rLedPin    5     // D1 — R
-#define gLedPin    4     // D2 — G
-#define bLedPin    0     // D3 — B
+// [주의] BT TxPin=D7(GPIO13)과 RGB R=D7 충돌. BT+RGB 동시 사용 불가
+#define rLedPin   13     // D7 — R  (BT TxPin과 겹침 — BT 없이 사용할 때만)
+#define gLedPin   15     // D8 — G
+#define bLedPin   16     // D0 — B
 // ===== [수정 구간 끝] =====
 
 SoftwareSerial Serial3(RxPin, TxPin);

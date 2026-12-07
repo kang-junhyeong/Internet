@@ -100,14 +100,15 @@ void loop() {
 // 패턴 D (비활성)
 // 용도: 시리얼로 R,G,B 값(0~255) 입력 → RGB LED PWM 출력
 //       입력 예: 255,0,128  (콤마 구분)
-// 부품: RGB LED R=D1(GPIO5) G=D2(GPIO4) B=D3(GPIO0)
+// 부품: RGB LED R=D7(GPIO13) G=D8(GPIO15) B=D0(GPIO16)
 // 시리얼: 115200 / 줄끝: 새 줄
 // ================================================================
 /*
 // ===== [시험 수정 구간] =====
-#define rLedPin 5   // D1 (GPIO5)
-#define gLedPin 4   // D2 (GPIO4)
-#define bLedPin 0   // D3 (GPIO0)
+// [주의] 서보 D7과 RGB R=D7 충돌. 서보+RGB 동시 사용 시 RGB R 핀 변경 필요
+#define rLedPin 13  // D7 (GPIO13) — 서보와 충돌 주의
+#define gLedPin 15  // D8 (GPIO15)
+#define bLedPin 16  // D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 void setup() {

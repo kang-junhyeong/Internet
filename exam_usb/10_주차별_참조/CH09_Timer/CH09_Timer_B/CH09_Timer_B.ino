@@ -2,7 +2,15 @@
 // CH09 / 패턴 B — 1초마다 RGB 순환
 // [키워드] Ticker, RGB 순환
 // [동작] attach → nextColor → RGB 출력
-// [배선] RGB D1/D2/D3(저항), 공통 GND
+// [배선] RGB D7/D8/D0(저항), 공통 GND
+// [물리적 배선 — RGB LED 5mm 공통음극]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+// 가장 긴 다리를 왼쪽에서 2번째로 놓을 때 (일반적 R-GND-G-B 배열):
+//   1번(R 양극)          → 220Ω 저항 → D7(GPIO13)
+//   2번(GND, 가장 긴 다리) → GND
+//   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
+//   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
+// [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <Ticker.h>
 // GLOBAL: rLedPin, gLedPin, bLedPin, rgbTicker, colorStep
@@ -19,9 +27,9 @@
 
 
 // ===== [2. GLOBAL] =====
-#define rLedPin 5  // D1
-#define gLedPin 4  // D2
-#define bLedPin 0  // D3
+#define rLedPin 13  // D7
+#define gLedPin 15  // D8
+#define bLedPin 16  // D0
 
 Ticker rgbTicker;
 int colorStep = 0;  // 0=끄기 1=빨강 2=초록 3=파랑

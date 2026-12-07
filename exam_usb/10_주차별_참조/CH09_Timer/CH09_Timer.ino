@@ -68,14 +68,14 @@ void loop() {
 // ================================================================
 // 패턴 B (비활성)
 // 용도: Ticker 1초마다 RGB 순환 (끄기→빨강→초록→파랑→끄기)
-// 부품: RGB R=D1(GPIO5) G=D2(GPIO4) B=D3(GPIO0)
+// 부품: RGB R=D7(GPIO13) G=D8(GPIO15) B=D0(GPIO16)
 // ================================================================
 /*
 #include <Ticker.h>
 
-#define rLedPin 5  // D1
-#define gLedPin 4  // D2
-#define bLedPin 0  // D3
+#define rLedPin 13  // D7
+#define gLedPin 15  // D8
+#define bLedPin 16  // D0
 
 Ticker rgbTicker;
 int colorStep = 0;  // 0=끄기 1=빨강 2=초록 3=파랑

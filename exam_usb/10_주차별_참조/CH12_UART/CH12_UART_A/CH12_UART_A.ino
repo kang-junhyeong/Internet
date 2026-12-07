@@ -2,7 +2,20 @@
 // CH12 / 패턴 A — 시리얼 프레임 파싱 후 출력 제어
 // [키워드] UART 프레임, @CMD#VAL!, LED, RGB
 // [동작] 문자 수집 → 종료문자 → CMD/VAL → processFrame
-// [배선] LED D5, RGB D1/D2/D3(저항), 공통 GND; USB만
+// [배선] LED D5, RGB R=D7 G=D8 B=D0(저항), 공통 GND; USB만
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
+// [물리적 배선 — RGB LED 5mm 공통음극]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+// 가장 긴 다리를 왼쪽에서 2번째로 놓을 때 (일반적 R-GND-G-B 배열):
+//   1번(R 양극)          → 220Ω 저항 → D7(GPIO13)
+//   2번(GND, 가장 긴 다리) → GND
+//   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
+//   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
+// [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: ledPin, PIN_R, PIN_G, PIN_B, frameStr, catchFrame
@@ -19,9 +32,9 @@
 
 // ===== [2. GLOBAL] =====
 #define ledPin 14 // D5 — 외부 LED
-#define PIN_R 5
-#define PIN_G 4
-#define PIN_B 0
+#define PIN_R 13  // D7 (GPIO13)
+#define PIN_G 15  // D8 (GPIO15)
+#define PIN_B 16  // D0 (GPIO16)
 String frameStr  = "";
 bool   catchFrame = false;
 

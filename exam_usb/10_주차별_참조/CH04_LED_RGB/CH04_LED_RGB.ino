@@ -8,9 +8,9 @@
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
 // ============================================================
 
-#define rLedPin 5   // R — D1 (GPIO5)
-#define gLedPin 4   // G — D2 (GPIO4)
-#define bLedPin 0   // B — D3 (GPIO0)
+#define rLedPin 13  // R — D7 (GPIO13)
+#define gLedPin 15  // G — D8 (GPIO15)
+#define bLedPin 16  // B — D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 void RGBLED_Display(int Num) {
@@ -134,9 +134,9 @@ const int   mqttPort   = 1883;
 const char* subTopic   = "iot/rgb";
 // ===== [수정 구간 끝] =====
 
-#define rLedPin 5
-#define gLedPin 4
-#define bLedPin 0
+#define rLedPin 13  // D7 (GPIO13)
+#define gLedPin 15  // D8 (GPIO15)
+#define bLedPin 16  // D0 (GPIO16)
 
 WiFiClient   espClient;
 PubSubClient client(espClient);

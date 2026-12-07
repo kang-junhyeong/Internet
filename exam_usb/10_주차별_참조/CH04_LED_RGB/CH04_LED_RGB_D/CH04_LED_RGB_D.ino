@@ -3,6 +3,11 @@
 // [키워드] millis, 블링크, 주기
 // [동작] 시간 확인 → 상태 반전 → 출력
 // [배선] 외부 LED D5-저항-GND, 온보드 D4
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: extLedPin, builtinLed, prevMillis, interval, ledState

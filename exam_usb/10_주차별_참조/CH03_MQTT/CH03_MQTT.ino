@@ -110,15 +110,15 @@ void loop() {
 //  패턴 B — MQTT 구독 + 콜백으로 LED/RGB 제어
 //  용도: subTopic 구독 → "LED ON/OFF" 명령으로 외부 LED 제어
 //        "RGB 255 0 0" 형식으로 RGB 색 변경
-//  외부 LED: D5(GPIO14) / RGB: R=D1(5) G=D2(4) B=D3(0)
+//  외부 LED: D5(GPIO14) / RGB: R=D7(13) G=D8(15) B=D0(16)
 //  시리얼: 115200
 // ================================================================
 /*
 // ===== [시험 수정 구간: 핀/토픽] =====
 #define ledPin 14   // D5
-#define PIN_R   5   // D1
-#define PIN_G   4   // D2
-#define PIN_B   0   // D3
+#define PIN_R  13   // D7 (GPIO13)
+#define PIN_G  15   // D8 (GPIO15)
+#define PIN_B  16   // D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 void callback(char* topic, byte* payload, unsigned int length) {

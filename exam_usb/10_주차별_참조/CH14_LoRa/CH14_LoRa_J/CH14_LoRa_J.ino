@@ -3,6 +3,15 @@
 // [키워드] LoRa, 프레임, @CMD#VAL!, 명령 전송
 // [동작] 입력 → makeFrame → 전송 → parseFrame → 출력
 // [배선] LoRa D5/D6 3V3/GND
+// [물리적 배선 — LoRa RYLR896]
+// 모듈 기판 핀 레이블 기준 (안테나 반대쪽에 핀 배치):
+//   VDD  → 3.3V
+//   RXD  → D5(GPIO14)  ← NodeMCU TxPin (교차 연결)
+//   TXD  → D6(GPIO12)  → NodeMCU RxPin (교차 연결)
+//   GND  → GND
+//   NRST → 연결 안 함
+//   NC   → 연결 안 함
+// 보드 A(게이트웨이)·B(엔드노드) 모두 동일하게 연결
 // [공통] LoRa_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LoRa_Common.h"
 // GLOBAL: FRAME_START/SEP/END, frameCmd/Val, sendTime, waiting, timeout

@@ -3,6 +3,15 @@
 // [키워드] LoRa, 계산기, 수식 입력
 // [동작] 수신 처리 → 입력/전송 → 시간초과 확인
 // [배선] LoRa VDD 3V3 GND GND TXD D6 RXD D5
+// [물리적 배선 — LoRa RYLR896]
+// 모듈 기판 핀 레이블 기준 (안테나 반대쪽에 핀 배치):
+//   VDD  → 3.3V
+//   RXD  → D5(GPIO14)  ← NodeMCU TxPin (교차 연결)
+//   TXD  → D6(GPIO12)  → NodeMCU RxPin (교차 연결)
+//   GND  → GND
+//   NRST → 연결 안 함
+//   NC   → 연결 안 함
+// 보드 A(게이트웨이)·B(엔드노드) 모두 동일하게 연결
 // [공통] LoRa_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LoRa_Common.h"
 // GLOBAL: lastExpr, waiting, sendTime, REPLY_TIMEOUT; 주소 3개

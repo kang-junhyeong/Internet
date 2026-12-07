@@ -3,6 +3,28 @@
 // [키워드] LoRa, 터치 카운트, LCD, RGB, reset
 // [동작] 수신 → reset 여부 → 표시/색 → 응답
 // [배선] LoRa D5/D6 3V3/GND; LCD D1/D2; RGB R D7 G D8 B D3(저항), 공통 GND
+// [물리적 배선 — LoRa RYLR896]
+// 모듈 기판 핀 레이블 기준 (안테나 반대쪽에 핀 배치):
+//   VDD  → 3.3V
+//   RXD  → D5(GPIO14)  ← NodeMCU TxPin (교차 연결)
+//   TXD  → D6(GPIO12)  → NodeMCU RxPin (교차 연결)
+//   GND  → GND
+//   NRST → 연결 안 함
+//   NC   → 연결 안 함
+// 보드 A(게이트웨이)·B(엔드노드) 모두 동일하게 연결
+// [물리적 배선 — I2C LCD 16×2 (주소 0x27)]
+// 뒷면 I2C 어댑터의 4핀 커넥터, 왼쪽부터:
+//   GND → GND
+//   VCC → 5V (NodeMCU VIN 또는 외부 5V) ← 3.3V 불가한 경우 있음
+//   SDA → D2(GPIO4)
+//   SCL → D1(GPIO5)
+// [주의] 대부분의 I2C LCD 모듈은 5V 필요; SDA/SCL은 3.3V 신호 허용
+// [물리적 배선 — RGB LED 5mm 공통음극 (이 파일: R=D7 G=D8 B=D3)]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+//   R 양극 → 220Ω 저항 → D7(GPIO13)
+//   GND(가장 긴 다리) → GND
+//   G 양극 → 220Ω 저항 → D8(GPIO15)
+//   B 양극 → 220Ω 저항 → D3(GPIO0)  ← 이 파일 전용; 부팅 시 HIGH 필요(풀업 확인)
 // [공통] LoRa_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "LoRa_Common.h", <Wire.h>, <LiquidCrystal_I2C.h>
 // GLOBAL: lcd, PIN_R/G/B, count; 주소 3개

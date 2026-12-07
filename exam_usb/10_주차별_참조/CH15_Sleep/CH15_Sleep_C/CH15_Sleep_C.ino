@@ -3,6 +3,15 @@
 // [키워드] Deep Sleep, 외부 깨움, 버튼
 // [동작] setup LED → deepSleep(0) → 외부 RST
 // [배선] LED D5-저항-GND; RST를 GND로 순간 당기는 버튼
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
+// [물리적 배선 — 외부 리셋 버튼 (Deep Sleep 외부 깨우기)]
+//   버튼 한쪽 → RST 핀
+//   버튼 다른 쪽 → GND
+//   (순간 눌렀다 떼면 RST가 LOW→HIGH가 되어 재부팅)
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: ledPin

@@ -3,6 +3,11 @@
 // [키워드] 자석 스위치, 상태 변화
 // [동작] 읽기 → 에지 비교 → 출력 → 이전값 저장
 // [배선] 자석 스위치 신호 D5, GND; 모듈 전원 확인
+// [물리적 배선 — 자석 스위치]
+// 모듈형: 기판 레이블 기준 VCC/GND/OUT
+//   VCC → 3.3V  GND → GND  OUT → D5(GPIO14)  ← 이 파일은 D5 사용
+// 단품 스위치: 극성 없음
+//   한쪽 → D5(GPIO14), INPUT_PULLUP 모드  |  다른 쪽 → GND
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: magnetPin, lastMagnet, currentMagnet

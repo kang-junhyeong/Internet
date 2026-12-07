@@ -2,7 +2,20 @@
 // CH03 / 패턴 B — 구독 메시지로 LED 또는 RGB 제어
 // [키워드] MQTT, 구독, LED, RGB
 // [동작] 구독 → callback → 명령 분기 → 출력
-// [배선] LED D5; RGB D1/D2/D3 각각 저항, 공통 GND
+// [배선] LED D5; RGB R=D7 G=D8 B=D0 각각 저항, 공통 GND
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
+// [물리적 배선 — RGB LED 5mm 공통음극]
+// 다리 4개 중 가장 긴 다리 = 공통 음극(GND)
+// 가장 긴 다리를 왼쪽에서 2번째로 놓을 때 (일반적 R-GND-G-B 배열):
+//   1번(R 양극)          → 220Ω 저항 → D7(GPIO13)
+//   2번(GND, 가장 긴 다리) → GND
+//   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
+//   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
+// [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
 // [공통] MQTT_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; SSID/암호/브로커는 헤더 수정, 계산기 토픽은 패턴 상단 수정.
 // [구성] INCLUDE: "MQTT_Common.h"
 // GLOBAL: ledPin, PIN_R, PIN_G, PIN_B
@@ -21,9 +34,9 @@
 
 // ===== [2. GLOBAL] =====
 #define ledPin 14   // D5
-#define PIN_R   5   // D1
-#define PIN_G   4   // D2
-#define PIN_B   0   // D3
+#define PIN_R  13   // D7 (GPIO13)
+#define PIN_G  15   // D8 (GPIO15)
+#define PIN_B  16   // D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 
@@ -151,9 +164,9 @@ void publishMessage(const char* topic, String payload) {
 
 // ===== [시험 수정 구간: 핀/토픽] =====
 #define ledPin 14   // D5
-#define PIN_R   5   // D1
-#define PIN_G   4   // D2
-#define PIN_B   0   // D3
+#define PIN_R  13   // D7 (GPIO13)
+#define PIN_G  15   // D8 (GPIO15)
+#define PIN_B  16   // D0 (GPIO16)
 // ===== [수정 구간 끝] =====
 
 void callback(char* topic, byte* payload, unsigned int length) {

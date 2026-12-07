@@ -3,6 +3,11 @@
 // [키워드] SoftAP, 오프라인 웹, LED
 // [동작] AP 생성 → URL 등록 → 요청 처리
 // [배선] LED D5-GND(저항); WiFi 지원 PC 필요
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <ESP8266WiFi.h>, <ESP8266WebServer.h>
 // GLOBAL: ap_ssid, ap_password, ledPin, server

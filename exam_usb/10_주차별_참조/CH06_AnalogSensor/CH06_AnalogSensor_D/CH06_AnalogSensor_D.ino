@@ -3,6 +3,13 @@
 // [키워드] BH1750, 조도, I2C
 // [동작] 측정 명령 → 2바이트 수신 → lux 계산
 // [배선] SCL D1 SDA D2 VCC 3.3V GND, ADDR에 따라 주소
+// [물리적 배선 — BH1750 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC  → 3.3V
+//   GND  → GND
+//   SCL  → D1(GPIO5)
+//   SDA  → D2(GPIO4)
+//   ADDR → GND (I2C 주소 0x23) / VCC이면 0x5C
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <Wire.h>
 // GLOBAL: BH1750_ADDR

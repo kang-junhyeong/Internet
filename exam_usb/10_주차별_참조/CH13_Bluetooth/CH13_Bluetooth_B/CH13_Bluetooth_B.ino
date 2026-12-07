@@ -2,7 +2,26 @@
 // CH13 / 패턴 B — 과제 프레임으로 LED/RGB/TMP 제어
 // [키워드] Bluetooth, !CMD@VAL#, 과제13
 // [동작] 수신 → !/@/# 파싱 → 처리
-// [배선] HC-06 TXD D6 RXD D7 GND 공통, 모듈 전원 확인; LED D5, RGB D1/D2/D3, TMP36 A0
+// [배선] HC-06 TXD D6 RXD D7 GND 공통, 모듈 전원 확인; LED D5, RGB D7/D8/D0, TMP36 A0
+// [주의] BT 사용 시 TxPin=D7(GPIO13)과 RGB R=D7 충돌. BT 없이 RGB만 사용하는 경우에만 D7 RGB 가능
+// [물리적 배선 — HC-06 Bluetooth 모듈]
+// 모듈 기판 핀 레이블 기준:
+//   VCC → 3.3V (또는 5V, 모듈 사양 확인)
+//   GND → GND
+//   TXD → D6(GPIO12)  ← NodeMCU RxPin (교차 연결)
+//   RXD → D7(GPIO13)  → NodeMCU TxPin (교차 연결)
+// [주의] LoRa D6과 충돌; 시험에서 LoRa 사용 시 BT 미연결
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
+// [물리적 배선 — TMP36]
+// 평평한 면이 나를 바라보고 다리가 아래로 향하도록 놓을 때, 왼쪽부터:
+//   1번(+Vs)  → 3.3V
+//   2번(Vout) → A0
+//   3번(GND)  → GND
+// [주의] NodeMCU 보드 ADC는 내부 분압기(220kΩ/100kΩ) 포함 → 3.3V 직접 연결 가능
 // [공통] Bluetooth_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "Bluetooth_Common.h"
 // GLOBAL: RxPin, TxPin, BT_BAUD, ledPin, rLedPin, gLedPin, bLedPin, frameStr
@@ -27,9 +46,10 @@
 // ===== [2. GLOBAL] =====
 #define BT_BAUD 57600    // 과제 13주 기준
 #define ledPin    14     // D5 — 외부 LED
-#define rLedPin    5     // D1 — R
-#define gLedPin    4     // D2 — G
-#define bLedPin    0     // D3 — B
+// [주의] BT TxPin=D7(GPIO13)과 RGB R=D7 충돌. BT+RGB 동시 사용 불가
+#define rLedPin   13     // D7 — R  (BT TxPin과 겹침 — BT 없이 사용할 때만)
+#define gLedPin   15     // D8 — G
+#define bLedPin   16     // D0 — B
 // ===== [수정 구간 끝] =====
 
 String frameStr = "";
@@ -128,9 +148,10 @@ SoftwareSerial Serial3(RxPin, TxPin);
 // ===== [시험 수정 구간] =====
 #define BT_BAUD 57600    // 과제 13주 기준
 #define ledPin    14     // D5 — 외부 LED
-#define rLedPin    5     // D1 — R
-#define gLedPin    4     // D2 — G
-#define bLedPin    0     // D3 — B
+// [주의] BT TxPin=D7(GPIO13)과 RGB R=D7 충돌. BT+RGB 동시 사용 불가
+#define rLedPin   13     // D7 — R  (BT TxPin과 겹침 — BT 없이 사용할 때만)
+#define gLedPin   15     // D8 — G
+#define bLedPin   16     // D0 — B
 // ===== [수정 구간 끝] =====
 
 String frameStr = "";

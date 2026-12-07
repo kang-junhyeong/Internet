@@ -12,7 +12,8 @@
 #include "DHT.h"
 
 // ===== [시험 수정 구간] =====
-#define DHTPin     13          // D7 (교재) — D6(12)으로 바꾸려면 수정
+// [주의] D0은 DeepSleep 복귀용(D0↔RST), RGB B 사용 불가
+#define DHTPin     2           // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define DHTType    DHT22
 #define MAX_READ    5          // 이 횟수만큼 읽은 뒤 deepSleep
 #define SLEEP_US   30000000UL  // 30초 (µs 단위)
@@ -131,13 +132,14 @@ void loop() {}
 //   외부 깨우기:   터치스위치 S → RST  (D0↔RST 연결과 OR 관계)
 //   ※ 두 경로가 모두 RST로 연결됨 → 어느 쪽이든 깨울 수 있음
 //
-// 부품: DHT22 D7(GPIO13), 외부LED D5(GPIO14)
+// 부품: DHT22 D4(GPIO2), 외부LED D5(GPIO14)
 // ================================================================
 /*
 #include "DHT.h"
 
 // ===== [시험 수정 구간] =====
-#define DHTPin  13     // D7
+// [주의] D0은 DeepSleep 복귀용(D0↔RST), RGB B 사용 불가
+#define DHTPin  2      // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define ledPin  14     // D5
 #define SLEEP_US 40000000UL  // 40초
 // ===== [수정 구간 끝] =====

@@ -3,6 +3,17 @@
 // [키워드] PIR, 움직임, LED
 // [동작] digitalRead → HIGH 여부 → LED
 // [배선] PIR OUT D4, LED D5-저항-GND
+// [물리적 배선 — PIR 모션 센서]
+// 모듈 기판 핀 레이블 기준:
+//   VCC → 5V (또는 3.3V, 모듈 스펙 확인)
+//   GND → GND
+//   OUT → D4(GPIO2)
+// 출력: 감지=HIGH, 미감지=LOW
+// [물리적 배선 — 단색 LED (5mm)]
+// 긴 다리 = 양극(Anode), 짧은 다리 = 음극(Cathode)
+// LED 본체 가장자리 중 평평한 면 쪽이 음극
+//   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
+//   음극(짧은 다리) → GND
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: pirPin, ledPin

@@ -9,9 +9,9 @@
 // ============================================================
 
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
-#define rLedPin        5  // D1 (GPIO5) — R
-#define gLedPin        4  // D2 (GPIO4) — G
-#define bLedPin        0  // D3 (GPIO0) — B
+#define rLedPin       13  // D7 (GPIO13) — R
+#define gLedPin       15  // D8 (GPIO15) — G
+#define bLedPin       16  // D0 (GPIO16) — B
 // ===== [수정 구간 끝] =====
 
 volatile int touchInputNum = 0;  // ISR과 loop 공유 → volatile 필수
@@ -167,7 +167,7 @@ void loop() {
 // 용도: 터치 CHANGE 인터럽트 + Timer1 하드웨어 타이머
 //       누르는 동안: 0.2초 × 5 = 1초마다 RGB 순환 (R→G→B→꺼짐)
 //       떼면: 즉시 LED 꺼짐
-// 부품: 터치스위치 D4(GPIO2), RGB R=D1(GPIO5) G=D2(GPIO4) B=D3(GPIO0)
+// 부품: 터치스위치 D4(GPIO2), RGB R=D7(GPIO13) G=D8(GPIO15) B=D0(GPIO16)
 // 시리얼: 115200
 // 인터넷 의존: 없음
 // ─ 핵심 차이 (패턴 A vs D):
@@ -179,9 +179,9 @@ void loop() {
 //     5틱 = 1초
 // ================================================================
 /*
-const int rLedPin  = 5;   // D1 (GPIO5) — R
-const int gLedPin  = 4;   // D2 (GPIO4) — G
-const int bLedPin  = 0;   // D3 (GPIO0) — B
+const int rLedPin  = 13;  // D7 (GPIO13) — R
+const int gLedPin  = 15;  // D8 (GPIO15) — G
+const int bLedPin  = 16;  // D0 (GPIO16) — B
 const int touchPin = 2;   // D4 (GPIO2) — 터치스위치
 
 volatile int  timerTickCount = 0;

@@ -9,9 +9,9 @@
 // ============================================================
 
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
-#define rLedPin        5  // D1 (GPIO5) — R
-#define gLedPin        4  // D2 (GPIO4) — G
-#define bLedPin        0  // D3 (GPIO0) — B
+#define rLedPin       13  // D7 (GPIO13) — R
+#define gLedPin       15  // D8 (GPIO15) — G
+#define bLedPin       16  // D0 (GPIO16) — B
 // ===== [수정 구간 끝] =====
 
 void RGBLED_Display(int Num) {

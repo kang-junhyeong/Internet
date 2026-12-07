@@ -21,9 +21,9 @@ SoftwareSerial Serial2(RxPin, TxPin);
 
 // RGB 핀 (필요 시)
 #define ledPin  14  // D5 — 외부 LED (양논리)
-#define PIN_R    5  // D1
-#define PIN_G    4  // D2
-#define PIN_B    0  // D3
+#define PIN_R   13  // D7 (GPIO13)
+#define PIN_G   15  // D8 (GPIO15)
+#define PIN_B   16  // D0 (GPIO16)
 
 // ================================================================
 //  공통 블록 끝

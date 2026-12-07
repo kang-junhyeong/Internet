@@ -58,7 +58,7 @@ void loop() {
 // [1. INCLUDE]  #include <LiquidCrystal_I2C.h>
 //               #include "DHT.h"
 // [2. GLOBAL]   LiquidCrystal_I2C lcd(0x27, 16, 2);
-//               const int DHTPin = 13;  // D7 — [수정] D6=12
+//               const int DHTPin = 2;   // D4 — 표준 배선. 교재 기준 D7(13)에서 변경
 //               #define DHTType DHT22
 //               DHT dht(DHTPin, DHTType);
 //               unsigned long prevMillis = 0;
@@ -112,7 +112,7 @@ void loop() {
 
 // ===== [시험 수정 구간] =====
 LiquidCrystal_I2C lcd(0x27, 16, 2);
-const int DHTPin = 13; // D7 (GPIO13)
+const int DHTPin = 2;  // D4 (GPIO2) — 표준 배선. 교재 기준 D7(13)에서 변경
 #define DHTType DHT22
 // ===== [수정 구간 끝] =====
 
@@ -314,7 +314,7 @@ void loop() {
 //               #include <LiquidCrystal_I2C.h>
 //               #include "DHT.h"
 // [2. GLOBAL]   LiquidCrystal_I2C lcd(0x27, 16, 2);
-//               const int DHTPin = 13;  // D7 — [수정] D6=12
+//               const int DHTPin = 2;   // D4 (GPIO2) — 표준 배선
 //               DHT dht(DHTPin, DHT22);
 //               #define BH1750_ADDR 0x23
 // [3. FUNCTION] 없음 (인라인 처리)
