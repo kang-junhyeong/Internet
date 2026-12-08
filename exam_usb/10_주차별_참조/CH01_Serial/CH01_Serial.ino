@@ -1,18 +1,29 @@
 // ============================================================
-// CH01_Serial — 통합 원본 참조 (기존 패턴 로직 보존)
-// 실기: 아래 독립 패턴 폴더를 먼저 열기.
-// A: 사칙연산, 계산식 → CH01_Serial_A/CH01_Serial_A.ino
-// B: 문자열, indexOf, substring, trim → CH01_Serial_B/CH01_Serial_B.ino
-// C: char 배열, c_str, sprintf → CH01_Serial_C/CH01_Serial_C.ino
-// 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
-// [실행 방법] 각 패턴 폴더 참조 (CH01_Serial_A / B / C)
+// [코드명] CH01_Serial
+// [패턴] 통합 참조본 — 사칙연산 계산기 (패턴 A 활성)
+// [키워드] 사칙연산, indexOf, substring, toInt, String 함수, char 배열
+// [동작] 시리얼 입력 → findOperator → calculate → 결과/오류 출력
+// [물리적 배선] USB만
+//
+// [실기 사용법]
+//   분리 패턴 파일을 먼저 열기:
+//   A: 사칙연산 → CH01_Serial_A/CH01_Serial_A.ino
+//   B: 문자열 함수 → CH01_Serial_B/CH01_Serial_B.ino
+//   C: char 배열 변환 → CH01_Serial_C/CH01_Serial_C.ino
+//   이 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+//
+// [검증] 코드 검토 완료 / 하드웨어 미검증
 // ============================================================
 
+// ===== [2. GLOBAL] =====
 String calcError = "";  // 오류 코드 저장 ("" = 정상, "FORMAT", "DIV0")
 
+// ===== [3. FUNCTION] =====
 bool isOp(char c) { return c=='+' || c=='-' || c=='*' || c=='/'; }
 
-// 연산자 위치 탐색: 첫 번째 숫자/소수점 다음에 오는 연산자
+// 역할: 연산자 위치 탐색 — 첫 숫자/점 뒤에 오는 연산자 인덱스 반환
+// 입력: e — 계산식 문자열
+// 반환: 연산자 위치. 없으면 -1
 int findOperator(String e) {
   for (int i = 1; i < (int)e.length(); i++) {
     char c = e.charAt(i);
@@ -23,6 +34,9 @@ int findOperator(String e) {
   return -1;
 }
 
+// 역할: 사칙연산 수행 후 결과 문자열 반환
+// 입력: expr — 계산식 (예: "12+34", "-3*-2", "10/3")
+// 반환: 결과 문자열 (예: "46"). 오류 시 ""이고 calcError에 코드 저장
 String calculate(String expr) {
   calcError = "";
   expr.trim();
@@ -34,9 +48,9 @@ String calculate(String expr) {
     return "";
   }
 
-  String left  = expr.substring(0, opPos);
-  char   op    = expr.charAt(opPos);
-  String right = expr.substring(opPos + 1);
+  String left  = expr.substring(0, opPos);  // [예시] "12+34" → "12"
+  char   op    = expr.charAt(opPos);         // [예시] '+'
+  String right = expr.substring(opPos + 1); // [예시] "34"
 
   if (left.length() == 0 || right.length() == 0) {
     calcError = "FORMAT";
@@ -63,6 +77,7 @@ String calculate(String expr) {
 }
 // ----- 계산기 함수 끝 -----
 
+// ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
   Serial.println("===========================");
@@ -72,6 +87,7 @@ void setup() {
   Serial.println("===========================");
 }
 
+// ===== [5. LOOP] =====
 void loop() {
   if (Serial.available() > 0) {
     // ===== [시험 수정 구간: 입력 처리] =====
@@ -99,182 +115,3 @@ void loop() {
     Serial.println("---");
   }
 }
-
-
-// ============================================================
-// [기능 조립 가이드: String 함수 참조]
-// 시험 키워드: "String 함수", "trim", "indexOf", "substring", "toInt"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   없음
-// [3. FUNCTION] 없음
-// [4. SETUP]    Serial.begin(115200); → 함수 호출 → println 출력
-// [5. LOOP]     비워둠 (한 번만 실행)
-//
-// [수정 조건] 특정 함수만 테스트:
-//   trim()     : 앞뒤 공백·\r·\n 제거 (readStringUntil 후 필수)
-//   indexOf()  : 문자 위치 반환 (없으면 -1)
-//   substring(): substring(from, to) — to 미포함
-//   startsWith/endsWith: 접두어·접미어 확인
-// ============================================================
-
-// ================================================================
-//  패턴 B — String 함수 활용 종합 예제
-//  용도: 다양한 String 함수를 한 곳에서 확인 (필기 대조용)
-//  시리얼: 115200 / 줄끝: Newline
-// ================================================================
-// ================================================================
-// [패턴 B 선택 조건]
-// 이런 문제가 나오면 이 패턴을 선택:
-//   1. String 함수 동작을 직접 확인하고 싶을 때 (디버깅 참조용)
-//   2. 필기 개념에서 String 함수 사용 예제가 필요할 때
-// 활성화 방법:
-//   1. 위 패턴 A setup()/loop() 를 /* */ 로 감싸 비활성화
-//   2. 이 패턴의 /* 와 */ 를 제거해 활성화
-// 주의: setup() 과 loop() 는 하나만 활성화해야 함 (이 패턴은 loop가 비어있음)
-// ================================================================
-/*
-void setup() {
-  Serial.begin(115200);
-  delay(500);
-
-  // ===== [시험 수정 구간: String 함수 연습] =====
-  String s = "  Hello, IoT World!  ";
-
-  // length(): 길이
-  Serial.println("원본: [" + s + "]");
-  Serial.println("길이: " + String(s.length()));  // 공백 포함 길이
-
-  // trim(): 앞뒤 공백 제거
-  s.trim();
-  Serial.println("trim 후: [" + s + "]");         // "Hello, IoT World!"
-
-  // indexOf(): 위치 찾기
-  int commaIdx = s.indexOf(',');
-  Serial.println("',' 위치: " + String(commaIdx)); // 5
-
-  // substring(): 부분 문자열
-  String word = s.substring(0, commaIdx);
-  Serial.println("substring(0, comma): " + word);  // "Hello"
-
-  // startsWith(): 접두어 확인
-  Serial.println("startsWith Hello: " + String(s.startsWith("Hello"))); // 1(true)
-  Serial.println("startsWith IoT  : " + String(s.startsWith("IoT")));   // 0(false)
-
-  // replace(): 치환
-  String s2 = s;
-  s2.replace("IoT", "Arduino");
-  Serial.println("replace 후: " + s2);             // "Hello, Arduino World!"
-
-  // toInt() / toFloat()
-  String numStr = "42";
-  String fltStr = "3.14";
-  int    n = numStr.toInt();
-  float  f = fltStr.toFloat();
-  Serial.println("toInt: " + String(n));
-  Serial.println("toFloat: " + String(f, 2));
-
-  // int/float → String
-  Serial.println("String(42): " + String(42));
-  Serial.println("String(3.14,2): " + String(3.14, 2));
-
-  // charAt(): i번째 문자
-  Serial.println("charAt(0): " + String(s.charAt(0)));  // 'H'
-
-  // concat(): 이어붙이기
-  String a = "foo";
-  a.concat(" bar");
-  Serial.println("concat: " + a);   // "foo bar"
-  // ===== [수정 구간 끝] =====
-}
-
-void loop() {}
-*/
-
-
-// ============================================================
-// [기능 조립 가이드: String ↔ char 배열 변환]
-// 시험 키워드: "MQTT publish", "c_str", "toCharArray", "char 배열"
-//
-// [1. INCLUDE]  없음
-// [2. GLOBAL]   없음
-// [3. FUNCTION] 없음
-// [4. SETUP]    Serial.begin(115200); → 변환 테스트
-// [5. LOOP]     비워둠
-//
-// [수정 조건] MQTT publish 적용:
-//   간편: client.publish(topic, msg.c_str())
-//   명시: msg.toCharArray(buf, msg.length()+1); client.publish(topic, buf)
-// [수정 예시] 숫자→char[]:
-//   sprintf(buf, "%.1f", temp);    // float → "25.6"
-//   itoa(count, cbuf, 10);         // int   → "42"
-// [주의] c_str() 반환 포인터는 String 객체 살아있는 동안만 유효
-//        +1 필수: toCharArray(buf, str.length()+1)  — null 종단 공간
-// ============================================================
-
-// ================================================================
-//  패턴 C — String ↔ char 배열 변환 (MQTT publish payload에 필요)
-//  용도: MQTT client.publish(topic, payload) 는 char* 필요
-//        String → char[] 변환 두 가지 방법 모두 수록
-// ================================================================
-// ================================================================
-// [패턴 C 선택 조건]
-// 이런 문제가 나오면 이 패턴을 선택:
-//   1. "MQTT publish에 String 변수를 사용하라" → c_str() 또는 toCharArray() 필요
-//   2. String ↔ char 배열 변환이 필요한 모든 상황
-// 활성화 방법:
-//   1. 위 활성 패턴 setup()/loop() 를 /* */ 로 감싸 비활성화
-//   2. 이 패턴의 /* 와 */ 를 제거해 활성화
-// [수정 예시] MQTT publish: client.publish("topic", msg.c_str())
-//            또는 msg.toCharArray(buf, msg.length()+1); client.publish("topic", buf)
-// ================================================================
-/*
-void setup() {
-  Serial.begin(115200);
-  delay(500);
-
-  // ===== [시험 수정 구간: 변환 연습] =====
-
-  // ---- String → char 배열 (toCharArray) ----
-  String msg = "hello world";
-  char buf[50];
-  msg.toCharArray(buf, msg.length() + 1);  // ★ +1 필수 (null 종단)
-  Serial.print("toCharArray: ");
-  Serial.println(buf);       // "hello world"
-
-  // ---- String → const char* (c_str) ----
-  // ★ c_str()은 String 객체가 살아있는 동안만 유효
-  const char* cptr = msg.c_str();
-  Serial.print("c_str: ");
-  Serial.println(cptr);      // "hello world"
-
-  // MQTT publish 사용 예:
-  // client.publish(topic, msg.c_str());          // 간편 방법
-  // client.publish(topic, buf);                  // toCharArray 방법
-
-  // ---- char 배열 → String ----
-  char raw[] = "sensor data";
-  String str1(raw);                              // 생성자 방법
-  String str2 = String(raw);                     // 명시적 방법
-  Serial.println("char→String: " + str1);
-  Serial.println("char→String: " + str2);
-
-  // ---- 숫자 → char 배열 (sprintf 사용) ----
-  float temp = 25.6;
-  char tbuf[20];
-  sprintf(tbuf, "%.1f", temp);  // "25.6"
-  Serial.print("sprintf float: ");
-  Serial.println(tbuf);
-
-  // int → char[]
-  int count = 42;
-  char cbuf[10];
-  itoa(count, cbuf, 10);     // 10진수
-  Serial.print("itoa: ");
-  Serial.println(cbuf);      // "42"
-
-  // ===== [수정 구간 끝] =====
-}
-
-void loop() {}
-*/

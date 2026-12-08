@@ -7,12 +7,22 @@
 // D: RGB PWM, 콤마, 0~255 → CH07_PWM_Servo_D/CH07_PWM_Servo_D.ino
 // E: 서보, 반복, 각도 순환 → CH07_PWM_Servo_E/CH07_PWM_Servo_E.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+//
+// [핀 요약]
+//   서보 신호선 → D7(GPIO13) — analogWrite(PWM) 가능 핀
+//   LED 밝기    → D5(GPIO14)
+//   RGB R/G/B  → D7/D8/D0 (GPIO13/15/16) — 서보 D7과 R 충돌
+//   [주의] D0(GPIO16): PWM 가능하나 Deep Sleep RST 겸용
+//
+// [analogWrite 범위]
+//   코어 2.x 기본: 0~1023 / 코어 3.x 기본: 0~255
+//   → analogWriteRange(1023) 또는 analogWriteRange(255) 명시 권장
 // ============================================================
 
 #include <Servo.h>
 
 // ===== [시험 수정 구간] =====
-const int servoPin = 13;  // D7 (GPIO13) — 서보 신호선
+const int servoPin = 13;  // D7(GPIO13) — 서보 신호선
 // ===== [수정 구간 끝] =====
 
 Servo myServo;
@@ -77,7 +87,7 @@ void loop() {
 // ================================================================
 /*
 // ===== [시험 수정 구간] =====
-const int ledPin = 14;  // D5 (GPIO14) — 외부 LED
+const int ledPin = 14;  // D5(GPIO14) — 외부 LED
 // ===== [수정 구간 끝] =====
 
 void setup() {
@@ -106,9 +116,9 @@ void loop() {
 /*
 // ===== [시험 수정 구간] =====
 // [주의] 서보 D7과 RGB R=D7 충돌. 서보+RGB 동시 사용 시 RGB R 핀 변경 필요
-#define rLedPin 13  // D7 (GPIO13) — 서보와 충돌 주의
-#define gLedPin 15  // D8 (GPIO15)
-#define bLedPin 16  // D0 (GPIO16)
+#define rLedPin 13  // D7(GPIO13) — 서보와 충돌 주의
+#define gLedPin 15  // D8(GPIO15)
+#define bLedPin 16  // D0(GPIO16)
 // ===== [수정 구간 끝] =====
 
 void setup() {

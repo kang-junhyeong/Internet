@@ -16,11 +16,15 @@
 // 결과: 시리얼에 "온도: XX.X °C" 출력
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
-// GLOBAL: 추가 없음 (공통 선언만 사용하거나 지역변수 사용)
+// GLOBAL: 추가 없음
 // FUNCTION: 추가 없음
 // SETUP: Serial.begin(115200)
-// LOOP: analogRead → 전압 → 온도 → 출력 (해당 조건문과 처리 부분 복사).
+// LOOP: analogRead → 전압 → 온도 → 출력
 // [수정] 기준전압은 보드 A0 입력 범위 확인. 온도식 유지.
+// [시험 조건 변경 → 수정 위치]
+// 기준전압 변경      → raw * (3.3 / 1023.0) 에서 3.3 수정
+// 온도 변환식 변경   → tempC = (voltage - 0.5) * 100.0 수정
+// 출력 주기 변경     → delay(1000) 수정
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -43,10 +47,10 @@ void setup() {
 
 // ===== [5. LOOP] =====
 void loop() {
-  int   raw     = analogRead(A0);                 // 0 ~ 1023
-  float voltage = raw * 3.3 / 1023.0;            // 전압 (V)
-  float tempC   = (voltage - 0.5) * 100.0;       // 온도 (°C)
-  // ※ 교재 표현: voltage * 100 - 50  (동일)
+  int   raw     = analogRead(A0);                 // [예시] 0 ~ 1023
+  float voltage = raw * 3.3 / 1023.0;            // [예시] 512 → 1.65V
+  float tempC   = (voltage - 0.5) * 100.0;       // TMP36 변환식. [예시] 0.75V → 25°C
+  // [주의] tempC = (voltage - 0.5) * 100 과 voltage * 100 - 50 은 동일 식
 
   Serial.print("ADC raw: "); Serial.print(raw);
   Serial.print("  전압: "); Serial.print(voltage, 3); Serial.print(" V");

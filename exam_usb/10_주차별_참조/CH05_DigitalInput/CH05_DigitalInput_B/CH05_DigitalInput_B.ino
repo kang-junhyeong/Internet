@@ -23,9 +23,13 @@
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: pirPin, ledPin
 // FUNCTION: 추가 없음
-// SETUP: Serial.begin(115200); pinMode(pirPin, INPUT); pinMode(ledPin, OUTPUT); digitalWrite(ledPin, LOW)
-// LOOP: digitalRead → HIGH 여부 → LED (해당 조건문과 처리 부분 복사).
+// SETUP: Serial.begin(115200); pinMode(pirPin, INPUT); pinMode(ledPin, OUTPUT)
+// LOOP: digitalRead → HIGH 여부 → LED
 // [수정] 감지 논리/핀 변경. LoRa 결합 시 D5 충돌.
+// [시험 조건 변경 → 수정 위치]
+// 핀 번호 변경       → 상단 #define pirPin / ledPin
+// 감지 논리 반전     → pirState == HIGH → pirState == LOW 로 변경
+// 대기 시간 변경     → delay(2000) 수정 (인터럽트 방식은 CH08 B)
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -34,8 +38,9 @@
 // 추가 없음
 
 // ===== [2. GLOBAL] =====
-#define pirPin  2   // D4 — PIR (HIGH=감지)
-#define ledPin 14   // D5 — 외부 LED (HIGH=켜짐)
+#define pirPin  2   // [수정] D4(GPIO2) — PIR (HIGH=감지)
+// [주의] D4(GPIO2) = 온보드 LED와 공유 핀
+#define ledPin 14   // [수정] D5(GPIO14) — 외부 LED (HIGH=켜짐)
 
 
 // ===== [3. FUNCTION] =====
@@ -44,6 +49,7 @@
 // ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 입력/출력 핀 초기화
   pinMode(pirPin, INPUT);
   pinMode(ledPin, OUTPUT);
   digitalWrite(ledPin, LOW);
@@ -54,6 +60,7 @@ void setup() {
 // ===== [5. LOOP] =====
 void loop() {
   int pirState = digitalRead(pirPin);
+  // [수정] 감지=HIGH. 센서 출력이 반전이면 == LOW 로 변경
   if (pirState == HIGH) {
     digitalWrite(ledPin, HIGH);
     Serial.println("움직임 감지! LED ON");

@@ -23,9 +23,13 @@
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: touchPin, ledPin, lastTouchState, currentTouchState, ledToggle, lastDebounceTime, debounceDelay
 // FUNCTION: 추가 없음
-// SETUP: Serial.begin(115200); pinMode(touchPin, INPUT); pinMode(ledPin, OUTPUT); digitalWrite(ledPin, LOW)
-// LOOP: 에지 확인 → 시간 확인 → 상태 반전 (해당 조건문과 처리 부분 복사).
+// SETUP: Serial.begin(115200); pinMode 2개; digitalWrite(ledPin, LOW)
+// LOOP: 에지 확인 → 시간 확인 → 상태 반전
 // [수정] debounceDelay, 핀, 에지 수정.
+// [시험 조건 변경 → 수정 위치]
+// 핀 번호 변경       → 상단 #define touchPin / ledPin
+// 디바운스 시간 변경 → debounceDelay 변수 (ms 단위)
+// 에지 방향 변경     → loop 내 lastTouchState == HIGH && currentTouchState == LOW 조건 수정
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -34,14 +38,15 @@
 // 추가 없음
 
 // ===== [2. GLOBAL] =====
-#define touchPin 2   // D4 — 터치스위치 (LOW=터치됨)
-#define ledPin  14   // D5 — 외부 LED
+#define touchPin 2   // [수정] D4(GPIO2) — 터치스위치 (LOW=터치됨)
+// [주의] D4(GPIO2) = 온보드 LED와 공유 핀
+#define ledPin  14   // [수정] D5(GPIO14) — 외부 LED
 
 boolean lastTouchState    = HIGH;
 boolean currentTouchState = HIGH;
 boolean ledToggle         = false;
 unsigned long lastDebounceTime = 0;
-const unsigned long debounceDelay = 20;  // 20ms 디바운스
+const unsigned long debounceDelay = 20;  // [수정] 20ms 디바운스 (채터링 방지)
 
 
 // ===== [3. FUNCTION] =====
@@ -50,6 +55,7 @@ const unsigned long debounceDelay = 20;  // 20ms 디바운스
 // ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 입력/출력 핀 초기화
   pinMode(touchPin, INPUT);
   pinMode(ledPin, OUTPUT);
   digitalWrite(ledPin, LOW);
@@ -61,11 +67,11 @@ void setup() {
 void loop() {
   currentTouchState = digitalRead(touchPin);
 
-  // 하강 에지 감지 + millis 디바운스
+  // [수정] 하강 에지: HIGH→LOW = 터치하는 순간 + millis 디바운스
   if (lastTouchState == HIGH && currentTouchState == LOW) {
     if (millis() - lastDebounceTime > debounceDelay) {
       lastDebounceTime = millis();
-      ledToggle = !ledToggle;
+      ledToggle = !ledToggle; // 토글 반전
       digitalWrite(ledPin, ledToggle ? HIGH : LOW);
       Serial.println(ledToggle ? "LED ON" : "LED OFF");
     }

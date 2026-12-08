@@ -16,65 +16,35 @@
 // 시리얼: 115200 / New line
 // 조작: 숫자 입력 (0=꺼짐, 1=빨강, 2=초록, 3=파랑, 4=흰색)
 // 결과: RGB LED 색상 변경, 시리얼에 색 이름 출력
-// [공통] RGB_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
-// [구성] INCLUDE: "RGB_Common.h"
+// [공통] 없음 — 아래 코드만 사용 (RGB_Common.h 인라인화 완료)
+// [구성] INCLUDE: 추가 없음
 // GLOBAL: rLedPin, gLedPin, bLedPin
-// FUNCTION: 추가 없음
-// SETUP: Serial.begin(115200); pinMode(rLedPin, OUTPUT); pinMode(gLedPin, OUTPUT); pinMode(bLedPin, OUTPUT); RGBLED_Display(0)
-// LOOP: 입력 → toInt → RGBLED_Display (해당 조건문과 처리 부분 복사).
-// [수정] 함수 switch 색 매핑 변경. LCD 사용 시 D1/D2 재배치.
-// [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
+// FUNCTION: RGBLED_Display
+// SETUP: Serial.begin(115200); pinMode 3개; RGBLED_Display(0)
+// LOOP: 입력 → toInt → RGBLED_Display
+// [수정] 색상 switch 매핑 변경, 핀 변경은 상단 #define 수정
+// [시험 조건 변경 → 수정 위치]
+// 핀 번호 변경       → 상단 #define rLedPin / gLedPin / bLedPin
+// 색 매핑 변경       → RGBLED_Display 내 switch-case
+// 조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
 
-// ===== [2. GLOBAL] =====
-#define rLedPin 13 // [수정] R D7
-#define gLedPin 15 // [수정] G D8
-#define bLedPin 16 // [수정] B D0
-
 // ===== [1. INCLUDE] =====
-#include "RGB_Common.h"
+// 추가 없음
 
-// ===== [수정 구간 끝] =====
+// ===== [2. GLOBAL] =====
+// [수정] 색상 핀 변경 시 여기만 수정
+#define rLedPin 13 // [수정] R → D7(GPIO13)
+#define gLedPin 15 // [수정] G → D8(GPIO15)
+#define bLedPin 16 // [수정] B → D0(GPIO16)
+// [주의] bLedPin=16(D0)은 analogWrite 불가 → digitalWrite만 사용
 
 
 // ===== [3. FUNCTION] =====
-// 추가 없음
-
-// ===== [4. SETUP] =====
-void setup() {
-  Serial.begin(115200);
-  pinMode(rLedPin, OUTPUT);
-  pinMode(gLedPin, OUTPUT);
-  pinMode(bLedPin, OUTPUT);
-  RGBLED_Display(0); // 초기: 모두 끄기
-  Serial.println("시리얼 RGB 제어 준비 완료");
-  Serial.println("명령: 0=끄기 1=빨강 2=초록 3=파랑 4=백색");
-}
-
-
-// ===== [5. LOOP] =====
-void loop() {
-  if (Serial.available() > 0) {
-    String inputStr = Serial.readStringUntil('\n');
-    inputStr.trim();
-    int cmd = inputStr.toInt();
-    RGBLED_Display(cmd);
-  }
-}
-
-// ===== [전체 코드: 헤더 없이 별도 스케치로 사용할 때 이 블록만 복사] =====
-/*
-#define rLedPin 13 // [수정] R D7
-#define gLedPin 15 // [수정] G D8
-#define bLedPin 16 // [수정] B D0
-// 공통 코드: 스케치 맨 위에 복사하거나 같은 폴더의 헤더로 사용. setup/loop 없음.
-#include <Arduino.h>
-#ifndef rLedPin
-#define rLedPin 13  // D7 (GPIO13)
-#define gLedPin 15  // D8 (GPIO15)
-#define bLedPin 16  // D0 (GPIO16)
-#endif
+// [역할] 번호(0~4)에 따라 RGB LED 색 출력
+// [입력] Num: 0=끄기 1=빨강 2=초록 3=파랑 4=백색
+// [주의] 공통음극(COMMON_CATHODE): HIGH=켜짐, LOW=꺼짐
 void RGBLED_Display(int Num) {
   switch (Num) {
     case 0:
@@ -113,10 +83,11 @@ void RGBLED_Display(int Num) {
   }
 }
 
-// ===== [수정 구간 끝] =====
 
+// ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 출력 핀 초기화
   pinMode(rLedPin, OUTPUT);
   pinMode(gLedPin, OUTPUT);
   pinMode(bLedPin, OUTPUT);
@@ -125,13 +96,14 @@ void setup() {
   Serial.println("명령: 0=끄기 1=빨강 2=초록 3=파랑 4=백색");
 }
 
+
+// ===== [5. LOOP] =====
 void loop() {
   if (Serial.available() > 0) {
+    // [예시] 입력 "1\n" → trim() → "1" → toInt() → 1 → 빨강
     String inputStr = Serial.readStringUntil('\n');
-    inputStr.trim();
+    inputStr.trim(); // \r 등 제거
     int cmd = inputStr.toInt();
     RGBLED_Display(cmd);
   }
 }
-
-*/

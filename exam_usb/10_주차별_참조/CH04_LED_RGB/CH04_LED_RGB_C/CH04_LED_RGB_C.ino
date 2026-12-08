@@ -17,94 +17,50 @@
 // 시리얼: 115200 / No line ending
 // 조작: MQTT 클라이언트로 토픽에 "0"~"3" 발행
 // 결과: RGB LED 색상 변경
-// [공통] RGB_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
-// [구성] INCLUDE: "RGB_Common.h", <ESP8266WiFi.h>, <PubSubClient.h>
+// [공통] 없음 — 아래 코드만 사용 (RGB_Common.h 인라인화 완료)
+// [구성] INCLUDE: <ESP8266WiFi.h>, <PubSubClient.h>
 // GLOBAL: rLedPin, gLedPin, bLedPin, ssid, password, mqttServer, mqttPort, subTopic, espClient, client
-// FUNCTION: callback
-// SETUP: Serial.begin(115200); pinMode(rLedPin, OUTPUT); pinMode(gLedPin, OUTPUT); pinMode(bLedPin, OUTPUT); WiFi.begin(ssid, password); client.setServer(mqttServer, mqttPort); client.setCallback(callback)
-// LOOP: 연결 → 구독 → callback → RGBLED_Display (해당 조건문과 처리 부분 복사).
-// [수정] 토픽/색 매핑 변경. RGB 함수는 Common 참조.
+// FUNCTION: RGBLED_Display, callback
+// SETUP: Serial.begin(115200); pinMode 3개; WiFi.begin; client.setServer; client.setCallback
+// LOOP: 연결 → 구독 → client.loop()
+// [수정] 토픽/색 매핑 변경, 핀 변경은 상단 #define 수정
+// [시험 조건 변경 → 수정 위치]
+// 핀 번호 변경       → 상단 #define rLedPin / gLedPin / bLedPin
+// 색 매핑 변경       → RGBLED_Display 내 switch-case
+// WiFi 정보 변경     → ssid / password 변수
+// 토픽 변경          → subTopic 변수
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
 
-// ===== [2. GLOBAL] =====
-#define rLedPin 13 // [수정] R D7
-#define gLedPin 15 // [수정] G D8
-#define bLedPin 16 // [수정] B D0
-
 // ===== [1. INCLUDE] =====
-#include "RGB_Common.h"
-
 // ★ 인터넷 의존 — 시험장에서 WiFi 없으면 사용 불가
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 
-// ===== [시험 수정 구간] =====
-
 // ===== [2. GLOBAL] =====
-const char* ssid     = "YOUR_SSID";
-const char* password = "YOUR_PASS";
-const char* mqttServer = "broker.hivemq.com";
-const int   mqttPort   = 1883;
-const char* subTopic   = "iot/rgb";
-// ===== [수정 구간 끝] =====
+// [수정] 색상 핀 변경 시 여기만 수정
+#define rLedPin 13 // [수정] R → D7(GPIO13)
+#define gLedPin 15 // [수정] G → D8(GPIO15)
+#define bLedPin 16 // [수정] B → D0(GPIO16)
+// [주의] bLedPin=16(D0)은 analogWrite 불가 → digitalWrite만 사용
 
+// ===== [시험 수정 구간] =====
+const char* ssid       = "YOUR_SSID";   // [수정] WiFi SSID
+const char* password   = "YOUR_PASS";   // [수정] WiFi 비밀번호
+const char* mqttServer = "broker.hivemq.com"; // [수정] 브로커 주소
+const int   mqttPort   = 1883;
+const char* subTopic   = "iot/rgb";     // [수정] 구독 토픽
+// ===== [수정 구간 끝] =====
 
 WiFiClient   espClient;
 PubSubClient client(espClient);
 
-// RGBLED_Display() 함수 — 패턴 A와 동일하게 선언
-
 
 // ===== [3. FUNCTION] =====
-void callback(char* topic, byte* payload, unsigned int length) {
-  String msg = "";
-  for (unsigned int i = 0; i < length; i++) msg += (char)payload[i];
-  Serial.println("수신 토픽: " + String(topic) + "  페이로드: " + msg);
-  int cmd = msg.toInt();
-  RGBLED_Display(cmd);
-}
-
-
-// ===== [4. SETUP] =====
-void setup() {
-  Serial.begin(115200);
-  pinMode(rLedPin, OUTPUT);
-  pinMode(gLedPin, OUTPUT);
-  pinMode(bLedPin, OUTPUT);
-
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
-  Serial.println("\nWiFi 연결됨");
-
-  client.setServer(mqttServer, mqttPort);
-  client.setCallback(callback);
-}
-
-
-// ===== [5. LOOP] =====
-void loop() {
-  if (!client.connected()) {
-    while (!client.connect("ESP8266_RGB")) { delay(500); }
-    client.subscribe(subTopic);
-    Serial.println("MQTT 구독 완료: " + String(subTopic));
-  }
-  client.loop();
-}
-
-// ===== [전체 코드: 헤더 없이 별도 스케치로 사용할 때 이 블록만 복사] =====
-/*
-#define rLedPin 13 // [수정] R D7
-#define gLedPin 15 // [수정] G D8
-#define bLedPin 16 // [수정] B D0
-// 공통 코드: 스케치 맨 위에 복사하거나 같은 폴더의 헤더로 사용. setup/loop 없음.
-#include <Arduino.h>
-#ifndef rLedPin
-#define rLedPin 13  // D7 (GPIO13)
-#define gLedPin 15  // D8 (GPIO15)
-#define bLedPin 16  // D0 (GPIO16)
-#endif
+// [역할] 번호(0~4)에 따라 RGB LED 색 출력
+// [입력] Num: 0=끄기 1=빨강 2=초록 3=파랑 4=백색
+// [주의] 공통음극(COMMON_CATHODE): HIGH=켜짐, LOW=꺼짐
 void RGBLED_Display(int Num) {
   switch (Num) {
     case 0:
@@ -143,24 +99,8 @@ void RGBLED_Display(int Num) {
   }
 }
 
-// ★ 인터넷 의존 — 시험장에서 WiFi 없으면 사용 불가
-#include <ESP8266WiFi.h>
-#include <PubSubClient.h>
-
-// ===== [시험 수정 구간] =====
-const char* ssid     = "YOUR_SSID";
-const char* password = "YOUR_PASS";
-const char* mqttServer = "broker.hivemq.com";
-const int   mqttPort   = 1883;
-const char* subTopic   = "iot/rgb";
-// ===== [수정 구간 끝] =====
-
-
-WiFiClient   espClient;
-PubSubClient client(espClient);
-
-// RGBLED_Display() 함수 — 패턴 A와 동일하게 선언
-
+// [역할] MQTT 메시지 수신 콜백 → RGB 제어
+// [예시] 토픽 "iot/rgb" 에 "1" 발행 → 빨강
 void callback(char* topic, byte* payload, unsigned int length) {
   String msg = "";
   for (unsigned int i = 0; i < length; i++) msg += (char)payload[i];
@@ -169,8 +109,11 @@ void callback(char* topic, byte* payload, unsigned int length) {
   RGBLED_Display(cmd);
 }
 
+
+// ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 출력 핀 초기화
   pinMode(rLedPin, OUTPUT);
   pinMode(gLedPin, OUTPUT);
   pinMode(bLedPin, OUTPUT);
@@ -183,6 +126,8 @@ void setup() {
   client.setCallback(callback);
 }
 
+
+// ===== [5. LOOP] =====
 void loop() {
   if (!client.connected()) {
     while (!client.connect("ESP8266_RGB")) { delay(500); }
@@ -191,5 +136,3 @@ void loop() {
   }
   client.loop();
 }
-
-*/

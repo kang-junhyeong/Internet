@@ -6,13 +6,24 @@
 // C: 디바운스, 카운트, 인터럽트 → CH08_HWInterrupt_C/CH08_HWInterrupt_C.ino
 // D: CHANGE, Timer1, 누르는 동안 → CH08_HWInterrupt_D/CH08_HWInterrupt_D.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+//
+// [인터럽트 핵심 규칙]
+//   ISR 함수: IRAM_ATTR (또는 ICACHE_RAM_ATTR) 필수
+//   공유 변수: volatile 필수
+//   ISR 안: Serial, delay, Wire, lcd 절대 금지 → 플래그만 세트
+//   등록: attachInterrupt(digitalPinToInterrupt(핀), ISR함수, 에지)
+//   에지: FALLING(하강) / RISING(상승) / CHANGE(양쪽)
+//
+// [Timer1 계산]
+//   TIM_DIV16 → 5MHz → 1틱=0.2μs
+//   timer1_write(5000000) → 1초
+//   timer1_write(1000000) → 0.2초
 // ============================================================
 
-#define touchSensorPin 2  // D4 (GPIO2) — 터치스위치
-#define rLedPin       13  // D7 (GPIO13) — R
-#define gLedPin       15  // D8 (GPIO15) — G
-#define bLedPin       16  // D0 (GPIO16) — B
-// ===== [수정 구간 끝] =====
+#define touchSensorPin 2  // D4(GPIO2) — 터치스위치
+#define rLedPin       13  // D7(GPIO13) — R
+#define gLedPin       15  // D8(GPIO15) — G
+#define bLedPin       16  // D0(GPIO16) — B
 
 volatile int touchInputNum = 0;  // ISR과 loop 공유 → volatile 필수
 
@@ -22,7 +33,7 @@ void IRAM_ATTR touchOccur(void);
 void IRAM_ATTR touchOccur(void) {
   touchInputNum++;
   if (touchInputNum == 4) touchInputNum = 0;
-  // ※ ISR 안에서 Serial.println 금지 → loop에서 출력
+  // ISR 안에서 Serial.println 금지 → loop에서 출력
 }
 
 void RGBLED_Display(int Num) {
@@ -170,19 +181,13 @@ void loop() {
 // 부품: 터치스위치 D4(GPIO2), RGB R=D7(GPIO13) G=D8(GPIO15) B=D0(GPIO16)
 // 시리얼: 115200
 // 인터넷 의존: 없음
-// ─ 핵심 차이 (패턴 A vs D):
-//     패턴 A: FALLING만 → 뗄 때 반응 없음
-//     패턴 D: CHANGE → 눌림/뗌 모두 감지, 타이머로 주기 순환
-// ─ Timer1 계산:
-//     TIM_DIV16 → 클럭 = 80MHz / 16 = 5MHz → 1틱 = 0.2μs
-//     timer1_write(1000000) → 1,000,000 × 0.2μs = 0.2초
-//     5틱 = 1초
+// Timer1 계산: TIM_DIV16 → 5MHz / timer1_write(1000000) → 0.2초 / 5틱=1초
 // ================================================================
 /*
-const int rLedPin  = 13;  // D7 (GPIO13) — R
-const int gLedPin  = 15;  // D8 (GPIO15) — G
-const int bLedPin  = 16;  // D0 (GPIO16) — B
-const int touchPin = 2;   // D4 (GPIO2) — 터치스위치
+const int rLedPin  = 13;  // D7(GPIO13) — R
+const int gLedPin  = 15;  // D8(GPIO15) — G
+const int bLedPin  = 16;  // D0(GPIO16) — B
+const int touchPin = 2;   // D4(GPIO2) — 터치스위치
 
 volatile int  timerTickCount = 0;
 volatile int  ledState       = 0;  // 0=꺼짐 1=R 2=G 3=B 4=꺼짐→순환

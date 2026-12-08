@@ -13,8 +13,12 @@
 // GLOBAL: calcError
 // FUNCTION: isOp, findOperator, calculate
 // SETUP: Serial.begin(115200)
-// LOOP: 입력 → calculate → 결과/오류 출력 (해당 조건문과 처리 부분 복사).
+// LOOP: 입력 → calculate → 결과/오류 출력
 // [수정] 연산 종류는 calculate 내부, 출력은 loop 결과 분기. LoRa 계산은 CH14 G 우선.
+// [시험 조건 변경 → 수정 위치]
+// 출력 메시지 변경   → Serial.println() 부분
+// 연산 종류 변경     → calculate 내 switch/if-else
+// 입력 형식 변경     → findOperator 로직 (다중 연산자 등)
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -29,7 +33,10 @@ String calcError = "";  // 오류 코드 저장 ("" = 정상, "FORMAT", "DIV0")
 // ===== [3. FUNCTION] =====
 bool isOp(char c) { return c=='+' || c=='-' || c=='*' || c=='/'; }
 
-// 연산자 위치 탐색: 첫 번째 숫자/소수점 다음에 오는 연산자
+// [역할] 연산자(+,-,*,/) 위치 탐색
+// [입력] e: 연산식 문자열 (예: "12+34", "-3*5")
+// [반환] 연산자 위치 인덱스. 없으면 -1
+// [주의] 첫 글자가 '-'이면 음수 부호이므로 i=1에서 탐색 시작
 int findOperator(String e) {
   for (int i = 1; i < (int)e.length(); i++) {
     char c = e.charAt(i);
@@ -40,6 +47,8 @@ int findOperator(String e) {
   return -1;
 }
 
+// [역할] 연산식 문자열을 계산하여 결과 문자열 반환
+// [예시] "12+34" → "46", "10/0" → "" (calcError="DIV0")
 String calculate(String expr) {
   calcError = "";
   expr.trim();
@@ -111,6 +120,7 @@ void loop() {
       String left  = input.substring(0, opPos);
       char   op    = input.charAt(opPos);
       String right = input.substring(opPos + 1);
+      // [예시] "12+34" → "12 + 34 = 46"
       Serial.println(left + " " + String(op) + " " + right + " = " + result);
     } else if (calcError == "DIV0") {
       Serial.println("오류: 0으로 나눌 수 없습니다.");

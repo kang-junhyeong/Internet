@@ -18,8 +18,12 @@
 // GLOBAL: ledPin
 // FUNCTION: 추가 없음
 // SETUP: Serial.begin(115200); pinMode(ledPin, OUTPUT); digitalWrite(ledPin, LOW)
-// LOOP: 입력 → 명령 비교 → digitalWrite (해당 조건문과 처리 부분 복사).
+// LOOP: 입력 → 명령 비교 → digitalWrite
 // [수정] 명령 문자열과 핀 변경. LoRa 결합 시 D5 대신 빈 핀 사용.
+// [시험 조건 변경 → 수정 위치]
+// 핀 번호 변경       → 상단 #define ledPin
+// 명령 문자열 변경   → loop 내 cmd == "LED ON" / "LED OFF" 비교 수정
+// 출력 메시지 변경   → Serial.println("LED 켜짐") 등 수정
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -28,7 +32,7 @@
 // 추가 없음
 
 // ===== [2. GLOBAL] =====
-#define ledPin 14  // D5
+#define ledPin 14  // [수정] D5(GPIO14) — 외부 LED
 
 
 // ===== [3. FUNCTION] =====
@@ -37,6 +41,7 @@
 // ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 출력 핀 초기화
   pinMode(ledPin, OUTPUT);
   digitalWrite(ledPin, LOW);
   Serial.println("LED ON / LED OFF 입력");
@@ -46,8 +51,9 @@ void setup() {
 // ===== [5. LOOP] =====
 void loop() {
   if (Serial.available() > 0) {
+    // [예시] "LED ON\n" 입력 → trim() → "LED ON" → HIGH
     String cmd = Serial.readStringUntil('\n');
-    cmd.trim();
+    cmd.trim(); // \r 등 제거
     if (cmd == "LED ON") {
       digitalWrite(ledPin, HIGH);
       Serial.println("LED 켜짐");

@@ -17,9 +17,13 @@
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: extLedPin, builtinLed, prevMillis, interval, ledState
 // FUNCTION: 추가 없음
-// SETUP: Serial.begin(115200); pinMode(extLedPin, OUTPUT); pinMode(builtinLed, OUTPUT); digitalWrite(extLedPin, LOW); digitalWrite(builtinLed, HIGH)
-// LOOP: 시간 확인 → 상태 반전 → 출력 (해당 조건문과 처리 부분 복사).
+// SETUP: Serial.begin(115200); pinMode 2개; 초기값 설정
+// LOOP: 시간 확인 → 상태 반전 → 출력
 // [수정] interval 변경. 온보드 LED는 부논리.
+// [시험 조건 변경 → 수정 위치]
+// 주기 변경          → interval 변수 (밀리초 단위)
+// 핀 번호 변경       → extLedPin / builtinLed #define
+// [주의] D4(GPIO2) = 온보드 LED 핀. 부논리(LOW=켜짐)
 // [조립] 아래 영역별 코드 복사. 이미 선언된 객체/함수 중복 금지.
 // setup()/loop()는 각각 하나만 유지. 하드웨어 검증 전.
 // ============================================================
@@ -28,11 +32,11 @@
 // 추가 없음
 
 // ===== [2. GLOBAL] =====
-#define extLedPin 14  // D5 — 외부 LED (양논리)
-#define builtinLed 2  // D4 — 온보드 LED (부논리)
+#define extLedPin 14  // [수정] D5(GPIO14) — 외부 LED (양논리)
+#define builtinLed 2  // D4(GPIO2) — 온보드 LED (부논리)
 
 unsigned long prevMillis = 0;
-const long    interval   = 2000; // 2초
+const long    interval   = 2000; // [수정] 주기(ms). 2초 = 2000
 bool          ledState   = false;
 
 
@@ -42,10 +46,11 @@ bool          ledState   = false;
 // ===== [4. SETUP] =====
 void setup() {
   Serial.begin(115200);
+  // [공통] 출력 핀 초기화
   pinMode(extLedPin, OUTPUT);
   pinMode(builtinLed, OUTPUT);
   digitalWrite(extLedPin, LOW);
-  digitalWrite(builtinLed, HIGH); // 부논리 — 초기 꺼짐
+  digitalWrite(builtinLed, HIGH); // [주의] 부논리 — HIGH=꺼짐 초기값
 }
 
 
@@ -55,6 +60,7 @@ void loop() {
   if (now - prevMillis >= interval) {
     prevMillis = now;
     ledState = !ledState;
+    // [공통] 외부 LED: 양논리 / 온보드 LED: 부논리 반전
     digitalWrite(extLedPin, ledState ? HIGH : LOW);
     digitalWrite(builtinLed, ledState ? LOW : HIGH); // 부논리 반전
     Serial.println(ledState ? "LED ON" : "LED OFF");
