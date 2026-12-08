@@ -3,6 +3,12 @@
 // [키워드] MQTT, Will, 비정상 종료
 // [동작] Will 연결 → 연결 유지 → 주기 발행
 // [배선] USB; AP/브로커 필요
+// [실행 방법]
+// [시험장 불가] 인터넷(WiFi/MQTT 브로커) 필요
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: MQTT_Common.h 수정 후 업로드 → 전원 차단 시 Will 메시지 발행
+// 결과: 연결 시 "ONLINE" 발행, 비정상 종료 시 Will 메시지 자동 발행
 // [공통] MQTT_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; SSID/암호/브로커는 헤더 수정, 계산기 토픽은 패턴 상단 수정.
 // [구성] INCLUDE: "MQTT_Common.h"
 // GLOBAL: willTopic, willMsg, willQos, willRetain

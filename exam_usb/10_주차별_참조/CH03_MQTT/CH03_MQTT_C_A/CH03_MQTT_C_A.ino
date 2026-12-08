@@ -3,6 +3,12 @@
 // [키워드] MQTT, 계산기, 식 전송
 // [동작] 입력 → 발행 → callback 결과 출력
 // [배선] USB; AP/브로커 필요
+// [실행 방법]
+// [시험장 불가] 인터넷(WiFi/MQTT 브로커) 필요
+// 보드: 2개 (업로드 파일: 이 파일 / 보드B에: CH03_MQTT_C_B)
+// 시리얼: 115200 / New line
+// 조작: MQTT_Common.h 수정 후 업로드 → 시리얼 모니터에 계산식 입력 (예: 12+34)
+// 결과: B 보드에서 계산 후 결과 발행, 이 보드 시리얼에 결과 출력
 // [공통] MQTT_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; SSID/암호/브로커는 헤더 수정, 계산기 토픽은 패턴 상단 수정.
 // [구성] INCLUDE: "MQTT_Common.h"
 // GLOBAL: MQTT_PUB_TOPIC, MQTT_SUB_TOPIC

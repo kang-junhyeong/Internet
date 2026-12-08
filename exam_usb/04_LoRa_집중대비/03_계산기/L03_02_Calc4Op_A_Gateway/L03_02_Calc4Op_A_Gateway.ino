@@ -22,14 +22,42 @@
  * 수정할 곳: [시험 수정 구간] 검색 → 주소(MY_ADDRESS/PEER_ADDRESS/NETWORK_ID), REPLY_TIMEOUT
  * 원본 대비: 교재 실험 14-3 구조(sendData, AT 설정 순서) 유지. 수신은 길이 필드 기반 loraReceive() 사용.
  * 검증 상태: 컴파일 성공 (esp8266 3.1.2) / 실제 하드웨어 검증 필요
+ * ==================================================
+ * [시험 문제에서 이 코드를 선택하는 상황]
+ * - A 보드에서 사칙연산 식을 입력 → B 보드가 계산 후 "RES=46" 형식으로 회신
+ * - 작년 선배 기출(MQTT 계산기)의 LoRa 대체 버전에 가장 가까운 구조
+ *
+ * [시험 조건별 수정 방법]
+ * 1. 주소 변경: MY_ADDRESS(116) / PEER_ADDRESS(115) 수정
+ * 2. 타임아웃 변경: REPLY_TIMEOUT 값 수정
+ * 3. LCD 출력 추가(결과를 LCD에 표시):
+ *    - 상단에 #include <LiquidCrystal_I2C.h> 추가 (LoRa include 아래)
+ *    - 전역: LiquidCrystal_I2C lcd(0x27, 16, 2);
+ *    - setup(): lcd.init(); lcd.backlight();
+ *    - processRx()의 "결과: ..." 출력 아래: lcd.clear(); lcd.setCursor(0,0); lcd.print(lastExpr);
+ *      lcd.setCursor(0,1); lcd.print("= " + result); 추가
+ *    → 완성 버전: L03_06_CalcLcdA_A_Gateway.ino 참고
+ * 4. 입력 방식 변경(시리얼→버튼/센서):
+ *    - loop()의 Serial.available() 블록을 센서 읽기로 대체
+ *
+ * [건드리지 않아도 되는 부분]
+ * - sendData(), loraSetup(), loraReceive(), loraSend() 함수 내부
+ * - sendExpr(), processRx(), errorMessage() 함수 내부
+ *
+ * [관련 코드]
+ * - L03_02_Calc4Op_B_EndNode.ino — 계산 처리 (B측)
+ * - L03_06_CalcLcdA_A_Gateway.ino — LCD 추가된 완성 버전
+ * ==================================================
  * ==================================================================
  */
 
 // ===== [시험 수정 구간] =====
-#define MY_ADDRESS   116     // 내 LoRa 주소
-#define PEER_ADDRESS 115     // 상대 LoRa 주소
-#define NETWORK_ID   6       // 두 보드 동일
-const unsigned long REPLY_TIMEOUT = 3000;  // B 응답 대기 시간(ms). 왕복 약 1초
+#define MY_ADDRESS   116     // [수정] A 보드 주소. 과제 주소 사용 시 변경.
+                             // [연동 수정] B의 PEER_ADDRESS와 반드시 일치해야 함.
+#define PEER_ADDRESS 115     // [수정] B 보드 주소.
+                             // [연동 수정] B의 MY_ADDRESS와 반드시 일치해야 함.
+#define NETWORK_ID   6       // [수정] 두 보드 동일.
+const unsigned long REPLY_TIMEOUT = 3000;  // [수정] B 응답 대기(ms). B에 센서/LCD 붙으면 늘릴 것.
 // ===== [수정 구간 끝] =====
 
 #include <SoftwareSerial.h>
@@ -150,15 +178,20 @@ void sendExpr(String expr) {
 }
 
 // B의 응답 처리: "RES=값" 또는 "ERR=코드"
+// [수정] B의 응답 형식이 다르면 "RES=" / "ERR=" 접두사를 해당 형식으로 변경
 void processRx(String rx) {
   Serial.println("[수신] " + rx + " (RSSI " + String(rxRSSI) + ")");
   waiting = false;
   if (rx.startsWith("RES=")) {
     String result = rx.substring(4);
     Serial.println("결과: " + lastExpr + " = " + result);
+    // [추가] LCD 표시: lcd.clear(); lcd.setCursor(0,0); lcd.print(lastExpr);
+    //                 lcd.setCursor(0,1); lcd.print("= " + result);
+    // → LCD 사용 완성 버전: L03_06_CalcLcdA_A_Gateway.ino
   } else if (rx.startsWith("ERR=")) {
     String code = rx.substring(4);
     Serial.println("오류: " + errorMessage(code));
+    // [추가] 오류 LCD 표시: lcd.setCursor(0,1); lcd.print("ERR: " + code);
   } else {
     Serial.println("(알 수 없는 응답 — B 스케치 짝이 맞는지 확인)");
   }

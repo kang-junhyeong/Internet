@@ -34,14 +34,35 @@
  * A/B 대조 : A/B 프로토콜 대조 완료 — A 116 ↔ B 115, 요청=평문 "명령 인자", 응답=@CMD#VAL!
  *            (ECHO/UP/LEN/REV/PONG), NETWORKID 6
  * 검증 상태: 컴파일 성공 (esp8266 3.1.2) / 실제 하드웨어 검증 필요
+ * ==================================================
+ * [시험 문제에서 이 코드를 선택하는 상황]
+ * - A 보드에서 명령 입력 → B 보드가 처리 후 결과를 @CMD#VAL! 형식으로 회신하는 구조
+ * - 계산기나 센서 요청/응답과 같이 단방향 요청+단방향 응답 패턴
+ *
+ * [시험 조건별 수정 방법]
+ * 1. 주소 변경: MY_ADDRESS(116) / PEER_ADDRESS(115) 수정
+ * 2. 타임아웃 변경: RESP_TIMEOUT 값 수정 (ms 단위)
+ * 3. 명령 목록 추가: B 쪽 makeReply() 에만 명령을 추가하면 됨 (A는 그대로)
+ * 4. 응답 형식 변경(@→다른 구분자): B의 makeReply() return 형식과
+ *    이 파일 loop() 안의 sep 파싱 부분 동시 수정 필요
+ *
+ * [건드리지 않아도 되는 부분]
+ * - sendData(), loraSetup(), loraReceive(), loraSend() 함수 내부
+ * - checkTimeout(), sendTime/waiting 로직
+ *
+ * [관련 코드]
+ * - L02_01_ReqResp_B_EndNode.ino — B 측 명령 처리 (makeReply 수정)
+ * ==================================================
  * ==================================================================
  */
 
 // ===== [시험 수정 구간] =====
-#define MY_ADDRESS   116     // 내 LoRa 주소 (A = 게이트웨이)
-#define PEER_ADDRESS 115     // 상대 LoRa 주소 (B = 엔드노드)
-#define NETWORK_ID   6       // 두 보드 동일
-const unsigned long RESP_TIMEOUT = 3000;   // 응답 대기 시간 (ms)
+#define MY_ADDRESS   116     // [수정] 이 보드(A/게이트웨이) 주소. 과제 주소 사용 시 변경.
+                             // [연동 수정] B의 PEER_ADDRESS와 반드시 일치해야 함.
+#define PEER_ADDRESS 115     // [수정] 상대(B/엔드노드) 주소.
+                             // [연동 수정] B의 MY_ADDRESS와 반드시 일치해야 함.
+#define NETWORK_ID   6       // [수정] 두 보드 동일. 과제 지정 값으로 변경.
+const unsigned long RESP_TIMEOUT = 3000;   // [수정] 응답 대기 시간(ms). B가 느리면 늘릴 것.
 // ===== [수정 구간 끝] =====
 
 // ===== LoRa 공통 코드 블록 (LORA_PROTOCOL.md §3 — 모든 LoRa 스케치 동일) =====
@@ -145,8 +166,10 @@ void loop() {
     // @CMD#VAL! 형식이면 명령과 값을 나눠 출력
     int sep = rx.indexOf('#');
     if (rx.startsWith("@") && rx.endsWith("!") && sep > 0) {
+      // [수정] B의 응답 형식이 다르면(예: "RES=46") 아래 파싱 대신 rx.startsWith("RES=") 로 교체
       Serial.println("  명령=" + rx.substring(1, sep) + ", 값=" + rx.substring(sep + 1, rx.length() - 1));
     }
+    // [추가] 응답을 LCD에 표시해야 하면 여기에 lcdShow() 또는 lcd.print() 추가
     if (waiting) {
       Serial.println("  응답 시간: " + String(elapsed) + " ms");
       waiting = false;
@@ -155,6 +178,7 @@ void loop() {
 
   // 3) 타임아웃 검사
   if (waiting && millis() - sendTime > RESP_TIMEOUT) {
+    // [수정] 타임아웃 메시지나 타임아웃 후 동작을 바꾸려면 여기 수정
     Serial.println("[타임아웃] " + String(RESP_TIMEOUT) + " ms 안에 응답 없음 (B 전원·주소·NETWORKID 확인)");
     waiting = false;
   }

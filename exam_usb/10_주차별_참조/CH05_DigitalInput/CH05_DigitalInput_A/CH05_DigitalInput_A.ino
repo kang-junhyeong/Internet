@@ -17,6 +17,11 @@
 //   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
 //   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
 // [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 터치센서(D4) 터치할 때마다 색 순환 (꺼짐→빨강→초록→파랑→꺼짐)
+// 결과: RGB LED 색 변경, 시리얼에 색 이름 출력
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: touchSensorPin, rLedPin, gLedPin, bLedPin, lastTouch, currentTouch, touchInputNum

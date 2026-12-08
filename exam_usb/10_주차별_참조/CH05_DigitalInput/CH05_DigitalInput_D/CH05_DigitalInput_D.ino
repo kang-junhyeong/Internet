@@ -14,6 +14,11 @@
 // LED 본체 가장자리 중 평평한 면 쪽이 음극
 //   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
 //   음극(짧은 다리) → GND
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 터치센서(D4) 터치할 때마다 토글
+// 결과: D5 LED ON/OFF 교대, 시리얼에 "LED ON" / "LED OFF" 출력
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: touchPin, ledPin, lastTouchState, currentTouchState, ledToggle, lastDebounceTime, debounceDelay

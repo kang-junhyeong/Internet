@@ -11,6 +11,12 @@
 //   3번(G 양극)          → 220Ω 저항 → D8(GPIO15)
 //   4번(B 양극)          → 220Ω 저항 → D0(GPIO16)
 // [주의] 제조사별 핀 순서 다를 수 있음; 가장 긴 다리(공통 음극)로 방향 확인
+// [실행 방법]
+// [시험장 불가] 인터넷(WiFi/MQTT 브로커) 필요
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: MQTT 클라이언트로 토픽에 "0"~"3" 발행
+// 결과: RGB LED 색상 변경
 // [공통] RGB_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; 패턴별 설정은 #include 앞에서 변경.
 // [구성] INCLUDE: "RGB_Common.h", <ESP8266WiFi.h>, <PubSubClient.h>
 // GLOBAL: rLedPin, gLedPin, bLedPin, ssid, password, mqttServer, mqttPort, subTopic, espClient, client

@@ -10,6 +10,11 @@
 //   3번(NC)   → 연결 안 함
 //   4번(GND)  → GND
 // 모듈형(3핀)이면: 모듈 레이블(VCC / DATA / GND) 기준으로 연결
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 없음 (업로드 직후 2초마다 자동 측정)
+// 결과: 시리얼에 "온도: XX.X °C  습도: XX.X %" 출력
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: "DHT.h"
 // GLOBAL: DHTPin, DHTType, dht, prevMillis, interval

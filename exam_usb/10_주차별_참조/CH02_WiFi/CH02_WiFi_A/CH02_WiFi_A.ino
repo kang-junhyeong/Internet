@@ -3,6 +3,12 @@
 // [키워드] STA, 웹서버, AP 접속
 // [동작] WiFi 연결 → 서버 등록 → 요청 처리
 // [배선] USB; AP와 접속 클라이언트 필요
+// [실행 방법]
+// [시험장 불가] 인터넷(WiFi/MQTT 브로커) 필요
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 스케치 내 ssid/password 수정 후 업로드 → 같은 AP에서 브라우저로 NodeMCU IP 접속
+// 결과: 시리얼에 IP 출력, 브라우저에 "NodeMCU Hello!" 표시
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <ESP8266WiFi.h>, <ESP8266WebServer.h>
 // GLOBAL: ssid, password, server

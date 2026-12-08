@@ -6,6 +6,7 @@
 // C: MQTT, RGB 구독 → CH04_LED_RGB_C/CH04_LED_RGB_C.ino
 // D: millis, 블링크, 주기 → CH04_LED_RGB_D/CH04_LED_RGB_D.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// [실행 방법] 각 패턴 폴더 참조 (CH04_LED_RGB_A / B / C / D)
 // ============================================================
 
 #define rLedPin 13  // R — D7 (GPIO13)

@@ -8,6 +8,12 @@
 // LED 본체 가장자리 중 평평한 면 쪽이 음극
 //   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
 //   음극(짧은 다리) → GND
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 업로드 후 PC에서 "NodeMCU_AP" WiFi 접속(암호 12345678) → 브라우저에서 192.168.4.1 접속
+//   /on → LED ON, /off → LED OFF
+// 결과: 브라우저에 "LED ON" / "LED OFF" 표시, D5 LED 제어
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: <ESP8266WiFi.h>, <ESP8266WebServer.h>
 // GLOBAL: ap_ssid, ap_password, ledPin, server

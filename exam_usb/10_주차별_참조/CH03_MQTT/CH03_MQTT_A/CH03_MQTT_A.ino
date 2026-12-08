@@ -3,6 +3,12 @@
 // [키워드] MQTT, 주기 발행
 // [동작] 연결 유지 → 시간 확인 → publish
 // [배선] USB; AP/브로커 필요
+// [실행 방법]
+// [시험장 불가] 인터넷(WiFi/MQTT 브로커) 필요
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: MQTT_Common.h에서 ssid/password/mqttServer 수정 후 업로드
+// 결과: 2초마다 토픽에 메시지 발행, 시리얼에 "[발행]" 출력
 // [공통] MQTT_Common.h — 같은 폴더에 포함됨. 헤더와 함께 열기; SSID/암호/브로커는 헤더 수정, 계산기 토픽은 패턴 상단 수정.
 // [구성] INCLUDE: "MQTT_Common.h"
 // GLOBAL: msgCount, lastPublish

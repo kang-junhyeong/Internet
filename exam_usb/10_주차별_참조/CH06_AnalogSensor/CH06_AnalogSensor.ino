@@ -6,6 +6,7 @@
 // C: 가변저항, ADC, A0 → CH06_AnalogSensor_C/CH06_AnalogSensor_C.ino
 // D: BH1750, 조도, I2C → CH06_AnalogSensor_D/CH06_AnalogSensor_D.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// [실행 방법] 각 패턴 폴더 참조 (CH06_AnalogSensor_A / B / C / D)
 // ============================================================
 
 #include "DHT.h"

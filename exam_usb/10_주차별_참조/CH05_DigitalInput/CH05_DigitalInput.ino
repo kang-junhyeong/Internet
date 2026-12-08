@@ -6,6 +6,7 @@
 // C: 자석 스위치, 상태 변화 → CH05_DigitalInput_C/CH05_DigitalInput_C.ino
 // D: 터치 토글, 디바운스 → CH05_DigitalInput_D/CH05_DigitalInput_D.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// [실행 방법] 각 패턴 폴더 참조 (CH05_DigitalInput_A / B / C / D)
 // ============================================================
 
 #define touchSensorPin 2  // D4 (GPIO2) — 터치스위치

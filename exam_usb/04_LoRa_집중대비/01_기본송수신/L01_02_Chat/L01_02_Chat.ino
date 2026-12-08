@@ -24,13 +24,42 @@
  * 원본 대비: 자체 제작
  * A/B 대조 : A/B 프로토콜 대조 완료 — 같은 코드, A(116→115) / B(115→116), 평문, NETWORKID 6
  * 검증 상태: 컴파일 성공 (esp8266 3.1.2) / 실제 하드웨어 검증 필요
+ * ==================================================
+ * [시험 문제에서 이 코드를 선택하는 상황]
+ * - "창 두 개 열어 두 보드가 대화" 형태 문제
+ * - 두 보드에 같은 파일을 업로드하되 MY_ADDRESS/PEER_ADDRESS만 맞바꿔 올리는 대칭 구조
+ * - 추가 출력 장치(LCD 등) 없이 시리얼 모니터만으로 통신 확인할 때
+ *
+ * [시험 조건별 수정 방법]
+ * 1. A 보드: MY_ADDRESS=116, PEER_ADDRESS=115 (기본값 그대로)
+ *    B 보드: MY_ADDRESS=115, PEER_ADDRESS=116 으로 수정 후 각각 업로드
+ * 2. 과제 주소 사용 시(예: 1183/1184):
+ *    A 보드: MY_ADDRESS=1184, PEER_ADDRESS=1183
+ *    B 보드: MY_ADDRESS=1183, PEER_ADDRESS=1184
+ * 3. NETWORKID 변경: NETWORK_ID 수정 (두 보드 동일)
+ * 4. LCD에 수신 메시지 표시 추가 시:
+ *    - 상단에 #include <LiquidCrystal_I2C.h> 추가
+ *    - 전역: LiquidCrystal_I2C lcd(0x27, 16, 2);
+ *    - setup(): lcd.init(); lcd.backlight();
+ *    - loop()의 rx.length() > 0 블록 안에: lcd.clear(); lcd.print(rx); 추가
+ *
+ * [건드리지 않아도 되는 부분]
+ * - sendData(), loraSetup(), loraReceive(), loraSend() 함수 내부
+ * - AT 명령 순서
+ *
+ * [관련 코드]
+ * - L01_00_ATConfigCheck.ino — 주소 확인 먼저
+ * - L02_01_ReqResp_A_Gateway.ino / _B_EndNode.ino — 명령/응답 구조로 발전
+ * ==================================================
  * ==================================================================
  */
 
 // ===== [시험 수정 구간] =====
-#define MY_ADDRESS   116     // 내 LoRa 주소 (A 보드 116 / B 보드 115)
-#define PEER_ADDRESS 115     // 상대 LoRa 주소 (A 보드 115 / B 보드 116)
-#define NETWORK_ID   6       // 두 보드 동일
+#define MY_ADDRESS   116     // [수정] 이 보드의 LoRa 주소. A 보드=116, B 보드=115.
+                             // [연동 수정] 반드시 상대 보드의 PEER_ADDRESS와 같아야 통신됨.
+#define PEER_ADDRESS 115     // [수정] 상대 보드 주소. A 보드→115, B 보드→116.
+                             // [연동 수정] 상대 보드의 MY_ADDRESS 값과 반드시 일치.
+#define NETWORK_ID   6       // [수정] 두 보드 반드시 동일. 과제 지정 값(6/7/8) 사용.
 // ===== [수정 구간 끝] =====
 
 // ===== LoRa 공통 코드 블록 (LORA_PROTOCOL.md §3 — 모든 LoRa 스케치 동일) =====
@@ -117,6 +146,8 @@ void loop() {
   if (rx.length() > 0) {
     Serial.println("[" + String(MY_ADDRESS) + " ← " + String(rxAddress) + "] " + rx +
                    "  (RSSI " + String(rxRSSI) + ", SNR " + String(rxSNR) + ")");
+    // [추가] LCD에 수신 메시지를 표시해야 하는 경우 여기에 lcd.clear(); lcd.print(rx); 추가
+    // LCD 추가 시 전제: include, 전역 선언, setup()의 lcd.init()/backlight() 필요
   }
 
   // 2) 입력한 문장 전송
@@ -125,7 +156,7 @@ void loop() {
     msg.trim();                      // \r 제거
     if (msg.length() > 0) {
       Serial.println("> " + msg);
-      loraSend(PEER_ADDRESS, msg);
+      loraSend(PEER_ADDRESS, msg);   // [수정] 특정 주소로 보내야 하면 PEER_ADDRESS → 해당 주소
     }
   }
 }

@@ -7,6 +7,7 @@
 // C_B: MQTT, 계산기, 계산 회신 → CH03_MQTT_C_B/CH03_MQTT_C_B.ino
 // D: MQTT, Will, 비정상 종료 → CH03_MQTT_D/CH03_MQTT_D.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// [실행 방법] 각 패턴 폴더 참조 (CH03_MQTT_A / B / C_A / C_B / D)
 // ============================================================
 
 #include <ESP8266WiFi.h>

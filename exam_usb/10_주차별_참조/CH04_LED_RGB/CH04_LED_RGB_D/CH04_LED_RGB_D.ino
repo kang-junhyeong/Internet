@@ -8,6 +8,11 @@
 // LED 본체 가장자리 중 평평한 면 쪽이 음극
 //   양극(긴 다리)  → 220Ω 저항 → D5(GPIO14)
 //   음극(짧은 다리) → GND
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 없음 (업로드 직후 자동 동작)
+// 결과: D5 외부LED + D4 온보드LED 2초마다 반전
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: extLedPin, builtinLed, prevMillis, interval, ledState

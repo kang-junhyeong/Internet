@@ -8,6 +8,11 @@
 //   VCC → 3.3V  GND → GND  OUT → D5(GPIO14)  ← 이 파일은 D5 사용
 // 단품 스위치: 극성 없음
 //   한쪽 → D5(GPIO14), INPUT_PULLUP 모드  |  다른 쪽 → GND
+// [실행 방법]
+// 보드: 1개 (업로드 파일: 이 파일)
+// 시리얼: 115200 / No line ending
+// 조작: 자석 스위치(D5) 붙이거나 떼기
+// 결과: 시리얼에 "붙음" / "떨어짐" 출력
 // [공통] 없음 — 아래 코드만 사용
 // [구성] INCLUDE: 추가 없음
 // GLOBAL: magnetPin, lastMagnet, currentMagnet

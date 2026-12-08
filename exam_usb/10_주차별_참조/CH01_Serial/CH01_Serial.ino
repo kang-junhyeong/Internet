@@ -5,6 +5,7 @@
 // B: 문자열, indexOf, substring, trim → CH01_Serial_B/CH01_Serial_B.ino
 // C: char 배열, c_str, sprintf → CH01_Serial_C/CH01_Serial_C.ino
 // 통합본은 원본 대조용. 실제 업로드는 분리 파일 권장.
+// [실행 방법] 각 패턴 폴더 참조 (CH01_Serial_A / B / C)
 // ============================================================
 
 String calcError = "";  // 오류 코드 저장 ("" = 정상, "FORMAT", "DIV0")
