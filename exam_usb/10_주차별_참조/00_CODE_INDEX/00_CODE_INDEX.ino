@@ -76,10 +76,16 @@
 //   역할: E=요청 116, D=처리 115
 //   수정: DHT, LED ON/OFF; D4 중복 주의
 //
-// ▶ 사칙연산 → 결과 반환
+// ▶ 사칙연산 → 결과를 게이트웨이 시리얼 출력
 //   선택: CH14_LoRa_F ↔ CH14_LoRa_G
-//   역할: F=요청 116, G=계산 115
-//   수정: calculate, RES=/ERR=; LCD 추가는 CH10 A
+//   역할: F=요청 116, G=계산+회신 115
+//   수정: calculate, RES=/ERR=; G 성공 분기 안에 LCD 추가 가능
+//
+// ▶ 사칙연산 → 결과를 엔드노드 LCD 출력 [기출 추가]
+//   선택: CH14_LoRa_N_A ↔ CH14_LoRa_N_B
+//   역할: N_A=수식 전송 116, N_B=계산+LCD 115
+//   수정: LCD_ADDRESS(0x27/0x3F), showResult 출력 형식(행·열·"= "접두어)
+//   옵션: N_B의 ENABLE_REPLY=1 → 게이트웨이에도 결과 회신 (양쪽 출력)
 //
 // ▶ 터치 횟수 → LCD + RGB
 //   선택: CH14_LoRa_I ↔ CH14_LoRa_H
@@ -697,13 +703,31 @@
 //   배선  : LoRa 공통
 //   수정  : 상대 G; A=116 기본
 //
-// [14-G] 계산기 처리 B
+// [14-G] 계산기 처리 B (결과 회신 → 게이트웨이 시리얼)
 //   키워드: 계산, 숫자, 소수, 나눗셈, 결과 회신
 //   파일  : CH14_LoRa/CH14_LoRa_G/CH14_LoRa_G.ino
 //   동작  : 수신 → calculate → RES/ERR
 //   검색  : calculate, findOperator, isNumber, calcError
 //   배선  : LoRa 공통
 //   수정  : 상대 F; B=115 기본; LCD는 성공 분기에 추가
+//   [!]   엔드노드 LCD 직접 표시는 N_B 사용
+//
+// [14-N_A] 계산기 게이트웨이 (엔드노드 LCD 출력용) [기출 추가]
+//   키워드: 계산기, 수식 전송, LCD 출력, 게이트웨이
+//   파일  : CH14_LoRa/CH14_LoRa_N_A/CH14_LoRa_N_A.ino
+//   동작  : 시리얼 입력 → loraSend; 응답 대기 없음
+//   검색  : PEER_ADDRESS, loraSend
+//   배선  : LoRa 공통 (N_A에 LCD 없음)
+//   수정  : 상대 N_B; A=116 기본
+//
+// [14-N_B] 계산기 엔드노드 LCD 출력 [기출 추가]
+//   키워드: 계산기, LCD, 사칙연산, 엔드노드, calculate, showResult
+//   파일  : CH14_LoRa/CH14_LoRa_N_B/CH14_LoRa_N_B.ino
+//   동작  : 수신 → calculate → showResult(lcd 행0:식, 행1:"= 결과")
+//   검색  : calculate, showResult, ENABLE_REPLY, LCD_ADDRESS
+//   배선  : LoRa D5/D6; LCD SDA D2 SCL D1 (충돌 없음)
+//   수정  : 상대 N_A; B=115 기본; LCD_ADDRESS 0x27/0x3F; ENABLE_REPLY 0→1
+//   오류  : ERR:DIV0 / ERR:FORMAT — LCD 행1에 표시
 //
 // [14-H] 카운트 LCD·RGB 표시
 //   키워드: 터치, LCD, RGB, reset, count

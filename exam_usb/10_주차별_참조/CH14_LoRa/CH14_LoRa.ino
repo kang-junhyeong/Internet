@@ -6,8 +6,10 @@
 // C: LoRa, 단방향 수신, 출력 → CH14_LoRa_C/CH14_LoRa_C.ino
 // D: LoRa, 요청 응답, DHT, LED → CH14_LoRa_D/CH14_LoRa_D.ino
 // E: LoRa, 시리얼 입력, 양방향, 명령 전송 → CH14_LoRa_E/CH14_LoRa_E.ino
-// F: LoRa, 계산기, 수식 입력 → CH14_LoRa_F/CH14_LoRa_F.ino
-// G: LoRa, 계산기, 사칙연산, 결과 회신 → CH14_LoRa_G/CH14_LoRa_G.ino
+// F: LoRa, 계산기, 수식 입력 (결과를 게이트웨이 시리얼 출력) → CH14_LoRa_F/CH14_LoRa_F.ino
+// G: LoRa, 계산기, 사칙연산, 결과 회신 (게이트웨이 시리얼 출력) → CH14_LoRa_G/CH14_LoRa_G.ino
+// N_A: LoRa, 계산기, 수식 전송 (엔드노드 LCD 출력용 게이트웨이) → CH14_LoRa_N_A/CH14_LoRa_N_A.ino
+// N_B: LoRa, 계산기, 엔드노드 LCD 출력 (N_A와 쌍) → CH14_LoRa_N_B/CH14_LoRa_N_B.ino
 // H: LoRa, 터치 카운트, LCD, RGB, reset → CH14_LoRa_H/CH14_LoRa_H.ino
 // I: LoRa, 터치 카운트, reset, 전송 → CH14_LoRa_I/CH14_LoRa_I.ino
 // J: LoRa, 프레임, @CMD#VAL!, 명령 전송 → CH14_LoRa_J/CH14_LoRa_J.ino
