@@ -179,3 +179,52 @@ void loop() {
     // if (rx == "WAKE=1")         { Serial.println("절전 복귀 감지!"); }
   }
 }
+
+
+/*
+==============================================================
+시험 변형 매뉴얼 (MASTER_A — 게이트웨이)
+==============================================================
+
+[변형01] 자동 주기 전송
+  #define AUTO_SEND      1
+  #define AUTO_INTERVAL  5000
+  #define AUTO_MSG       "@GetTemp!"
+
+[변형02] 프레임 자동 감싸기
+  loop() 내 loraSend 직전:
+  if (!input.startsWith("@")) input = "@" + input + "!";
+  loraSend(PEER_ADDRESS, input);
+
+[변형03] 특정 주소에서 온 회신만 처리
+  loraReceive() 호출 후:
+  if (rxAddress == PEER_ADDRESS) { Serial.println("유효 회신: " + rx); }
+
+[변형04] 회신 내용 파싱
+  Temp=26.5  → float t = rx.substring(5).toFloat();
+  RES=46     → int r = rx.substring(4).toInt();
+  CNT=3      → int n = rx.substring(4).toInt();
+  WAKE=1     → Serial.println("절전 복귀 감지!");
+
+[변형05] RSSI/SNR 출력 끄기
+  #define SHOW_RSSI  0
+  #define SHOW_ADDR  0
+
+[변형06] 여러 계산식 순서대로 전송 (주기별)
+  AUTO_SEND=1 + msgs[] 순환 배열:
+  String msgs[] = {"@CALC#12+34!", "@CALC#7*8!", "@CALC#100/4!"};
+  int msgIdx = 0;
+  — loop() AUTO_SEND 블록에서: loraSend(PEER_ADDRESS, msgs[msgIdx++ % 3]);
+
+[변형07] 쉼표 구분 쌍 전송
+  loraSend(PEER_ADDRESS, "12+34,5*6");  // B에서 첫 항목만 처리
+
+[변형08] @CMD#VAL! 형식 강제
+  시리얼 입력 "12+34" → 자동으로 "@CALC#12+34!" 변환:
+  if (!input.startsWith("@")) input = "@CALC#" + input + "!";
+  loraSend(PEER_ADDRESS, input);
+
+==============================================================
+끝
+==============================================================
+*/
