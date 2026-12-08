@@ -50,8 +50,8 @@ void loop() {
   Serial.println("모뎀 수면 중 (WiFi OFF)...");
   delay(5000);  // 5초 절전
 
-  // 모뎀 깨우기
-  WiFi.forceSleepEnd();
+  // 모뎀 깨우기 (코어 3.x: forceSleepWake / 2.x: forceSleepEnd → 동일 함수)
+  WiFi.forceSleepWake();
   delay(1);  // 반드시 필요
   Serial.println("모뎀 깨어남 (WiFi ON)");
 
